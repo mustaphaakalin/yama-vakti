@@ -38,7 +38,7 @@ export function iletiler(akis: Akis, bildirimler: Bildirim[], gonderilen: Set<st
     if (l.length > 8) satir.push(`+${l.length - 8}`);
     const son = l.map((k) => k.son).filter(Boolean).sort()[0];
     const kaynak = [...new Set(l.flatMap((k) => k.kaynaklar))].map((x) => t.kaynak[x]).join(', ');
-    return { anahtarlar: l.map((k) => k.id), yazi: [`<b>${html(t.seviye.hemen)}: ${html(ad)}</b>`, html(t.neden[l[0].nedenler[0]]), '', satir.join('\n\n'), '', son && html(t.due(kisaTarih(son, dil))), `${t.sources}: ${html(kaynak)}`].filter((x) => x !== undefined).join('\n') };
+    return { anahtarlar: l.map((k) => k.id), yazi: [`<b>${html(t.seviye.hemen)}: ${html(ad)}</b>`, html(t.neden[l[0].nedenler[0]]), '', satir.join('\n\n'), '', son && html(t.due(kisaTarih(son, dil))), `${t.sources}: ${html(kaynak).replace('CVE.org', bag('CVE.org', 'https://www.cve.org'))}`].filter((x) => x !== undefined).join('\n') };
   });
   // SGB metinleri Türkçedir; İngilizce kanala gönderilmez.
   const sgb = dil === 'tr' ? bildirimler.filter((b) => b.kaynak === 'sgb' && !gonderilen.has(b.no)).reverse().map((b): Ileti => ({ anahtarlar: [b.no], yazi: `<b>SGB: ${html(b.baslik)}</b>\n${bag(b.no, b.url)}, ${t.cveCount(b.cve.length)}, ${kisaTarih(b.tarih, dil)}${b.cozum ? `\n\n${html(kes(b.cozum, 400))}` : ''}` })) : [];
