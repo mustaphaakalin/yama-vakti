@@ -1,8 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
+import type { DestekUrun } from './destek';
 import type { Surumler } from './surum';
-import { dilim, type Akis, type Bildirim, type Dizin, type Kayit } from './tur';
+import { dilim, type Akis, type Bildirim, type Dizin, type Kayit, type Zararli } from './tur';
 
 /** Toplayıcının yazdığı statik dosyalar. Uygulama veriyi yalnızca buradan alır; kaynak sitelere kendisi bağlanmaz. */
 export const VERI_URL = process.env.EXPO_PUBLIC_VERI_URL ?? 'https://yamavakti.mustafaakalin123.workers.dev/veri';
@@ -32,6 +33,8 @@ export async function ayrintiGetir(id: string) {
 export const bildirimGetir = () => dosya<Bildirim[]>('bildirimler.json');
 /** Bütün aralıklar tek dosyadır: hangi ürünün sorulduğu indirilen dosyadan anlaşılmaz. */
 export const surumGetir = () => dosya<Surumler>('surumler.json');
+export const zararliGetir = () => dosya<Zararli>('zararli.json');
+export const destekGetir = () => dosya<DestekUrun[]>('destek.json');
 export const dizinGetir = () => dosya<Dizin>('dizin.json');
 
 /** Akış önce telefondaki son hâliyle açılır, sonra yenilenir. İnternet yoksa eldeki veri kalır. */

@@ -8,10 +8,12 @@ import * as B from '../toplayici/birlestir';
 import { cveOku, cveUrl, deltaOku } from '../toplayici/kaynaklar/cve';
 import { epssOku } from '../toplayici/kaynaklar/epss';
 import { euvdOku } from '../toplayici/kaynaklar/euvd';
-import { ghsaOku } from '../toplayici/kaynaklar/ghsa';
+import { destekOku } from '../toplayici/kaynaklar/destek';
+import { ghsaOku, zararliOku } from '../toplayici/kaynaklar/ghsa';
 import { icsOku } from '../toplayici/kaynaklar/ics';
 import { kevOku } from '../toplayici/kaynaklar/kev';
 import { nvdOku } from '../toplayici/kaynaklar/nvd';
+import { rhsaOku } from '../toplayici/kaynaklar/rhsa';
 import { sgbOku } from '../toplayici/kaynaklar/sgb';
 import { duz, guvenliUrl } from '../toplayici/metin';
 
@@ -30,6 +32,32 @@ test('CVE kaydı: puan, SSVC, düzeltilen sürüm (gerçek kayıt)', () => {
   assert.equal(cveOku({ cveMetadata: { state: 'REJECTED' } }), null);
   assert.match(cveUrl('CVE-2026-160619'), /2026\/160xxx\/CVE-2026-160619\.json$/);
   assert.match(cveUrl('CVE-2020-0601'), /2020\/0xxx\//);
+});
+test('Üreticinin çözümü ve duyurusu CVE kaydından gelir (gerçek Fortinet kaydı)', () => {
+  const c = cveOku(oku('cve-uretici'))!;
+  assert.match(c.cozum!, /^Upgrade to FortiWeb version 8\.0\.6 or above\n/);
+  assert.match(c.uretici!, /^https:\/\/fortiguard\.fortinet\.com\//);
+  assert.equal(c.gecici, undefined);
+});
+test('RHSA yalnızca eldeki CVE’ye bağlanır, en yeni altısı kalır ve CVE yenilenince korunur', () => {
+  const h: B.Havuz = new Map([['CVE-2026-1000', k({ kaynaklar: ['cve'] })]]);
+  const l = rhsaOku([...Array(9)].map((_, i) => ({ RHSA: `RHSA-2026:${i + 1}`, severity: 'important', released_on: `2026-12-0${i + 1}T00:00:00Z`, CVEs: ['CVE-2026-1000', 'CVE-2026-2'] })));
+  B.rhsaUygula(h, l);
+  assert.equal(h.size, 1);
+  assert.deepEqual(h.get('CVE-2026-1000')!.bildirimler.map((b) => b.no), [9, 8, 7, 6, 5, 4].map((n) => `RHSA-2026:${n}`));
+  B.cveEkle(h, k({ kaynaklar: ['cve'] }));
+  assert.deepEqual(h.get('CVE-2026-1000')!.kaynaklar, ['cve', 'rhsa']);
+  assert.throws(() => rhsaOku({ message: 'x' }));
+});
+test('Zararlı paket: sürümler tek satırda, bütün sürümler boş, geri çekilen silme işareti', () => {
+  const a = (r: string[], x = {}) => ({ ghsa_id: 'GHSA-aaaa-bbbb-cccc', published_at: '2026-12-30T10:00:00Z', vulnerabilities: r.map((y) => ({ package: { ecosystem: 'npm', name: 'kotu' }, vulnerable_version_range: y })), ...x });
+  assert.deepEqual(zararliOku([a(['= 1.0.1', '= 1.0.2'])]), [['GHSA-aaaa-bbbb-cccc', 'npm', 'kotu', '1.0.1, 1.0.2', '2026-12-30']]);
+  assert.equal(zararliOku([a(['>= 0'])])[0][3], '');
+  assert.equal(zararliOku([a(['>= 0.5.0'])])[0][3], '>= 0.5.0');
+  assert.equal(zararliOku([a(['= 1'], { withdrawn_at: '2026-12-31' })])[0][2], '');
+});
+test('Destek tarihleri okunur', () => {
+  assert.deepEqual(destekOku({ result: [{ name: 'fortios', label: 'FortiOS', aliases: [], releases: [{ name: '7.2', isEol: true, eolFrom: '2026-09-30', latest: null }] }] }), [{ ad: 'FortiOS', no: 'fortios', t: [], l: [['7.2', '2026-09-30', 1, '']] }]);
 });
 test('Yarıda kesilen değişiklik günlüğü okunur', () => {
   const tam = JSON.stringify([{ fetchTime: 'b', new: [{ cveId: 'X' }], updated: [] }, { fetchTime: 'a', new: [], updated: [] }], null, 2);

@@ -1,4 +1,4 @@
-import type { BildirimBag, Cvss, Paket } from '../../src/tur';
+import type { BildirimBag, Cvss, Paket, Zararli } from '../../src/tur';
 import { getir } from '../ag';
 import { guvenliUrl, iso, kes } from '../metin';
 
@@ -26,17 +26,41 @@ export function ghsaOku(l: any): Ghsa[] {
       cwe: (a.cwes ?? []).map((c: any) => c.cwe_id),
     }));
 }
-export async function ghsaGetir(sonra: string): Promise<Ghsa[]> {
+async function sayfala(sorgu: string, oku: (l: any) => void, enCok: number) {
   const b: Record<string, string> = { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' };
   if (process.env.GITHUB_TOKEN) b.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const hepsi: Ghsa[] = [];
-  let url: string | undefined = `https://api.github.com/advisories?type=reviewed&sort=updated&direction=desc&per_page=100&updated=${encodeURIComponent(`>=${sonra.slice(0, 19)}Z`)}`;
-  for (let i = 0; url && i < 20; i++) {
+  let url: string | undefined = `https://api.github.com/advisories?${sorgu}&direction=desc&per_page=100`;
+  for (let i = 0; url && i < enCok; i++) {
     const r: Response = await getir(url, b);
-    hepsi.push(...ghsaOku(await r.json()));
+    oku(await r.json());
     const s = /<([^>]+)>;\s*rel="next"/.exec(r.headers.get('link') ?? '')?.[1];
     // Belirteç yalnızca GitHub'a gider.
     url = s?.startsWith('https://api.github.com/') ? s : undefined;
   }
+}
+const den = (t: string) => encodeURIComponent(`>=${t.slice(0, 19)}Z`);
+export async function ghsaGetir(sonra: string): Promise<Ghsa[]> {
+  const hepsi: Ghsa[] = [];
+  await sayfala(`type=reviewed&sort=updated&updated=${den(sonra)}`, (l) => hepsi.push(...ghsaOku(l)), 20);
+  return hepsi;
+}
+/** İçine kötü amaçlı kod konmuş paketler. Yamaları yoktur, CVE almazlar; bu yüzden zafiyet listesine karışmaz. */
+export const zararliOku = (l: any): Zararli => {
+  if (!Array.isArray(l)) throw new Error('GHSA biçimi değişmiş');
+  return l.filter((a) => /^GHSA(-[0-9a-z]{4}){3}$/.test(a.ghsa_id ?? '')).flatMap((a): Zararli => {
+    // Aynı paketin her sürümü ayrı satır gelir; tek satırda toplanır.
+    const p = new Map<string, [string, string, string[]]>();
+    for (const v of a.vulnerabilities ?? []) {
+      const k = `${v.package?.ecosystem}|${v.package?.name}`;
+      const e = p.get(k) ?? [String(v.package?.ecosystem ?? ''), String(v.package?.name ?? ''), []];
+      e[2].push(String(v.vulnerable_version_range ?? ''));
+      p.set(k, e);
+    }
+    return a.withdrawn_at ? [[a.ghsa_id, '', '', '', '']] : [...p.values()].map(([eko, ad, s]) => [a.ghsa_id, eko, ad, s.some((x) => !x || /^>=?\s*0(\.0)*$/.test(x)) ? '' : kes(s.map((x) => x.replace(/^=\s*/, '')).join(', '), 80), iso(a.published_at).slice(0, 10)]);
+  });
+};
+export async function zararliGetir(sonra: string): Promise<Zararli> {
+  const hepsi: Zararli = [];
+  await sayfala(`type=malware&sort=updated&updated=${den(sonra)}`, (l) => hepsi.push(...zararliOku(l)), 30);
   return hepsi;
 }

@@ -6,10 +6,11 @@ import type { Euvd } from './kaynaklar/euvd';
 import type { Epss } from './kaynaklar/epss';
 import type { Ghsa } from './kaynaklar/ghsa';
 import type { Kev } from './kaynaklar/kev';
+import type { Rhsa } from './kaynaklar/rhsa';
 import { type Nvd, nvdUygula } from './kaynaklar/nvd';
 
 export type Havuz = Map<string, Kayit>;
-const SIRA: KaynakId[] = ['kev', 'sgb', 'euvd', 'ics', 'ghsa', 'cve', 'nvd', 'epss'];
+const SIRA: KaynakId[] = ['kev', 'sgb', 'euvd', 'ics', 'ghsa', 'cve', 'rhsa', 'nvd', 'epss'];
 const kaynakEkle = (k: Kayit, s: KaynakId) => {
   if (!k.kaynaklar.includes(s)) k.kaynaklar = SIRA.filter((x) => x === s || k.kaynaklar.includes(x));
 };
@@ -68,6 +69,19 @@ export function ghsaUygula(h: Havuz, l: Ghsa[], sonra: string) {
     bagla(k, a.bag);
   }
 }
+/** Bir CVE onlarca RHSA'da geçebilir; en yeni altısı yeter, gerisi Red Hat'in CVE sayfasındadır. */
+export const rhsaUygula = (h: Havuz, l: Rhsa[]) => {
+  let n = 0;
+  for (const a of l) for (const id of a.cve) {
+    const k = h.get(id);
+    if (!k) continue;
+    bagla(k, a.bag);
+    const r = k.bildirimler.filter((b) => b.kaynak === 'rhsa').sort((x, y) => y.tarih.localeCompare(x.tarih)).slice(0, 6);
+    k.bildirimler = [...k.bildirimler.filter((b) => b.kaynak !== 'rhsa'), ...r];
+    n++;
+  }
+  return n;
+};
 export const euvdUygula = (h: Havuz, l: Euvd[]) => {
   for (const x of l) { const k = h.get(x.cve); if (k) { k.euvd = { id: x.id, istismar: x.istismar }; kaynakEkle(k, 'euvd'); } }
 };

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Akis, Bildirim, Ozet } from '../src/tur';
-import { iletiler } from '../toplayici/ileti';
+import { iletiler, ozetIleti } from '../toplayici/ileti';
 
 const o = (x: Partial<Ozet>): Ozet => ({ id: 'CVE-2026-1', baslik: 'A <script> & b', urun: 'PaperCut', tarih: '2026-12-30', oncelik: 'hemen', nedenler: ['kev'], roller: [], kaynaklar: ['kev'], cvss: 9.8, son: '2027-01-02', ...x });
 const akis = (kayitlar: Ozet[]): Akis => ({ surum: 1, uretim: '', kaynaklar: [], kayitlar });
@@ -18,4 +18,10 @@ test('Gönderilen yinelenmez, SGB İngilizce kanala gitmez, kötü bağlantı d�
   assert.equal(iletiler(akis([o({})]), [sgb], new Set(['CVE-2026-1', 'TR-26-1']), 'tr').length, 0);
   assert.equal(iletiler(akis([]), [sgb], new Set(), 'en').length, 0);
   assert.ok(!iletiler(akis([]), [{ ...sgb, url: 'javascript:alert(1)' }], new Set(), 'tr')[0].yazi.includes('href'));
+});
+test('Haftalık özet iletisi sınır içinde ve kaçışlı', () => {
+  const l = [...Array(40)].map((_, i) => o({ id: `CVE-2026-${1000 + i}`, urun: `A<b>${'x'.repeat(200)}`, tarih: '2026-12-30', son: '2027-01-05' }));
+  const x = ozetIleti(akis(l), '2027-01-03', 'tr');
+  assert.deepEqual(x.anahtarlar, ['hafta-2027-01-03']);
+  assert.ok(x.yazi.length < 4096 && x.yazi.includes('A&lt;b&gt;') && x.yazi.includes('ve 33 kayıt daha'));
 });

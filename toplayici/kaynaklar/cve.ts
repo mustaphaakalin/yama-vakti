@@ -1,7 +1,7 @@
 import type { Cvss, Kayit, Urun } from '../../src/tur';
 import { araliklar } from '../../src/surum';
 import { getir, json } from '../ag';
-import { guvenliUrl, iso, kes } from '../metin';
+import { duz, guvenliUrl, iso, kes } from '../metin';
 
 const HAM = 'https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves';
 export const cveUrl = (id: string) => {
@@ -36,6 +36,16 @@ const puanlar = (metrics: any[] = [], kaynak: string): Cvss[] =>
     ),
   );
 
+/** CVE kayıtları serbestçe kullanılabildiği için üretici metni buradan alınır; üretici siteleri yeniden yayına izin vermez. */
+const metin = (l: any[] | undefined) => {
+  const x = (l ?? []).find((y) => /^en/i.test(y.lang ?? 'en'))?.value;
+  return x ? kes(duz(String(x)), 1500) || undefined : undefined;
+};
+const URETICI = /^(sec\.cloudapps\.cisco\.com|fortiguard\.fortinet\.com|support\.broadcom\.com|cert-portal\.siemens\.com|me\.sap\.com|access\.redhat\.com|msrc\.microsoft\.com)$/;
+const ureticiBul = (l: any[] | undefined): string | undefined => {
+  const u = (l ?? []).filter((r) => guvenliUrl(r.url));
+  return (u.find((r) => r.tags?.includes('vendor-advisory')) ?? u.find((r) => URETICI.test(new URL(r.url).hostname)))?.url;
+};
 const bos = (s: unknown) => !s || /^(n\/a|unknown|unspecified)$/i.test(String(s).trim());
 
 export function cveOku(d: any): Kayit | null {
@@ -90,6 +100,9 @@ export function cveOku(d: any): Kayit | null {
     ssvc: s.Exploitation ? { istismar: String(s.Exploitation), otomatik: String(s.Automatable ?? ''), etki: String(s['Technical Impact'] ?? '') } : undefined,
     bildirimler: [],
     baglantilar: [...new Set((cna.references ?? []).map((r: any) => r.url).filter(guvenliUrl) as string[])].slice(0, 12),
+    cozum: metin(cna.solutions),
+    gecici: metin(cna.workarounds),
+    uretici: ureticiBul(cna.references),
     kaynaklar: ['cve'],
     roller: [],
     oncelik: 'izle',

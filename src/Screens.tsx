@@ -4,10 +4,13 @@ import type { Lang } from './i18n';
 import { kisaTarih, onda, saatli, yuzde } from './bicim';
 import type { Settings, Store } from './store';
 import { ara, dizinAra, eslesir, gunFarki, gunlere, izlenenler, roleUyar, siddet, sonTarihler } from './suz';
-import { ROLLER, type Akis, type Bildirim, type Dizin, type KaynakId, type Ozet, type Rol, type Seviye, type Siddet } from './tur';
-import { parcala, surumBak, type Sonuc, type Surumler } from './surum';
+import { ROLLER, type Akis, type Bildirim, type Dizin, type KaynakId, type Ozet, type Rol, type Seviye, type Siddet, type Zararli } from './tur';
+import { destekBak, type DestekUrun } from './destek';
+import { hukumBul, type Hukum } from './hukum';
+import { haftaOzeti } from './ozet';
+import { parcala, type Sonuc, type Surumler } from './surum';
 import { Btn, F, Head, icerik, Ok, Secenek, seviyeRengi, siddetRengi, SureCizgisi, T, useTheme } from './ui';
-import { bildirimGetir, dizinGetir, surumGetir, useDosya } from './veri';
+import { bildirimGetir, destekGetir, dizinGetir, surumGetir, useDosya, zararliGetir } from './veri';
 
 export const ac = (url: string) => {
   if (!/^(https?|mailto):/i.test(url)) return;
@@ -21,17 +24,6 @@ export const ac = (url: string) => {
 };
 type Ac = (id: string) => void;
 
-/** Listedeki tek zafiyet: ürün, ne olduğu, gerekçesi ve kaynakları. */
-export type Hukum = { ad: string; sonuc: Sonuc };
-/** Bu kaydı yakalayan izlemelerden sürümü yazılmış olanların sonucu; en kötüsü gösterilir. */
-export function hukumBul(id: string, yazi: string, izlenen: string[], surumler: Record<string, string>, tablo: Surumler | null): Hukum | undefined {
-  if (!tablo) return undefined;
-  const l = izlenen.flatMap((ad): Hukum[] => {
-    const v = surumler[ad.toLocaleLowerCase('en')];
-    return v && eslesir(ad, yazi) ? [{ ad: `${ad} ${v}`, sonuc: surumBak(ad, v, tablo[id]) }] : [];
-  });
-  return l.find((x) => x.sonuc.durum === 'etkileniyor') ?? l.find((x) => x.sonuc.durum === 'belirsiz') ?? l[0];
-}
 export function HukumYazi({ h }: { h?: Hukum }) {
   const { c, t } = useTheme();
   if (!h) return null;
@@ -42,6 +34,7 @@ export function HukumYazi({ h }: { h?: Hukum }) {
     </T>
   );
 }
+/** Listedeki tek zafiyet: ürün, ne olduğu, gerekçesi ve kaynakları. */
 export function Satir({ k, dil, onAc, seviye, hukum }: { k: Ozet; dil: Lang; onAc: Ac; seviye?: boolean; hukum?: Hukum }) {
   const { c, t } = useTheme();
   // Puan zaten sağda yazar; "CVSS 7 veya üstü" satırda yinelenmez.
@@ -135,7 +128,7 @@ function Bos({ yazi, dugme, onDugme }: { yazi: string; dugme?: string; onDugme?:
   );
 }
 
-export type Git = (r: 'rol' | 'settings' | 'son' | 'bildirim' | 'izle') => void;
+export type Git = (r: 'rol' | 'settings' | 'son' | 'bildirim' | 'izle' | 'ozet') => void;
 type Suzgec = 'hepsi' | 'hemen' | 'hafta';
 /** acik: "tarih|şiddet" olarak tamamı açılmış gruplar. gun: listede kaç gün gösterildiği. */
 type Sec = { suzgec: Suzgec; q: string; adet: number; gun: number; acik: string[] };
@@ -224,6 +217,7 @@ export function Home({ store, akis, durum, yenile, w, sec, setSec, git, onAc }: 
           <Btn label={t.bulletins} bg={c.field} onPress={() => git('bildirim')} style={{ flex: 1 }} />
           <Btn label={t.watching} bg={c.field} onPress={() => git('izle')} style={{ flex: 1 }} />
         </View>
+        <Btn label={t.week} bg={c.field} onPress={() => git('ozet')} style={{ marginTop: 10 }} />
         <View style={{ flexDirection: 'row', marginTop: 12 }}>
           <Girdi deger={sec.q} yaz={(x) => setSec((o) => ({ ...o, q: x, adet: 40 }))} ipucu={t.search} />
         </View>
@@ -385,14 +379,114 @@ export function SonScreen({ akis, rol, dil, onBack, onAc }: { akis: Akis | null;
   );
 }
 
+/** Son yedi gün; alan süzgecine uyar. Telegram'daki pazartesi özeti aynı hesabı bütün kayıtlarla yapar. */
+export function OzetScreen({ akis, rol, dil, onBack, onAc }: { akis: Akis | null; rol: Rol | 'hepsi'; dil: Lang; onBack: () => void; onAc: Ac }) {
+  const { c, t, d } = useTheme();
+  const [hepsi, setHepsi] = useState(false);
+  const o = useMemo(() => (akis ? haftaOzeti(akis.kayitlar.filter((k) => roleUyar(k, rol)), akis.uretim.slice(0, 10)) : null), [akis, rol]);
+  const baslik = (x: string) => (
+    <T size={22} w="medium" accessibilityRole="header" style={{ paddingHorizontal: 20, paddingTop: 30, paddingBottom: 4 }}>
+      {x}
+    </T>
+  );
+  return (
+    <ScrollView testID="ozet" style={{ flex: 1, backgroundColor: c.ground }} contentContainerStyle={icerik(d)}>
+      <Head title={t.week} onBack={onBack} />
+      {!o ? <Bos yazi={t.loading} /> : (
+        <>
+          <View style={{ paddingHorizontal: 20 }}>
+            <T color={c.soft}>
+              {t.weekRange(kisaTarih(o.bas, dil), kisaTarih(o.son, dil))}. {rol === 'hepsi' ? t.all : t.rol[rol]}
+            </T>
+            <T size={18} w="medium" style={{ marginTop: 6 }}>
+              {t.weekSum(o.toplam, o.kritik, o.yuksek)}
+            </T>
+          </View>
+          {baslik(`${t.weekExploited} (${o.istismar.length})`)}
+          {o.istismar.length ? null : <Bos yazi={t.weekNoExploited} />}
+          {(hepsi ? o.istismar : o.istismar.slice(0, 8)).map((k) => <Satir key={k.id} k={k} dil={dil} onAc={onAc} />)}
+          {!hepsi && o.istismar.length > 8 ? <Btn label={t.showMore} bg={c.field} onPress={() => setHepsi(true)} style={{ margin: 20, marginBottom: 0 }} /> : null}
+          {baslik(t.weekDue)}
+          {o.tarihler.length ? null : <Bos yazi={t.noDeadline} />}
+          {o.tarihler.slice(0, 12).map((k) => (
+            <Pressable key={k.id} accessibilityRole="button" onPress={() => onAc(k.id)} style={[s.satir, { borderBottomColor: c.line }]}>
+              <T size={16} w="medium" lh={1.35}>
+                {k.urun}
+              </T>
+              <T size={14} color={c.soft}>
+                {kisaTarih(k.son!, dil)} {'  ·  '} {k.id}
+              </T>
+            </Pressable>
+          ))}
+          {o.tarihler.length > 12 ? <T color={c.soft} style={{ paddingHorizontal: 20, paddingTop: 12 }}>{t.weekMore(o.tarihler.length - 12)}</T> : null}
+          {o.urunler.length ? baslik(t.weekTop) : null}
+          {o.urunler.map(([ad, n]) => (
+            <View key={ad} style={[s.row, s.satir, { borderBottomColor: c.line, gap: 16 }]}>
+              <T style={{ flexShrink: 1 }}>{ad}</T>
+              <T w="medium">{t.count(n)}</T>
+            </View>
+          ))}
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
 export function BildirimScreen({ akis, dil, onBack, onAc }: { akis: Akis | null; dil: Lang; onBack: () => void; onAc: Ac }) {
   const { c, t, d } = useTheme();
-  const [k, setK] = useState<'sgb' | 'ics'>('sgb');
+  const [k, setK] = useState<'sgb' | 'ics' | 'zararli'>('sgb');
+  const [q, setQ] = useState('');
   const [acik, setAcik] = useState<string | null>(null);
   const { veri, hata, yeniden } = useDosya(bildirimGetir, 'bildirim');
   const akista = useMemo(() => new Set(akis?.kayitlar.map((x) => x.id)), [akis]);
   const not_ = akis?.kaynaklar.find((x) => x.id === k)?.aciklama;
   const l = (veri ?? []).filter((b) => b.kaynak === k);
+  const zararli = useDosya<Zararli | null>(() => (k === 'zararli' ? zararliGetir() : Promise.resolve(null)), `zararli-${k === 'zararli'}`);
+  const secim = <Secenek deger={k} sec={setK} opts={[['sgb', t.sgbShort], ['ics', t.icsShort], ['zararli', t.malShort]]} />;
+  if (k === 'zararli') {
+    const s_ = q.trim().toLowerCase();
+    const p = (zararli.veri ?? []).filter((x) => !s_ || x[2].toLowerCase().includes(s_));
+    return (
+      <FlatList
+        testID="zararli"
+        style={{ flex: 1, backgroundColor: c.ground }}
+        contentContainerStyle={icerik(d)}
+        keyboardShouldPersistTaps="handled"
+        data={p}
+        keyExtractor={(x) => `${x[0]}|${x[1]}|${x[2]}`}
+        ListHeaderComponent={
+          <View>
+            <Head title={t.bulletinsTitle} onBack={onBack} />
+            <View style={{ paddingHorizontal: 20, paddingBottom: 10 }}>
+              {secim}
+              <T size={14} color={c.soft} style={{ marginTop: 10, marginBottom: 12 }}>
+                {t.malHelp}
+              </T>
+              <View style={{ flexDirection: 'row' }}>
+                <Girdi deger={q} yaz={setQ} ipucu={t.malSearch} />
+              </View>
+              {zararli.veri ? (
+                <T size={14} color={c.soft} style={{ marginTop: 10 }}>
+                  {t.count(p.length)}
+                </T>
+              ) : null}
+            </View>
+          </View>
+        }
+        ListEmptyComponent={zararli.hata ? <Bos yazi={t.failed} dugme={t.retry} onDugme={zararli.yeniden} /> : <Bos yazi={zararli.veri ? t.malEmpty : t.loading} />}
+        renderItem={({ item: x }) => (
+          <Pressable accessibilityRole="link" onPress={() => ac(cveAdres(x[0]))} style={[s.satir, { borderBottomColor: c.line }]}>
+            <T size={16} w="medium" lh={1.35}>
+              {x[2]}
+            </T>
+            <T size={14} color={c.soft}>
+              {x[1]} {'  ·  '} {x[3] || t.malAll} {'  ·  '} {kisaTarih(x[4], dil)}
+            </T>
+          </Pressable>
+        )}
+      />
+    );
+  }
   return (
     <FlatList
       style={{ flex: 1, backgroundColor: c.ground }}
@@ -403,7 +497,7 @@ export function BildirimScreen({ akis, dil, onBack, onAc }: { akis: Akis | null;
         <View>
           <Head title={t.bulletinsTitle} onBack={onBack} />
           <View style={{ paddingHorizontal: 20, paddingBottom: 10 }}>
-            <Secenek deger={k} sec={setK} opts={[['sgb', t.sgbShort], ['ics', t.icsShort]]} />
+            {secim}
             <T size={14} color={c.soft} style={{ marginTop: 10 }}>
               {t.kaynakAcik[k]}
               {not_ ? `. ${t.sourceNote[not_]}` : ''}
@@ -468,6 +562,15 @@ export function IzleScreen({ store, akis, onBack, onAc }: { store: Store; akis: 
   const { izlenen, surumler } = store.state;
   const surumlu = izlenen.some((x) => surumler[x.toLocaleLowerCase('en')]);
   const { veri: tablo } = useDosya<Surumler | null>(() => (surumlu ? surumGetir() : Promise.resolve(null)), `surum-${surumlu}`);
+  const { veri: destek } = useDosya<DestekUrun[] | null>(() => (surumlu ? destekGetir() : Promise.resolve(null)), `destek-${surumlu}`);
+  const { veri: zararli } = useDosya<Zararli | null>(() => (izlenen.length ? zararliGetir() : Promise.resolve(null)), `zararli-${izlenen.length > 0}`);
+  const destekler = izlenen.flatMap((x) => {
+    const v = surumler[x.toLocaleLowerCase('en')];
+    const y = v ? destekBak(x, v, destek, Date.now()) : null;
+    return y ? [{ ad: `${x} ${v}`, ...y }] : [];
+  });
+  // Birebir ad aranır: "react" izleyen kişiye "react-xyz" paketi için uyarı çıkmaz.
+  const zararlilar = izlenen.flatMap((x) => (zararli ?? []).filter((y) => y[2].toLowerCase() === x.trim().toLowerCase()).slice(0, 1));
   const hukum = useCallback((id: string, yazi: string) => hukumBul(id, yazi, izlenen, surumler, tablo), [izlenen, surumler, tablo]);
   const kayit = akis?.kayitlar ?? [];
   // Etkilenenler üstte, etkilenmeyenler altta; aralarında akışın sırası korunur.
@@ -514,6 +617,25 @@ export function IzleScreen({ store, akis, onBack, onAc }: { store: Store; akis: 
             <Btn key={x} label={`${[x, surumler[x.toLocaleLowerCase('en')]].filter(Boolean).join(' ')}  ×`} a11y={t.remove(x)} bg={c.accent} color={c.ground} onPress={() => store.izle(x, false)} style={s.cip} />
           ))}
         </View>
+        {zararlilar.map((x) => (
+          <Pressable key={x[2]} accessibilityRole="link" onPress={() => ac(cveAdres(x[0]))} style={{ paddingTop: 14 }}>
+            <T size={15} w="medium" color={c.hemen}>
+              {t.malWatch(x[2])}
+            </T>
+          </Pressable>
+        ))}
+        {destekler.length ? (
+          <View style={{ marginTop: 14 }}>
+            {destekler.map((x) => (
+              <T key={x.ad} size={15} w="medium" color={x.bitti ? c.hemen : c.ink}>
+                {t.support(x.ad, x.tarih && kisaTarih(x.tarih, store.lang), x.bitti)}
+              </T>
+            ))}
+            <T size={14} color={c.soft}>
+              {t.supportNote}
+            </T>
+          </View>
+        ) : null}
         {onerilen.some((x) => !izlenir(x)) ? (
           <>
             <T size={14} color={c.soft} style={{ marginTop: 18 }}>
@@ -556,6 +678,7 @@ const KAYNAK_ADRES: Record<KaynakId, string> = {
   euvd: 'https://euvd.enisa.europa.eu',
   ghsa: 'https://github.com/advisories',
   ics: 'https://www.cisa.gov/news-events/cybersecurity-advisories',
+  rhsa: 'https://access.redhat.com/security/security-updates/',
 };
 export function KaynakScreen({ akis, dil, onBack }: { akis: Akis | null; dil: Lang; onBack: () => void }) {
   const { c, t, d } = useTheme();

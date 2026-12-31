@@ -1,6 +1,6 @@
 # Yama Vakti
 
-Güncel güvenlik açıklarını sekiz açık kaynaktan toplayıp CVE başına tek kayıtta gösterir: kime, ne kadar acil, neden ve hangi kaynağa göre.
+Güncel güvenlik açıklarını dokuz açık kaynaktan toplayıp CVE başına tek kayıtta gösterir: kime, ne kadar acil, neden ve hangi kaynağa göre.
 iPhone, Android ve web için tek kod (Expo SDK 58, React Native, TypeScript). Türkçe ve İngilizce. Düzeni Namaz Vakti ile aynıdır.
 Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme cihazda yapılır.
 
@@ -10,9 +10,12 @@ Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme c
 
 - `toplayici/kaynaklar/`: her kaynak için bir dosya. Biri düşerse öbürleri sürer; durumu uygulamada "Kaynaklar ve yöntem" sayfasında görünür.
 - `toplayici/birlestir.ts`: tekilleştirme. Anahtar CVE numarasıdır; CVE'si olmayan GitHub bildirimi kendi numarasıyla durur, CVE alınca birleşir.
-- `src/oncelik.ts`: öncelik kuralları (Hemen, Bu hafta, Planla, İzle). Gizli puan yoktur.
+- `src/oncelik.ts`: öncelik kuralları (Hemen, Bu hafta, Planla, Acil değil). Gizli puan yoktur.
 - `src/rol.ts`: Sistem, Yazılım, Ağ, Donanım ayrımının sözlüğü. Tanınmayan ürün her alanda görünür.
 - `src/surum.ts`: "FortiOS 7.4.3 etkileniyor mu?" karşılaştırması. Yapay zekâ yoktur; emin olunamayan durumda "belirlenemedi" der.
+- `src/destek.ts`: izlenen sürümün üretici desteği bitti mi. Ürün adı ve sürüm dalı kesin tutmuyorsa sessiz kalır.
+- `src/hukum.ts`: bildirimde susturma. Yalnızca sürümü kesin "etkilenmiyor" çıkan kayıt haber verilmez.
+- `src/ozet.ts`: haftalık özet; uygulamada son 7 gün, Telegram'da pazartesi 09:00'dan sonra biten hafta.
 - `src/rehber.ts`: açık türüne göre genel öneriler (iki dilde). Kaynaklardan alınmaz.
 - `src/i18n.ts`: bütün metinler. Yeni metin iki dilde birlikte yazılmalı; eksik olursa derleme durur.
 - Uygulama kaynak sitelere bağlanmaz, yalnızca kendi `/veri` klasörümüzden okur.
@@ -21,12 +24,16 @@ Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme c
 | --- | --- | --- |
 | CISA KEV | istismar edilenler, son tarih | JSON; yedeği CISA'nın GitHub deposu |
 | Siber Güvenlik Başkanlığı | Türkçe bildirimler, yerli ürünler | `siberguvenlik.gov.tr/api/incident/index` |
-| CVE.org | asıl kayıt, sürümler, CISA SSVC | cvelistV5 değişiklik günlüğü |
+| CVE.org | asıl kayıt, sürümler, üreticinin çözüm metni, CISA SSVC | cvelistV5 değişiklik günlüğü |
 | NVD | NIST'in puanı ve CWE | API 2.0 |
 | EPSS | 30 günlük istismar ihtimali | günlük CSV |
 | EUVD | AB'nin istismar kayıtları | JSON |
-| GitHub Advisory | paket ve düzeltilen sürüm | REST API |
+| GitHub Advisory | paket, düzeltilen sürüm, zararlı paketler | REST API |
+| Red Hat | CVE'yi kapatan RHSA güncellemesi | Security Data API (CC BY 4.0) |
+| endoflife.date | sürümlerin destek bitiş tarihi | API v1 (MIT), günde bir |
 | CISA ICS | endüstriyel ve tıbbi cihazlar | CSAF, CISA'nın GitHub deposu |
+
+Microsoft, Cisco ve Fortinet'in kendi beslemeleri kullanılmaz: koşulları yeniden yayına izin vermiyor. Çözüm metni ve duyuru bağlantısı, üreticinin CVE kaydına yazdığından alınır.
 
 ## Bilgisayarda denemek
 

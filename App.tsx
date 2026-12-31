@@ -6,13 +6,13 @@ import { BackHandler, Platform, useColorScheme, useWindowDimensions, View } from
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { STRINGS } from './src/i18n';
 import { Kayit } from './src/Kayit';
-import { BildirimScreen, Home, ILK_SEC, IzleScreen, KaynakScreen, RolScreen, SettingsScreen, SonScreen } from './src/Screens';
+import { BildirimScreen, Home, ILK_SEC, IzleScreen, KaynakScreen, OzetScreen, RolScreen, SettingsScreen, SonScreen } from './src/Screens';
 import { useStore } from './src/store';
 import { dark, duzen, light, Theme } from './src/ui';
 import { bildirimDinle, gorulduYaz, uyariKur } from './src/uyari';
 import { useAkis } from './src/veri';
 
-type Route = 'home' | 'kayit' | 'son' | 'bildirim' | 'izle' | 'rol' | 'settings' | 'kaynak';
+type Route = 'home' | 'kayit' | 'son' | 'bildirim' | 'izle' | 'rol' | 'settings' | 'kaynak' | 'ozet';
 type Yer = { r: Route; id?: string };
 
 function Main() {
@@ -82,6 +82,8 @@ function Main() {
           <Kayit key={o.id} o={o} store={store} onBack={geri} />
         ) : r === 'son' ? (
           <SonScreen akis={akis} rol={alan} dil={store.lang} onBack={geri} onAc={onAc} />
+        ) : r === 'ozet' ? (
+          <OzetScreen akis={akis} rol={alan} dil={store.lang} onBack={geri} onAc={onAc} />
         ) : r === 'bildirim' ? (
           <BildirimScreen akis={akis} dil={store.lang} onBack={geri} onAc={onAc} />
         ) : r === 'izle' ? (

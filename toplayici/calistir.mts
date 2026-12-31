@@ -5,16 +5,19 @@
  * Bir kaynağın düşmesi öbürlerini durdurmaz: son verisi kalır, durumu uygulamada "hata" görünür.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dilim, DILIM_SAYISI, type Bildirim, type Kayit, type KaynakDurumu, type KaynakId } from '../src/tur';
+import type { DestekUrun } from '../src/destek';
+import { dilim, DILIM_SAYISI, type Bildirim, type Kayit, type KaynakDurumu, type KaynakId, type Zararli } from '../src/tur';
 import { json, sirayla } from './ag';
 import * as B from './birlestir';
 import { cveGetir, degisenler } from './kaynaklar/cve';
+import { destekGetir } from './kaynaklar/destek';
 import { epssGetir } from './kaynaklar/epss';
 import { euvdGetir } from './kaynaklar/euvd';
-import { ghsaGetir } from './kaynaklar/ghsa';
+import { ghsaGetir, zararliGetir } from './kaynaklar/ghsa';
 import { icsGetir } from './kaynaklar/ics';
 import { kevGetir } from './kaynaklar/kev';
 import { nvdGetir, nvdOku } from './kaynaklar/nvd';
+import { rhsaGetir } from './kaynaklar/rhsa';
 import { sgbGetir, sgbOku } from './kaynaklar/sgb';
 
 const arg = (ad: string) => process.argv.find((x) => x.startsWith(`--${ad}=`))?.split('=')[1];
@@ -26,7 +29,8 @@ const simdi = new Date().toISOString();
 const once = (g: number) => new Date(Date.parse(simdi) - g * 864e5).toISOString();
 const ilkSinir = once(Number(arg('gun') ?? GUN));
 
-type Durum = { imlec: Partial<Record<KaynakId, string>>; son: Partial<Record<KaynakId, string>>; kayitlar: Kayit[]; bildirimler: Bildirim[] };
+type Durum = { imlec: Partial<Record<KaynakId, string>>; son: Partial<Record<KaynakId, string>>; kayitlar: Kayit[]; bildirimler: Bildirim[]; /** Kayıt biçimi değişince artar; eldeki kayıtlar bir kez yeniden okunur. */ bicim?: number; zararli?: { l: Zararli; imlec: string }; destek?: { l: DestekUrun[]; son: string } };
+const BICIM = 2;
 let d: Durum = { imlec: {}, son: {}, kayitlar: [], bildirimler: [] };
 try {
   d = JSON.parse(readFileSync(durumYolu, 'utf8'));
@@ -59,11 +63,13 @@ async function tamamla(idler: string[]) {
 
 await kaynak('cve', async (sonra) => {
   const g = await degisenler(sonra);
-  const iste = [...new Set([...g.yeni, ...g.guncel.filter((x) => h.has(x))])];
+  const eskiler = (d.bicim ?? 1) < BICIM ? [...h.keys()].filter((x) => x.startsWith('CVE-')) : [];
+  const iste = [...new Set([...g.yeni, ...g.guncel.filter((x) => h.has(x)), ...eskiler])];
   const { sonuc, hata } = await sirayla(iste, 24, async (id) => ({ id, k: await cveGetir(id) }));
   // Birkaç eksik önemsiz; çoğu gelmediyse imleç ilerlemesin.
   if (hata > iste.length * 0.05 + 5) throw new Error(`${hata}/${iste.length} CVE indirilemedi`);
   for (const { id, k } of sonuc) k ? B.cveEkle(h, k) : h.delete(id);
+  d.bicim = BICIM;
   return { adet: sonuc.length, imlec: g.imlec };
 });
 await kaynak('kev', async () => {
@@ -92,6 +98,7 @@ await kaynak('ghsa', async (sonra) => {
   B.ghsaUygula(h, l, once(SAKLA));
   return { adet: l.length };
 });
+await kaynak('rhsa', async (sonra) => ({ adet: B.rhsaUygula(h, await rhsaGetir(sonra)) }));
 await kaynak('euvd', async () => {
   const l = await euvdGetir();
   await tamamla(l.filter((x) => x.istismar >= once(45).slice(0, 10)).map((x) => x.cve));
@@ -119,12 +126,30 @@ else await kaynak('nvd', async (sonra) => {
 });
 await kaynak('epss', async () => ({ adet: B.epssUygula(h, await epssGetir()) }));
 
+/** Asıl listeyi beslemeyen yan veriler: alınamazsa eldeki kalır, yayın durmaz. */
+async function yan(ad: string, is: () => Promise<number>) {
+  try { console.log(`${ad.padEnd(8)} ${await is()}`); } catch (e: any) { console.log(`::warning::${ad} alınamadı: ${e?.message}`); }
+}
+await yan('zararli', async () => {
+  const y = await zararliGetir(d.zararli?.imlec ?? once(30));
+  const nolar = new Set(y.map((x) => x[0]));
+  // Adı boş satır geri çekilmiş bildirimdir: eskisini siler, kendisi yazılmaz.
+  const l = [...y, ...(d.zararli?.l ?? []).filter((x) => !nolar.has(x[0]))].filter((x) => x[2] && x[4] >= once(30).slice(0, 10));
+  d.zararli = { imlec: simdi, l: l.sort((a, b) => b[4].localeCompare(a[4]) || a[2].localeCompare(b[2])).slice(0, 6000) };
+  return d.zararli.l.length;
+});
+// Destek tarihleri nadiren değişir; günde bir istek yeter.
+if (!d.destek || Date.parse(simdi) - Date.parse(d.destek.son) > 23 * 36e5) await yan('destek', async () => {
+  d.destek = { son: simdi, l: await destekGetir() };
+  return d.destek.l.length;
+});
+
 // Pencereden çıkanlar silinir.
 for (const k of h.values()) if (B.olayTarihi(k) < once(k.kev ? 60 : SAKLA).slice(0, 10)) h.delete(k.id);
 for (const b of bil.values()) if (b.tarih < once(60).slice(0, 10)) bil.delete(b.no);
 B.hesapla(h);
 
-const sira: KaynakId[] = ['kev', 'sgb', 'cve', 'nvd', 'epss', 'euvd', 'ghsa', 'ics'];
+const sira: KaynakId[] = ['kev', 'sgb', 'cve', 'nvd', 'epss', 'euvd', 'ghsa', 'rhsa', 'ics'];
 const { akis, dizin, secilen } = B.cikar(h, sira.map((s) => kd.get(s)!), simdi, GUN);
 if (!akis.kayitlar.length) throw new Error('Akış boş çıktı, yayımlanmıyor');
 const yaz = (ad: string, v: unknown) => writeFileSync(`${cikti}/${ad}`, JSON.stringify(v));
@@ -136,6 +161,8 @@ yaz('akis.json', akis);
 yaz('dizin.json', dizin);
 yaz('surumler.json', B.surumTablosu(h, dizin.map((x) => x[0])));
 yaz('bildirimler.json', [...bil.values()].sort((a, b) => b.tarih.localeCompare(a.tarih) || b.no.localeCompare(a.no, 'tr', { numeric: true })));
+yaz('zararli.json', d.zararli?.l ?? []);
+yaz('destek.json', d.destek?.l ?? []);
 const kutu: Record<string, Kayit>[] = Array.from({ length: DILIM_SAYISI }, () => ({}));
 for (const k of secilen) kutu[dilim(k.id)][k.id] = { ...k, araliklar: undefined };
 kutu.forEach((k, i) => yaz(`ayrinti/${i}.json`, k));

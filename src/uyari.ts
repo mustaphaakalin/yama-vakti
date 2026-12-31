@@ -3,11 +3,12 @@ import * as BackgroundTask from 'expo-background-task';
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
+import { haberAyir } from './hukum';
 import { STRINGS } from './i18n';
 import { durumOku } from './store';
-import { izlenenler, roleUyar } from './suz';
+import { roleUyar } from './suz';
 import type { Akis } from './tur';
-import { akisGetir } from './veri';
+import { akisGetir, surumGetir } from './veri';
 
 /**
  * Uyarılar telefonda üretilir: görev akışı indirir, izleme listesiyle burada karşılaştırır ve yerel bildirim gösterir.
@@ -19,20 +20,32 @@ const KANAL = 'zafiyet';
 const telefon = Platform.OS !== 'web';
 
 /** Kullanıcının gördüğü kayıtları işaretler ki aynı zafiyet için ikinci kez haber verilmesin. */
-export const gorulduYaz = (a: Akis) => AsyncStorage.setItem(GORULEN, JSON.stringify(a.kayitlar.map((k) => `${k.id}:${k.oncelik}`))).catch(() => {});
+export const gorulduYaz = (a: Akis, haric: Set<string> = new Set()) => AsyncStorage.setItem(GORULEN, JSON.stringify(a.kayitlar.filter((k) => !haric.has(k.id)).map((k) => `${k.id}:${k.oncelik}`))).catch(() => {});
 
 export async function denetle(dilTelefon: 'tr' | 'en' = 'en') {
   const s = await durumOku();
   if (s.settings.uyari === 'kapali') return 0;
   const a = await akisGetir();
   const ham = await AsyncStorage.getItem(GORULEN);
-  await gorulduYaz(a);
   // İlk denetimde elde karşılaştıracak bir şey yoktur; yüzlerce eski kaydı bildirme.
-  if (!ham) return 0;
+  if (!ham) {
+    await gorulduYaz(a);
+    return 0;
+  }
   const gorulen = new Set<string>(JSON.parse(ham));
   // Seviyesi yükselen kayıt (ör. KEV'e giren) yeniden haber verilir.
   const yeni = a.kayitlar.filter((k) => !gorulen.has(`${k.id}:${k.oncelik}`));
-  const l = s.settings.uyari === 'izlenen' ? izlenenler(yeni, s.izlenen) : yeni.filter((k) => k.oncelik === 'hemen' && roleUyar(k, s.rol ?? 'hepsi'));
+  let l = yeni.filter((k) => k.oncelik === 'hemen' && roleUyar(k, s.rol ?? 'hepsi'));
+  let susan: string[] = [];
+  if (s.settings.uyari === 'izlenen') {
+    // Sürüm tablosu alınamazsa hiçbir şey susturulmaz.
+    const tablo = yeni.length && Object.keys(s.surumler).length ? await surumGetir().catch(() => null) : null;
+    const x = haberAyir(yeni, s.izlenen, s.surumler, tablo);
+    l = x.haber;
+    susan = x.susan.map((k) => k.id);
+  }
+  // Susturulan kayıt görülmüş sayılmaz: sürüm aralığı sonradan genişlerse haber verilir.
+  await gorulduYaz(a, new Set(susan));
   if (!l.length) return 0;
   const t = STRINGS[s.settings.lang === 'auto' ? dilTelefon : s.settings.lang];
   await Notifications.scheduleNotificationAsync({

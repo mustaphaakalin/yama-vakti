@@ -8,7 +8,7 @@ export type Siddet = 'kritik' | 'yuksek' | 'orta' | 'dusuk' | 'puansiz';
 export const SIDDETLER: Siddet[] = ['kritik', 'yuksek', 'orta', 'dusuk', 'puansiz'];
 export type Rol = 'sistem' | 'yazilim' | 'ag' | 'donanim';
 export const ROLLER: Rol[] = ['sistem', 'yazilim', 'ag', 'donanim'];
-export type KaynakId = 'cve' | 'kev' | 'sgb' | 'nvd' | 'epss' | 'euvd' | 'ghsa' | 'ics';
+export type KaynakId = 'cve' | 'kev' | 'sgb' | 'nvd' | 'epss' | 'euvd' | 'ghsa' | 'ics' | 'rhsa';
 
 /** Önceliğin gerekçesi; metni i18n.ts içindedir. */
 export type Neden = 'kev' | 'euvd' | 'ssvc' | 'fidye' | 'epss50' | 'pocOtomatik' | 'kritikPoc' | 'kritikOtomatik' | 'epss10' | 'cvss7' | 'sgb' | 'puanYok' | 'dusuk';
@@ -16,7 +16,7 @@ export type Neden = 'kev' | 'euvd' | 'ssvc' | 'fidye' | 'epss50' | 'pocOtomatik'
 export type Cvss = { puan: number; surum: string; vektor: string; kaynak: string };
 export type Urun = { satici: string; urun: string; etkilenen: string[]; duzeltilen: string[] };
 export type Paket = { eko: string; ad: string; aralik: string; duzeltilen: string | null };
-export type BildirimBag = { kaynak: 'sgb' | 'ics' | 'ghsa'; no: string; baslik: string; url: string; tarih: string };
+export type BildirimBag = { kaynak: 'sgb' | 'ics' | 'ghsa' | 'rhsa'; no: string; baslik: string; url: string; tarih: string };
 
 export type Kayit = {
   id: string;
@@ -35,6 +35,10 @@ export type Kayit = {
   nvd?: { durum: string };
   bildirimler: BildirimBag[];
   baglantilar: string[];
+  /** Üreticinin CVE kaydına yazdığı çözüm, geçici önlem ve kendi duyurusunun adresi. */
+  cozum?: string;
+  gecici?: string;
+  uretici?: string;
   /** Sürüm karşılaştırması için; ayrı dosyada yayımlanır. */
   araliklar?: UrunAralik[];
   kaynaklar: KaynakId[];
@@ -72,6 +76,8 @@ export type Bildirim = {
 
 export type KaynakDurumu = { id: KaynakId; durum: 'tamam' | 'hata' | 'kapali'; son: string | null; adet: number; aciklama?: string };
 export type Akis = { surum: 1; uretim: string; kaynaklar: KaynakDurumu[]; kayitlar: Ozet[]; /** Telegram kanal adları; boşsa düğme görünmez. */ telegram?: { tr?: string; en?: string } };
+/** GitHub'ın bildirdiği zararlı paketler: [GHSA no, ortam, ad, sürüm aralığı ('' hepsi), tarih] */
+export type Zararli = [string, string, string, string, string][];
 /** Penceredeki bütün CVE'ler, düşük öncelikliler dahil: [no, ürün, seviye, tarih]. İzleme listesi bununla eşleşir. */
 export type Dizin = [string, string, Seviye, string][];
 

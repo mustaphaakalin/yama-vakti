@@ -7,12 +7,12 @@ Sınırlar: ad 30, alt başlık 30, kısa açıklama 80, anahtar kelimeler 100 k
 - **Mağaza adı:** Yama Vakti: Güvenlik Açıkları
 - **Telefondaki ad:** Yama Vakti
 - **Alt başlık (App Store):** CVE, CISA KEV ve SGB takibi
-- **Kısa açıklama (Google Play):** Hangi açık acil, seni etkiliyor mu, ne yapmalı? Sekiz kaynak, tek liste.
+- **Kısa açıklama (Google Play):** Hangi açık acil, seni etkiliyor mu, ne yapmalı? Dokuz kaynak, tek liste.
 - **Anahtar kelimeler (App Store):** siber güvenlik,zafiyet,cve,cvss,kev,yama,açık,nvd,epss,sgb,usom,soc,sızma,fidye,bilişim
 
 ### Uzun açıklama
 
-Yama Vakti, yeni çıkan güvenlik açıklarını sekiz açık kaynaktan toplar, aynı açığı tek kayıtta birleştirir ve hangisinin acil olduğunu gerekçesiyle gösterir.
+Yama Vakti, yeni çıkan güvenlik açıklarını dokuz açık kaynaktan toplar, aynı açığı tek kayıtta birleştirir ve hangisinin acil olduğunu gerekçesiyle gösterir.
 
 ÖNCE NEYİ YAMALAMALI?
 • Saldırılarda kullanıldığı doğrulanan açıklar öne çıkar
@@ -44,12 +44,12 @@ Yama Vakti bağımsız bir uygulamadır, bu kurumların resmî uygulaması deği
 - **Store name:** Patch Time: CVE & KEV Alerts
 - **Name on the phone:** Patch Time
 - **Subtitle (App Store):** Know what to patch first
-- **Short description (Google Play):** Which flaw is urgent, does it affect you, what to do. Eight sources, one list.
+- **Short description (Google Play):** Which flaw is urgent, does it affect you, what to do. Nine sources, one list.
 - **Keywords (App Store):** cybersecurity,vulnerability,cvss,cisa,nvd,epss,exploit,security,infosec,soc,sysadmin,zero day
 
 ### Full description
 
-Patch Time gathers new security vulnerabilities from eight open sources, merges duplicates into one record, and shows which ones are urgent and why.
+Patch Time gathers new security vulnerabilities from nine open sources, merges duplicates into one record, and shows which ones are urgent and why.
 
 WHAT SHOULD YOU PATCH FIRST?
 • Flaws confirmed as used in attacks stand out

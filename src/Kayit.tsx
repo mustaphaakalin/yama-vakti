@@ -2,7 +2,8 @@ import React from 'react';
 import { ScrollView, Share, View } from 'react-native';
 import { kisaTarih, onda, yuzde } from './bicim';
 import type { Store } from './store';
-import { ac, cveAdres, hukumBul, HukumYazi, ilkAd, Parca } from './Screens';
+import { hukumBul } from './hukum';
+import { ac, cveAdres, HukumYazi, ilkAd, Parca } from './Screens';
 import { rehberBul, rolOnerisi } from './rehber';
 import { ROLLER, type KaynakId, type Kayit as Tam, type Neden, type Ozet } from './tur';
 import { Btn, Head, icerik, seviyeRengi, T, useTheme } from './ui';
@@ -133,9 +134,12 @@ export function Kayit({ o, store, onBack }: { o: Ozet; store: Store; onBack: () 
                     {soft(t.fixed)}
                     {duzeltilen.map(([a, v], i) => cift(a, v, undefined, `${i}`))}
                   </View>
-                ) : (
+                ) : k.cozum ? null : (
                   <T style={{ marginBottom: 14 }}>{t.noFix}</T>
                 )}
+                {k.cozum ? <Parca baslik={t.vendorFix} yazi={k.cozum} /> : null}
+                {k.gecici ? <Parca baslik={t.workaround} yazi={k.gecici} /> : null}
+                {k.uretici ? <Btn label={t.vendorPage} bg={c.field} onPress={() => ac(k.uretici!)} style={{ alignSelf: 'flex-start', marginBottom: 14 }} /> : null}
                 {k.kev?.adli ? (
                   <T w="medium" color={c.hemen} style={{ marginBottom: 14 }}>
                     {t.forensic}

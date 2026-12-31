@@ -1,5 +1,6 @@
 import { kisaTarih, onda, yuzde } from '../src/bicim';
 import { STRINGS, type Lang } from '../src/i18n';
+import { haftaOzeti } from '../src/ozet';
 import type { Akis, Bildirim, Ozet } from '../src/tur';
 import { guvenliUrl, kes } from './metin';
 
@@ -8,6 +9,22 @@ export type Ileti = { anahtarlar: string[]; yazi: string };
 const bag = (ad: string, url: string) => (guvenliUrl(url) ? `<a href="${html(url)}">${html(ad)}</a>` : html(ad));
 const cve = (id: string) => bag(id, id.startsWith('GHSA') ? `https://github.com/advisories/${id}` : `https://www.cve.org/CVERecord?id=${id}`);
 
+const SITE = 'https://yamavakti.mustafaakalin123.workers.dev';
+/** Pazartesi özeti. Anahtarı haftanın son günüdür; aynı hafta ikinci kez gitmez. */
+export function ozetIleti(akis: Akis, son: string, dil: Lang): Ileti {
+  const t = STRINGS[dil];
+  const o = haftaOzeti(akis.kayitlar, son);
+  const liste = (l: Ozet[], ek: (k: Ozet) => string) => [...l.slice(0, 7).map((k) => `• ${html(kes(k.urun, 70))}: ${cve(k.id)}${ek(k)}`), ...(l.length > 7 ? [t.weekMore(l.length - 7)] : [])];
+  return {
+    anahtarlar: [`hafta-${son}`],
+    yazi: [
+      `<b>${t.week}: ${t.weekRange(kisaTarih(o.bas, dil), kisaTarih(o.son, dil))}</b>`, t.weekSum(o.toplam, o.kritik, o.yuksek), '',
+      ...(o.istismar.length ? [`<b>${t.weekExploited} (${o.istismar.length})</b>`, ...liste(o.istismar, (k) => (k.cvss === undefined ? '' : `, CVSS ${onda(k.cvss, dil)}`))] : [t.weekNoExploited]),
+      ...(o.tarihler.length ? ['', `<b>${t.weekDue}</b>`, ...liste(o.tarihler, (k) => `, ${kisaTarih(k.son!, dil)}`)] : []),
+      '', bag(t.app, SITE),
+    ].join('\n'),
+  };
+}
 /** Aynı ürünün aynı anda çıkan açıkları tek iletide toplanır; kanal art arda mesajla dolmaz. */
 export function iletiler(akis: Akis, bildirimler: Bildirim[], gonderilen: Set<string>, dil: Lang): Ileti[] {
   const t = STRINGS[dil];

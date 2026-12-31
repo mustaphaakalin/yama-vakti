@@ -6,7 +6,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Akis, Bildirim } from '../src/tur';
 import { bekle } from './ag';
-import { iletiler } from './ileti';
+import { bitenHafta } from '../src/ozet';
+import { iletiler, ozetIleti } from './ileti';
 
 const dene = process.argv.includes('--dene');
 const belirtec = process.env.TELEGRAM_BOT_TOKEN ?? '';
@@ -42,7 +43,9 @@ for (const dil of ['tr', 'en'] as const) {
   if (!kanal) continue;
   if (!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(kanal)) throw new Error(`TELEGRAM_KANAL_${dil.toUpperCase()} geçersiz; @ olmadan kanal adı yaz`);
   const l = iletiler(akis, bildirimler, new Set(durum[dil] ?? []), dil);
-  if (dene) { l.slice(0, 3).concat(l.slice(-1)).forEach((x) => console.log(`${x.yazi}\n-----`)); console.log(`${l.length} ileti`); continue; }
+  if (dene) { [ozetIleti(akis, akis.uretim.slice(0, 10), dil), ...l.slice(0, 3), ...l.slice(-1)].forEach((x) => console.log(`${x.yazi}\n-----`)); console.log(`${l.length} ileti`); continue; }
+  const hafta = bitenHafta(new Date());
+  if (hafta && durum[dil] && !durum[dil].includes(`hafta-${hafta}`)) l.unshift(ozetIleti(akis, hafta, dil));
   if (!durum[dil]) {
     // İlk çalışma: eldekiler gönderilmiş sayılır, kanal yüzlerce eski kayıtla açılmaz.
     durum[dil] = l.flatMap((x) => x.anahtarlar);
