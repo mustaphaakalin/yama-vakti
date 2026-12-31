@@ -6,7 +6,7 @@ Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme c
 
 ## Nasıl çalışıyor
 
-    kaynaklar → toplayici/ (GitHub Actions, 3 saatte bir) → statik JSON → Cloudflare → uygulama ve web sitesi
+    kaynaklar → toplayici/ (GitHub Actions, 30 dakikada bir) → statik JSON → Cloudflare → uygulama ve web sitesi
 
 - `toplayici/kaynaklar/`: her kaynak için bir dosya. Biri düşerse öbürleri sürer; durumu uygulamada "Kaynaklar ve yöntem" sayfasında görünür.
 - `toplayici/birlestir.ts`: tekilleştirme. Anahtar CVE numarasıdır; CVE'si olmayan GitHub bildirimi kendi numarasıyla durur, CVE alınca birleşir.

@@ -152,7 +152,7 @@ export function Home({ store, akis, durum, yenile, w, sec, setSec, git, onAc }: 
     const f = gunFarki(x, simdi);
     return f === 0 ? t.today : f === -1 ? t.yesterday : kisaTarih(x, dil);
   };
-  const eski = akis && simdi - Date.parse(akis.uretim) > 12 * 36e5;
+  const eski = akis && simdi - Date.parse(akis.uretim) > 3 * 36e5;
   const ilk = son[0];
   const gunler = Array.from({ length: 15 }, (_, i) => son.find((x) => x.gun === i)?.kayitlar.length ?? 0);
   const urunler = [...new Set(ilk?.kayitlar.map((k) => k.urun))];

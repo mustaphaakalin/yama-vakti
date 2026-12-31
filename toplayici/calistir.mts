@@ -99,7 +99,9 @@ await kaynak('euvd', async () => {
   return { adet: l.length };
 });
 B.bildirimUygula(h, [...bil.values()]);
-await kaynak('nvd', async (sonra) => {
+// NVD kısa aralıkla sorgulanmak istemez; iki saat dolmadan yeniden istenmez, eldeki puanlar kalır.
+if (!process.env.NVD_AYNA && d.son.nvd && Date.parse(simdi) - Date.parse(d.son.nvd) < 115 * 60_000) kd.set('nvd', { id: 'nvd', durum: 'tamam', son: d.son.nvd, adet: 0 });
+else await kaynak('nvd', async (sonra) => {
   // Geliştirme için: NVD'ye erişilemeyen ortamda aynı biçimi yayımlayan topluluk aynası.
   if (process.env.NVD_AYNA) {
     B.hesapla(h);
