@@ -12,22 +12,15 @@ jobs:
         with: { node-version: 24, cache: npm }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      # Anahtar ilk çalıştırmada üretilir; parolayı yalnızca YUKLEME_SIFRESI gizli bilgisini giren kişi bilir.
+      # Depo herkese açık: imza anahtarı parolalı olsa da depoya konmaz, gizli bilgiden okunur ve yalnızca çalışma süresince diskte durur.
       - name: Yükleme anahtarı
         env:
           SIFRE: ${{ secrets.YUKLEME_SIFRESI }}
+          ANAHTAR: ${{ secrets.YUKLEME_ANAHTARI }}
         run: |
-          if [ ${#SIFRE} -lt 12 ]; then echo "::error::YUKLEME_SIFRESI eksik veya 12 karakterden kısa"; exit 1; fi
-          K=imza/yukleme.p12
-          if [ ! -f $K ]; then
-            mkdir -p imza
-            keytool -genkeypair -storetype PKCS12 -keystore $K -alias yukleme -keyalg RSA -keysize 4096 -validity 12000 \
-              -dname "CN=Yama Vakti, O=Mustafa AKALIN, C=TR" -storepass:env SIFRE
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -f $K && git commit -qm "Yükleme anahtarı (parola korumalı)" && git push
-          fi
-          keytool -list -keystore $K -storepass:env SIFRE > /dev/null
+          if [ ${#SIFRE} -lt 12 ] || [ -z "$ANAHTAR" ]; then echo "::error::YUKLEME_SIFRESI (en az 12 karakter) ve YUKLEME_ANAHTARI gizli bilgileri gerekli; bkz. README"; exit 1; fi
+          mkdir -p imza && printf %s "$ANAHTAR" | base64 -d > imza/yukleme.p12
+          keytool -list -keystore imza/yukleme.p12 -storepass:env SIFRE > /dev/null
       - run: npm ci
       - run: npx tsc --noEmit && npm test
       - name: Sürüm kodunu ayarla

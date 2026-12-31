@@ -1,7 +1,7 @@
 name: Veriyi topla ve yayınla
 
 # Kaynakları toplar, web sürümünü derler ve ikisini birlikte Cloudflare'e yükler.
-# 30 dakikada bir çalışır (ayda yaklaşık 1440 kez). Bu sıklık yalnızca herkese açık depoda ücretsizdir;
+# 15 dakikada bir çalışır (ayda yaklaşık 2900 kez). Bu sıklık yalnızca herkese açık depoda ücretsizdir;
 # özel depoda aylık dakika hakkı yetmez, "17 */3 * * *" kullanılmalı. GitHub yoğun saatlerde çalışmayı geciktirebilir.
 #
 # Gizli bilgiler: CLOUDFLARE_API_TOKEN (yalnızca "Workers Scripts: Edit" yetkisi), CLOUDFLARE_ACCOUNT_ID,
@@ -9,13 +9,28 @@ name: Veriyi topla ve yayınla
 #                 NVD_API_KEY (isteğe bağlı; nvd.nist.gov/developers/request-an-api-key)
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency: topla
 jobs:
+  # Cloudflare bilgileri girilene kadar iş hata vermeden atlanır.
+  hazir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      evet: ${{ steps.bak.outputs.evet }}
+    steps:
+      - id: bak
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          H: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$T" ] && [ -n "$H" ]; then echo evet=1 >> "$GITHUB_OUTPUT"; else echo "::notice::CLOUDFLARE_API_TOKEN ve CLOUDFLARE_ACCOUNT_ID girilince yayın başlar"; fi
   topla:
+    needs: hazir
+    if: needs.hazir.outputs.evet == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -47,7 +62,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN gizli bilgisi eksik"; exit 1; }
           npx --yes wrangler@4 deploy
       # Siteden sonra çalışır; Telegram'a ulaşılamazsa veri yayını etkilenmez, gönderilemeyen bir sonraki çalışmada gider.
       - name: Telegram kanalına gönder

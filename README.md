@@ -6,7 +6,7 @@ Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme c
 
 ## Nasıl çalışıyor
 
-    kaynaklar → toplayici/ (GitHub Actions, 30 dakikada bir) → statik JSON → Cloudflare → uygulama ve web sitesi
+    kaynaklar → toplayici/ (GitHub Actions, 15 dakikada bir) → statik JSON → Cloudflare → uygulama ve web sitesi
 
 - `toplayici/kaynaklar/`: her kaynak için bir dosya. Biri düşerse öbürleri sürer; durumu uygulamada "Kaynaklar ve yöntem" sayfasında görünür.
 - `toplayici/birlestir.ts`: tekilleştirme. Anahtar CVE numarasıdır; CVE'si olmayan GitHub bildirimi kendi numarasıyla durur, CVE alınca birleşir.
@@ -61,7 +61,11 @@ Tek yönlü bir kanaldır, grup değildir. Saldırılarda kullanılan yeni açı
 Göndermeden denemek için: `TELEGRAM_KANAL_TR=deneme npm run telegram -- --dene`
 
 Expo Go arka plan görevini çalıştırmaz: bildirimler ancak derlenmiş uygulamada denenebilir.
-Mağaza paketi ve OTA akışları Namaz Vakti'ndekiyle aynıdır (`YUKLEME_SIFRESI`, `EXPO_TOKEN`).
+OTA akışı Namaz Vakti'ndekiyle aynıdır (`EXPO_TOKEN`). Mağaza paketinde bir fark var: bu depo herkese açık olduğu için imza anahtarı depoya konmaz.
+Anahtarı kendi bilgisayarında bir kez üret, yedeğini güvenli yerde sakla, sonra gizli bilgi olarak ekle:
+
+    keytool -genkeypair -storetype PKCS12 -keystore yukleme.p12 -alias yukleme -keyalg RSA -keysize 4096 -validity 12000 -dname "CN=Yama Vakti, O=Mustafa AKALIN, C=TR"
+    base64 -w0 yukleme.p12     # çıktıyı YUKLEME_ANAHTARI, parolayı YUKLEME_SIFRESI olarak ekle
 
 ## Testler
 
