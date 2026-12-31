@@ -6,7 +6,7 @@
 
 ## Mağazadan önce
 
-- [ ] KVKK yurt dışı aktarım: Cloudflare, Expo ve Google için standart sözleşme konusu açık (bkz. gizlilik politikası)
+- [ ] KVKK yurt dışı aktarım: metinler güncellendi (31.12.2026). Açık kalan: Cloudflare ve Expo'dan Kurul'un standart sözleşmesini (SS-2) istemek; imzalanırsa 5 iş günü içinde Kuruma bildirmek
 - [ ] iPhone için Apple Developer üyeliği
 
 ## İzlenecekler
@@ -21,12 +21,12 @@
 
 ## Sonra
 
-- [ ] EUVD'nin AB istismar kataloğunun tamamı; şu an yalnızca son 8 kayıt geliyor
-- [ ] Veri dosyalarının imzalanması
+- [ ] Veri imzasını uygulamanın kendisinin denetlemesi (yerel şifreleme paketi gerekir; sıradaki mağaza paketinde)
 - [ ] Türkçe özet: makine çevirisi etiketiyle
 
 ## Bitti (31 Aralık 2026)
 
+- [x] EUVD istismar kataloğunun tamamı; veri dosyalarında GitHub imzası; iki dilde 212 adımlık ekran denetimi
 - [x] CVE sayfaları (`/cve/…`): Hemen, Bu hafta ve SGB kayıtları; arşiv `veri` dalında (`sayfalar.json.gz`), sınır 19.000, site haritası `/sitemap.xml`
 - [x] Nöbetçi (`nobet.yml`): veri durur veya kaynak susarsa depoda "Arıza" kaydı açar, GitHub e-posta atar
 - [x] "Yamaladım" ve "Bizi etkilemiyor" işaretleri; İzlediklerim'de açık iş listesi

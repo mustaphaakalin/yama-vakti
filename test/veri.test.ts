@@ -122,6 +122,9 @@ test('Rol, kelime sınırıyla bulunur', () => {
   assert.deepEqual(b({ baglantilar: ['https://github.com/a/b/commit/1'] }), ['yazilim']);
   assert.deepEqual(rolBul(k({ urunler: [{ satici: 'X', urun: 'Square Payment Gateway', etkilenen: [], duzeltilen: [] }], cvss: [{ puan: 7, surum: '3.1', vektor: '', kaynak: 'Patchstack' }] })), ['yazilim']);
   assert.deepEqual(r('Red Hat', 'Red Hat Enterprise Linux for NVIDIA 26'), ['sistem']);
+  assert.deepEqual(r('ZTE', 'NX741J'), ['donanim']);
+  assert.deepEqual(r('NVIDIA', 'NeMo Labs'), ['yazilim']);
+  assert.deepEqual(r('X', 'Defter for Android'), []);
 });
 test('Aynı CVE sekiz kaynaktan gelse de tek kayıttır; sıra sonucu değiştirmez', () => {
   const h: B.Havuz = new Map();
