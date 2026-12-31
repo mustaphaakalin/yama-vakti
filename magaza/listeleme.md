@@ -38,7 +38,16 @@ GİZLİLİK
 • İzleme listen ve ayarların yalnızca telefonunda durur
 
 KAYNAKLAR
-CISA KEV, Siber Güvenlik Başkanlığı, CVE.org, NVD, EPSS, EUVD, GitHub Advisory, Red Hat ve CISA ICS. Destek tarihleri endoflife.date’ten gelir.
+• CISA KEV: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+• CISA ICS: https://www.cisa.gov/news-events/cybersecurity-advisories
+• Siber Güvenlik Başkanlığı: https://siberguvenlik.gov.tr
+• NVD: https://nvd.nist.gov
+• CVE: https://www.cve.org
+• EPSS: https://www.first.org/epss
+• EUVD: https://euvd.enisa.europa.eu
+• GitHub Advisory: https://github.com/advisories
+• Red Hat: https://access.redhat.com/security
+• Destek tarihleri: https://endoflife.date
 
 Yama Vakti bağımsız bir uygulamadır, bu kurumların resmî uygulaması değildir. Bilgiler otomatik derlenir; eksik, geç veya hatalı olabilir. Karar vermeden önce kaynağın aslını incele. Bu ürün NVD API'sini kullanır ancak NVD tarafından onaylanmamıştır.
 
@@ -78,7 +87,16 @@ PRIVACY
 • Your watchlist and settings stay on your phone
 
 SOURCES
-CISA KEV, CVE.org, NVD, EPSS, EUVD, GitHub Advisory, Red Hat, CISA ICS and Türkiye's Cyber Security Presidency. Support dates come from endoflife.date.
+• CISA KEV: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+• CISA ICS: https://www.cisa.gov/news-events/cybersecurity-advisories
+• Türkiye's Cyber Security Presidency: https://siberguvenlik.gov.tr
+• NVD: https://nvd.nist.gov
+• CVE: https://www.cve.org
+• EPSS: https://www.first.org/epss
+• EUVD: https://euvd.enisa.europa.eu
+• GitHub Advisory: https://github.com/advisories
+• Red Hat: https://access.redhat.com/security
+• Support dates: https://endoflife.date
 
 Patch Time is independent and is not an official app of these organizations. Information is compiled automatically and may be incomplete, late or wrong. Check the original source before you decide. This product uses the NVD API but is not endorsed or certified by the NVD.
 
