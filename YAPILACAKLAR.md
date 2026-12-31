@@ -41,7 +41,7 @@
 
 ## Play sonrası
 
-- [ ] İnceleme bitince testçilere davet e-postası
-- [ ] Kapalı test: en az 12 kişi, 14 gün; sonra üretim başvurusu
+- [x] Kapalı test onaylandı ve yayında; 20 testçiye davet gönderildi (31.12.2026)
+- [ ] Kapalı test: en az 12 kişi katılınca 14 gün sayılır; sonra üretim başvurusu
 - [ ] Android'de bildirim denemesi (testçilerden)
 - [ ] Reklam eklenirse: yeni sürüm, reklam ve veri güvenliği beyanı, gizlilik metni, izin ekranı, kaynakların ticari kullanım koşulları
