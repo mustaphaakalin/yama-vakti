@@ -753,6 +753,20 @@ export function KaynakScreen({ akis, dil, onBack }: { akis: Akis | null; dil: La
             <T>{t.methodRules[x]}</T>
           </View>
         ))}
+        <T size={22} w="medium" accessibilityRole="header" style={{ marginTop: 32 }}>
+          {t.abbrTitle}
+        </T>
+        {t.abbr.map(([kisa, acilim, ne]) => (
+          <View key={kisa} style={{ marginTop: 14 }}>
+            <T size={17} w="medium">
+              {kisa}
+            </T>
+            <T size={15}>{acilim}</T>
+            <T size={15} color={c.soft}>
+              {ne}
+            </T>
+          </View>
+        ))}
       </View>
     </ScrollView>
   );
