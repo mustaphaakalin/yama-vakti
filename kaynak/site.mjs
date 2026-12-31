@@ -4,18 +4,22 @@
  *   npm run site -- --goreli  aynı içerik, alt klasörde de çalışan göreli yollarla (önizleme)
  */
 import { execSync } from 'node:child_process';
-import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 const goreli = process.argv.includes('--goreli');
 const p = goreli ? './' : '/';
 execSync('npx expo export --platform web --output-dir dist --clear', { stdio: 'inherit', env: { ...process.env, EXPO_PUBLIC_VERI_URL: `${p}veri` } });
 cpSync('web', 'dist', { recursive: true });
 if (!existsSync('dist/veri/akis.json')) console.warn('UYARI: web/veri yok; önce npm run topla');
+// RSS adresi kısa olsun diye site köküne taşınır.
+for (const f of ['rss.xml', 'rss-en.xml']) if (existsSync(`dist/veri/${f}`)) renameSync(`dist/veri/${f}`, `dist/${f}`);
 let h = readFileSync('dist/index.html', 'utf8')
   .replace('<html lang="en">', '<html lang="tr">')
   .replace('<title>Yama Vakti</title>', `<title>Yama Vakti</title>\n    <meta name="description" content="CISA KEV, Siber Güvenlik Başkanlığı, CVE, NVD ve EPSS verisini tek listede birleştiren güvenlik açığı takibi. Türkçe ve İngilizce.">\n    <meta name="theme-color" content="#0B4E57">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="/simge.svg">
     <link rel="apple-touch-icon" href="/simge-180.png">
+    <link rel="alternate" type="application/rss+xml" title="Yama Vakti" href="https://yamavakti.com/rss.xml">
+    <link rel="alternate" type="application/rss+xml" title="Patch Time" href="https://yamavakti.com/rss-en.xml">
     <link rel="canonical" href="https://yamavakti.com/">
     <meta property="og:url" content="https://yamavakti.com/">
     <meta property="og:type" content="website">

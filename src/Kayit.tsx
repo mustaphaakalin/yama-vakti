@@ -74,6 +74,7 @@ export function Kayit({ o, store, onBack }: { o: Ozet; store: Store; onBack: () 
       {x}
     </T>
   );
+  const is = store.state.isler[o.id];
   const paylas = () =>
     Share.share({ message: `${o.urun}: ${o.baslik}\n${t.seviye[o.oncelik]}: ${o.nedenler.map((n: Neden) => t.neden[n]).join('; ')}\n${cveAdres(o.id)}` }).catch(() => {});
 
@@ -117,6 +118,15 @@ export function Kayit({ o, store, onBack }: { o: Ozet; store: Store; onBack: () 
               {soft(t.dueNote)}
             </>
           ) : null}
+        </View>
+        <View style={{ marginTop: 18 }}>
+          <T size={15} w="medium">{t.markTitle}</T>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
+            {(['yapildi', 'etkilemez'] as const).map((x) => (
+              <Btn key={x} label={`${is?.is === x ? '✓ ' : ''}${t.is[x]}`} selected={is?.is === x} bg={is?.is === x ? c.accent : c.field} color={is?.is === x ? c.ground : undefined} onPress={() => store.isaretle(o.id, x)} />
+            ))}
+          </View>
+          <View style={{ marginTop: 8 }}>{soft(is ? t.marked(kisaTarih(is.tarih.slice(0, 10), dil)) : t.markHelp)}</View>
         </View>
         {!k ? (
           <View style={{ paddingVertical: 24, alignItems: 'flex-start' }}>

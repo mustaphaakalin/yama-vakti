@@ -34,7 +34,8 @@ export async function denetle(dilTelefon: 'tr' | 'en' = 'en') {
   }
   const gorulen = new Set<string>(JSON.parse(ham));
   // Seviyesi yükselen kayıt (ör. KEV'e giren) yeniden haber verilir.
-  const yeni = a.kayitlar.filter((k) => !gorulen.has(`${k.id}:${k.oncelik}`));
+  // Kullanıcının "yamaladım" ya da "bizi etkilemiyor" dediği kayıt için haber verilmez.
+  const yeni = a.kayitlar.filter((k) => !gorulen.has(`${k.id}:${k.oncelik}`) && !s.isler[k.id]);
   let l = yeni.filter((k) => k.oncelik === 'hemen' && roleUyar(k, s.rol ?? 'hepsi'));
   let susan: string[] = [];
   if (s.settings.uyari === 'izlenen') {

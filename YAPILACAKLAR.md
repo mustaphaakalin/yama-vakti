@@ -25,6 +25,9 @@
 
 ## Bitti (31 Aralık 2026)
 
+- [x] Nöbetçi (`nobet.yml`): veri durur veya kaynak susarsa depoda "Arıza" kaydı açar, GitHub e-posta atar
+- [x] "Yamaladım" ve "Bizi etkilemiyor" işaretleri; İzlediklerim'de açık iş listesi
+- [x] RSS: `/rss.xml` (Türkçe), `/rss-en.xml` (İngilizce)
 - [x] Üreticinin çözüm metni ve duyuru bağlantısı, Red Hat güncellemeleri
 - [x] Destek bitiş tarihleri, zararlı paketler, haftalık özet, etkilenmeyen sürüme bildirim göndermeme
 - [x] Öneri ve istek ekranı; Gmail'de "Yama Vakti" etiketi ve süzgeci

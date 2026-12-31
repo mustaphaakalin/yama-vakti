@@ -19,6 +19,7 @@ import { kevGetir } from './kaynaklar/kev';
 import { nvdGetir, nvdOku } from './kaynaklar/nvd';
 import { rhsaGetir } from './kaynaklar/rhsa';
 import { sgbGetir, sgbOku } from './kaynaklar/sgb';
+import { rss } from './rss';
 
 const arg = (ad: string) => process.argv.find((x) => x.startsWith(`--${ad}=`))?.split('=')[1];
 const GUN = 14;
@@ -174,6 +175,8 @@ yaz('akis.json', akis);
 yaz('dizin.json', dizin);
 yaz('surumler.json', B.surumTablosu(h, dizin.map((x) => x[0])));
 yaz('bildirimler.json', [...bil.values()].sort((a, b) => b.tarih.localeCompare(a.tarih) || b.no.localeCompare(a.no, 'tr', { numeric: true })));
+writeFileSync(`${cikti}/rss.xml`, rss(akis, [...bil.values()], 'tr'));
+writeFileSync(`${cikti}/rss-en.xml`, rss(akis, [...bil.values()], 'en'));
 yaz('zararli.json', d.zararli?.l ?? []);
 yaz('destek.json', d.destek?.l ?? []);
 const kutu: Record<string, Kayit>[] = Array.from({ length: DILIM_SAYISI }, () => ({}));

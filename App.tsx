@@ -102,11 +102,11 @@ function Main() {
         ) : r === 'kayit' && o ? (
           <Kayit key={o.id} o={o} store={store} onBack={geri} />
         ) : r === 'son' ? (
-          <SonScreen akis={akis} rol={alan} dil={store.lang} onBack={geri} onAc={onAc} />
+          <SonScreen isler={store.state.isler} akis={akis} rol={alan} dil={store.lang} onBack={geri} onAc={onAc} />
         ) : r === 'oneri' ? (
           <Oneri onBack={geri} />
         ) : r === 'ozet' ? (
-          <OzetScreen akis={akis} rol={alan} dil={store.lang} onBack={geri} onAc={onAc} />
+          <OzetScreen isler={store.state.isler} akis={akis} rol={alan} dil={store.lang} onBack={geri} onAc={onAc} />
         ) : r === 'bildirim' ? (
           <BildirimScreen akis={akis} dil={store.lang} onBack={geri} onAc={onAc} />
         ) : r === 'izle' ? (

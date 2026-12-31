@@ -8,3 +8,13 @@
 /veri/*
   Cache-Control: public, max-age=0, must-revalidate
   Access-Control-Allow-Origin: *
+
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: *
+
+/rss-en.xml
+  Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: *

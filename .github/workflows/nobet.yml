@@ -1,0 +1,42 @@
+name: Nöbetçi
+
+# Her veri çalışmasından sonra (başarısız olsa da) yayındaki siteye bakar. Sorun varsa bir "Arıza" kaydı (issue) açar;
+# GitHub bunu depo sahibine e-postayla bildirir. Kayıt açıkken yenisi açılmaz; sorun geçince kendiliğinden kapanır.
+# Çalışmayı hiç başlatamayan arızayı (cron-job.org durur, anahtar biter) bu iş göremez; onu cron-job.org'un kendi e-postası bildirir.
+on:
+  workflow_run:
+    workflows: ['Veriyi topla ve yayınla']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      sinama:
+        description: Sınama kaydı aç
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  issues: write
+concurrency: nobet
+jobs:
+  bak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: node toplayici/nobet.ts --calistir ${{ inputs.sinama && '--sinama' || '' }}
+      - name: Kaydı aç veya kapat
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SAHIP: ${{ github.repository_owner }}
+        run: |
+          acik=$(gh issue list --state open --author "app/github-actions" --search "Arıza in:title" --json number -q '.[0].number // empty')
+          if [ -f nobet.md ]; then
+            [ -z "$acik" ] || { echo "Kayıt zaten açık: #$acik"; exit 0; }
+            { echo "@$SAHIP Yama Vakti'nde bir sorun var:"; echo; cat nobet.md; echo; echo "Çalışmalar: https://github.com/$GH_REPO/actions"; echo "Sorun geçince bu kayıt kendiliğinden kapanır."; } > ileti.md
+            gh issue create --title "Arıza: Yama Vakti verisi" --body-file ileti.md --assignee "$SAHIP"
+          elif [ -n "$acik" ]; then
+            gh issue close "$acik" --comment "Sorun geçti, veri yeniden akıyor."
+          fi
