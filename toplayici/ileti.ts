@@ -46,7 +46,7 @@ export function iletiler(akis: Akis, bildirimler: Bildirim[], gonderilen: Set<st
   const sgbYazi = (b: Bildirim) => {
     const l = b.cve.slice(0, 5).map((id) => {
       const k = eldeki.get(id);
-      return `${cve(id)}${k?.cvss !== undefined ? `, CVSS ${onda(k.cvss, dil)} (${t.siddet[siddet(k)].toLocaleLowerCase('tr')})` : ''}`;
+      return `${cve(id)}${k?.cvss !== undefined ? `, CVSS ${onda(k.cvss, dil)} (${t.siddet[siddet(k)].toLocaleLowerCase('tr')})` : k ? `, ${t.siddet.puansiz.toLocaleLowerCase('tr')}` : ''}`;
     });
     if (b.cve.length > 5) l.push(t.weekMore(b.cve.length - 5));
     const ilk = b.cve.find((id) => eldeki.has(id));

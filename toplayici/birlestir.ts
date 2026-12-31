@@ -49,8 +49,16 @@ export function kevUygula(h: Havuz, l: Kev[], sonra: string) {
     kaynakEkle(k, 'kev');
   }
 }
-export const bildirimUygula = (h: Havuz, l: Bildirim[]) => {
+/** "Logo Yazılım - Logo Pera Güvenlik Bildirimi" -> satıcı ve ürün. Ayrılamıyorsa başlığın kendisi ürün olur. */
+export function basliktanUrun(b: Pick<Bildirim, 'kaynak' | 'baslik'>) {
+  const ad = b.kaynak === 'sgb' ? b.baslik.replace(/[\u200b\s]*(çoklu ürün )?güvenlik (bildirimi|zafiyeti|zafiyetleri|açığı|açıkları)\s*$/i, '').trim() || b.baslik : b.baslik;
+  const m = b.kaynak === 'sgb' ? /^(.{2,60}?)\s+[-–]\s+(.{2,})$/.exec(ad) : null;
+  return { satici: m?.[1] ?? '', urun: m?.[2] ?? ad, etkilenen: [], duzeltilen: [] };
+}
+/** Kurum bir açığı CVE kaydı yayımlanmadan duyurabilir. Kaydı olmadığı doğrulanan (kayitsiz) CVE listeye bildirimin başlığıyla girer; kayıt gelince cveEkle yerine geçer. */
+export const bildirimUygula = (h: Havuz, l: Bildirim[], kayitsiz: Set<string> = new Set()) => {
   for (const b of l) for (const id of b.cve) {
+    if (!h.has(id) && kayitsiz.has(id) && b.baslik) h.set(id, { ...bosKayit(id, b.baslik, '', `${b.tarih}T00:00:00.000Z`), urunler: [basliktanUrun(b)] });
     const k = h.get(id);
     if (k) bagla(k, { kaynak: b.kaynak, no: b.no, baslik: b.baslik, url: b.url, tarih: b.tarih });
   }
@@ -96,8 +104,15 @@ export const epssUygula = (h: Havuz, e: Epss) => {
   return n;
 };
 
-/** Listede kaydın yeri: yayımlandığı gün ya da CISA kataloğuna girdiği gün, hangisi yeniyse. */
-export const olayTarihi = (k: Kayit) => (k.kev && `${k.kev.eklendi}T23:59` > k.yayin ? k.kev.eklendi : k.yayin.slice(0, 10));
+/**
+ * Listede kaydın yeri: yayımlandığı gün ya da CISA kataloğuna girdiği gün, hangisi yeniyse.
+ * SGB'nin sonradan duyurduğu eski CVE (7 günden fazla) duyurulduğu güne girer; yoksa Telegram'a gidip listede hiç görünmezdi.
+ */
+export const olayTarihi = (k: Kayit) => {
+  const g = k.kev && `${k.kev.eklendi}T23:59` > k.yayin ? k.kev.eklendi : k.yayin.slice(0, 10);
+  const s = k.bildirimler.reduce((a, b) => (b.kaynak === 'sgb' && b.tarih > a ? b.tarih : a), '');
+  return s && Date.parse(s) - Date.parse(g) > 7 * 864e5 ? s : g;
+};
 export function urunAdi(k: Kayit): string {
   const u = k.urunler[0];
   if (!u) return k.paketler[0]?.ad ?? k.id;
@@ -144,7 +159,7 @@ export function cikar(h: Havuz, kaynaklar: KaynakDurumu[], uretim: string, gun: 
   pencerede.sort((a, b) => olayTarihi(b).localeCompare(olayTarihi(a)) || (enYuksek(b)?.puan ?? 0) - (enYuksek(a)?.puan ?? 0) || a.id.localeCompare(b.id));
   const secilen = pencerede.filter((k) => k.oncelik !== 'izle' || olayTarihi(k) >= once(7)).sort((a, b) => agirlik[a.oncelik] - agirlik[b.oncelik]).slice(0, EN_COK);
   return {
-    akis: { surum: 1, uretim, kaynaklar, kayitlar: secilen.map(ozet) },
+    akis: { surum: 1, uretim, kaynaklar, kayitlar: secilen.map(ozet) } as Akis,
     dizin: pencerede.map((k) => [k.id, urunAdi(k), k.oncelik, olayTarihi(k)]),
     secilen,
   };

@@ -243,6 +243,26 @@ export function Home({ store, akis, durum, yenile, w, sec, setSec, git, onAc }: 
             {t.updated(saatli(akis.uretim, dil))}
           </T>
         ) : null}
+        {dil === 'tr' && !arar && sec.suzgec === 'hepsi' && akis?.sgb?.length ? (
+          <View testID="sgbSon" style={{ marginTop: 18, borderRadius: 18, backgroundColor: c.field, paddingVertical: 8 }}>
+            <T size={15} w="medium" color={c.soft} style={{ paddingHorizontal: 16, paddingTop: 6 }} accessibilityRole="header">
+              {t.sgbLatest}
+            </T>
+            {akis.sgb.map((b) => {
+              const id = b.cve.find((x) => akis.kayitlar.some((k) => k.id === x));
+              return (
+                <Pressable key={b.no} accessibilityRole="button" onPress={() => (id ? onAc(id) : git('bildirim'))} style={({ pressed }) => ({ paddingHorizontal: 16, paddingVertical: 8, opacity: pressed ? 0.6 : 1 })}>
+                  <T size={16} w="medium" lh={1.35} numberOfLines={2}>
+                    {b.baslik}
+                  </T>
+                  <T size={14} color={c.soft}>
+                    {b.no} {'  ·  '} {gunAdi(b.tarih)}
+                  </T>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
       </View>
     </View>
   );

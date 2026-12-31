@@ -113,7 +113,14 @@ await kaynak('euvd', async () => {
 // SGB'nin yasal uyarısı içeriğin yazılı izin olmadan yeniden yayımlanmasını yasaklar (siberguvenlik.gov.tr/yasal-uyarilar).
 // İzin alınana kadar metinler ne siteye, ne Telegram'a, ne de açık depodaki duruma yazılır; başlık, numara, CVE ve bağlantı kalır.
 if (process.env.SGB_METIN_IZNI !== 'var') for (const b of bil.values()) if (b.kaynak === 'sgb') { delete b.etki; delete b.cozum; }
-B.bildirimUygula(h, [...bil.values()]);
+// Son iki haftanın bildirimlerinde geçip havuzda CVE kaydı olmayanlar: kaydı varsa alınır, yalnızca 404 dönen "kaydı yok" sayılır.
+const kayitsiz = new Set<string>();
+const eksik = [...bil.values()].filter((b) => b.tarih >= once(GUN).slice(0, 10)).flatMap((b) => b.cve).filter((x) => !h.get(x)?.kaynaklar.includes('cve'));
+await sirayla([...new Set(eksik)], 12, async (id) => {
+  try { const k = await cveGetir(id); if (k) B.cveEkle(h, k); else h.delete(id); } catch (e: any) { if (/\b404\b/.test(String(e?.message))) kayitsiz.add(id); }
+});
+if (eksik.length) console.log(`bildirim ${eksik.length} CVE arandı, ${kayitsiz.size} kaydı henüz yok`);
+B.bildirimUygula(h, [...bil.values()], kayitsiz);
 // NVD kısa aralıkla sorgulanmak istemez; iki saat dolmadan yeniden istenmez, eldeki puanlar kalır.
 if (!process.env.NVD_AYNA && d.son.nvd && Date.parse(simdi) - Date.parse(d.son.nvd) < 115 * 60_000) kd.set('nvd', { id: 'nvd', durum: 'tamam', son: d.son.nvd, adet: 0 });
 else await kaynak('nvd', async (sonra) => {
@@ -162,6 +169,7 @@ mkdirSync(`${cikti}/ayrinti`, { recursive: true });
 const kanal = (s?: string) => (/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(s ?? '') ? { v: s } : null);
 const [ktr, ken] = [kanal(process.env.TELEGRAM_KANAL_TR), kanal(process.env.TELEGRAM_KANAL_EN)];
 if (ktr || ken) akis.telegram = { ...(ktr ? { tr: ktr.v } : {}), ...(ken ? { en: ken.v } : {}) };
+akis.sgb = [...bil.values()].filter((b) => b.kaynak === 'sgb' && b.tarih >= once(3).slice(0, 10)).sort((a, b) => b.tarih.localeCompare(a.tarih) || b.no.localeCompare(a.no, 'tr', { numeric: true })).slice(0, 3).map(({ no, baslik, tarih, cve }) => ({ no, baslik, tarih, cve }));
 yaz('akis.json', akis);
 yaz('dizin.json', dizin);
 yaz('surumler.json', B.surumTablosu(h, dizin.map((x) => x[0])));

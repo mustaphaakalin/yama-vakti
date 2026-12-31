@@ -148,3 +148,19 @@ test('Kaynaktan gelen metin zararsızlaştırılır', () => {
   assert.equal(guvenliUrl('https://a.b/c'), true);
   assert.ok(dilim('CVE-2026-160619') < 64 && dilim('GHSA-w4g8-mp59-hhc3') < 64);
 });
+test('SGB, CVE kaydından önce duyurursa listeye girer; kayıt gelince yerine geçer', () => {
+  const h: B.Havuz = new Map();
+  const b = { kaynak: 'sgb' as const, no: 'TR-26-1841', baslik: 'Logo Yazılım - Logo Pera Güvenlik Bildirimi', tarih: '2026-12-31', url: 'https://siberguvenlik.gov.tr/x', cve: ['CVE-2026-130643'] };
+  B.bildirimUygula(h, [{ ...b, no: 'TR-26-1', cve: ['CVE-2026-1'] }, b], new Set(b.cve));
+  B.hesapla(h);
+  const { akis } = B.cikar(h, [], '2026-12-31T14:00:00.000Z', 14);
+  assert.deepEqual(akis.kayitlar.map((k) => [k.id, k.urun, k.oncelik, k.kaynaklar, k.cvss]), [['CVE-2026-130643', 'Logo Yazılım Logo Pera', 'planla', ['sgb'], undefined]]);
+  B.cveEkle(h, { ...B.bosKayit('CVE-2026-130643', 'SQLi in Logo Pera', 'metin', '2026-12-31T15:00:00.000Z'), kaynaklar: ['cve'] });
+  assert.deepEqual([h.get('CVE-2026-130643')!.baslik, h.get('CVE-2026-130643')!.kaynaklar], ['SQLi in Logo Pera', ['sgb', 'cve']]);
+  const eski = { ...B.bosKayit('CVE-2025-1', 'x', '', '2025-10-14T00:00:00.000Z'), kaynaklar: ['cve' as const] };
+  h.set(eski.id, eski);
+  B.bildirimUygula(h, [{ ...b, no: 'TR-26-2', cve: ['CVE-2025-1'] }]);
+  assert.equal(B.olayTarihi(eski), '2026-12-31');
+  assert.equal(B.olayTarihi({ ...eski, yayin: '2026-12-29T00:00:00.000Z' }), '2026-12-29');
+  assert.equal(B.basliktanUrun({ kaynak: 'sgb', baslik: 'DrayTek Çoklu Ürün Güvenlik Zafiyeti' }).urun, 'DrayTek');
+});

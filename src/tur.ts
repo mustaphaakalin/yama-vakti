@@ -75,7 +75,7 @@ export type Bildirim = {
 };
 
 export type KaynakDurumu = { id: KaynakId; durum: 'tamam' | 'hata' | 'kapali'; son: string | null; adet: number; aciklama?: string };
-export type Akis = { surum: 1; uretim: string; kaynaklar: KaynakDurumu[]; kayitlar: Ozet[]; /** Telegram kanal adları; boşsa düğme görünmez. */ telegram?: { tr?: string; en?: string } };
+export type Akis = { surum: 1; uretim: string; kaynaklar: KaynakDurumu[]; kayitlar: Ozet[]; /** Telegram kanal adları; boşsa düğme görünmez. */ telegram?: { tr?: string; en?: string }; /** Son üç günün en yeni SGB bildirimleri; Türkçe ana sayfanın üstünde durur. */ sgb?: Pick<Bildirim, 'no' | 'baslik' | 'tarih' | 'cve'>[] };
 /** GitHub'ın bildirdiği zararlı paketler: [GHSA no, ortam, ad, sürüm aralığı ('' hepsi), tarih] */
 export type Zararli = [string, string, string, string, string][];
 /** Penceredeki bütün CVE'ler, düşük öncelikliler dahil: [no, ürün, seviye, tarih]. İzleme listesi bununla eşleşir. */

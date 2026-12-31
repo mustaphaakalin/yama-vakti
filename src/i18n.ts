@@ -107,6 +107,8 @@ const tr = {
   weekMore: (n: number) => `ve ${n} kayıt daha`,
   // Bildirimler
   bulletinsTitle: 'Güvenlik bildirimleri',
+  sgbLatest: 'SGB’den son bildirimler',
+  noCveYet: 'CVE kaydı henüz yayımlanmadı; ürün adı bildirimin başlığından alındı. Ayrıntı için aşağıdaki bildirime bak. Kayıt çıkınca burası kendiliğinden dolar.',
   sgbShort: 'SGB',
   icsShort: 'Endüstriyel',
   malShort: 'Paketler',
@@ -319,6 +321,8 @@ const en: Strings = {
   weekTop: 'Products with the most records',
   weekMore: (n) => `and ${n} more`,
   bulletinsTitle: 'Security bulletins',
+  sgbLatest: 'Latest from Türkiye’s Cyber Security Presidency',
+  noCveYet: 'The CVE record is not published yet; the product name comes from the bulletin title. See the bulletin below for details. This page fills in when the record appears.',
   sgbShort: 'Türkiye',
   icsShort: 'Industrial',
   malShort: 'Packages',

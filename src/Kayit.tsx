@@ -164,9 +164,9 @@ export function Kayit({ o, store, onBack }: { o: Ozet; store: Store; onBack: () 
             {bolum(
               t.description,
               <>
-                {soft(t.original)}
+                {k.aciklama ? soft(t.original) : null}
                 <T selectable style={{ marginTop: 4 }}>
-                  {k.aciklama}
+                  {k.aciklama || t.noCveYet}
                 </T>
                 {k.kev ? (
                   <View style={{ marginTop: 16 }}>

@@ -6,5 +6,5 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 /veri/*
-  Cache-Control: public, max-age=300
+  Cache-Control: public, max-age=0, must-revalidate
   Access-Control-Allow-Origin: *
