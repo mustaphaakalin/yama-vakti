@@ -47,6 +47,8 @@ test('SGB bildirimi: bölümler, CVE listesi, bağlantı', () => {
   const desc = '<h3><strong>Genel Bilgi</strong></h3>\r\n<p>x CVE-2026-1</p><h3>Etki</h3><p>A&uuml;<o:p></o:p></p><h3>Çözüm</h3><ul><li>Güncelle</li></ul><h3>Kaynaklar</h3>';
   const [b] = sgbOku({ models: [{ title: 'TR-26-1 (A (B) C)', slug: 'tr-26-1', date: '2026-12-30 07:27:00.5', active: true, desc }] });
   assert.deepEqual([b.baslik, b.etki, b.cozum], ['A (B) C', 'Aü', '• Güncelle']);
+  assert.equal(b.tarih, '2026-12-30');
+  assert.equal(sgbOku({ models: [{ title: 'x', slug: 'tr-26-2', date: '2026-12-30 21:30:00.1', desc: '' }] })[0].tarih, '2026-12-31');
   assert.deepEqual(sgbOku({ models: [{ title: 'x', slug: '../kotu', desc: '' }] }), []);
   assert.throws(() => sgbOku({}));
 });

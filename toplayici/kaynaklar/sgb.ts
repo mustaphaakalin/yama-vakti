@@ -6,6 +6,10 @@ import { cveBul, duz, guvenliUrl, kes } from '../metin';
 const API = 'https://siberguvenlik.gov.tr/api/incident/index';
 const SAYFA = 'https://siberguvenlik.gov.tr/guvenlik-bildirimleri/detay/';
 
+const turkiyeGunu = (s: string) => {
+  const t = Date.parse(`${s.slice(0, 19).replace(' ', 'T')}Z`);
+  return Number.isNaN(t) ? s.slice(0, 10) : new Date(t + 3 * 36e5).toISOString().slice(0, 10);
+};
 /** Gövdedeki "Genel Bilgi / Etki / Çözüm / Kaynaklar" başlıklarını ayırır. */
 export function bolumler(h: string): Record<string, string> {
   const p = h.split(/<h\d[^>]*>([\s\S]*?)<\/h\d>/i);
@@ -27,8 +31,8 @@ export function sgbOku(d: any): Bildirim[] {
         kaynak: 'sgb' as const,
         no: ad?.[1] ?? slug.toUpperCase(),
         baslik: ad?.[2]?.trim() ?? String(m.title).trim(),
-        // Servis saat dilimi vermiyor; bu yüzden uygulama yalnızca günü gösterir.
-        tarih: String(m.date ?? '').slice(0, 10),
+        // Servis UTC verir, kendi sitesi Türkiye saatini gösterir (07:27 -> 10:27); gün buna göre bulunur.
+        tarih: turkiyeGunu(String(m.date ?? '')),
         url,
         cve: cveBul(`${m.title} ${m.desc}`),
         ...(b['etki'] ? { etki: kes(b['etki'], 700) } : {}),
