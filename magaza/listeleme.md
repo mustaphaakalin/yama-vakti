@@ -34,7 +34,7 @@ HERKES İÇİN
 • Haftalık özet
 
 GİZLİLİK
-• Hesap ve reklam yok
+• Hesap açman gerekmez
 • İzleme listen ve ayarların yalnızca telefonunda durur
 
 KAYNAKLAR
@@ -74,7 +74,7 @@ FOR EVERY TEAM
 • Bulletins from Türkiye's Cyber Security Presidency, in Turkish
 
 PRIVACY
-• No account, no ads
+• No account needed
 • Your watchlist and settings stay on your phone
 
 SOURCES

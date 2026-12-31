@@ -12,8 +12,8 @@ SAAT = time.strftime('%H:%M', time.gmtime(time.mktime(time.strptime(json.load(op
 KAYIT = 'CVE-2026-149566'; IZLE = {'openssh': '10.6', 'fortios': '7.2.4', 'postgresql': '14.2'}
 T = {'tr': dict(ayar='İzlediklerim', bil='Bildirimler', paket='Paketler', oz='Haftalık özet', ara='Ürün, CVE veya satıcı ara', ne='Ne yapmalı?'),
      'en': dict(ayar='Watchlist', bil='Bulletins', paket='Packages', oz='Weekly summary', ara='Search product, CVE or vendor', ne='What to do')}
-B = {'tr': ['Önce neyi yamalayacağını gör', 'Güne göre: kritik, yüksek, orta', 'Neden acil, hangi kaynağa göre?', 'Ne yapman gerektiğini öğren', 'Senin sürümün etkileniyor mu?', 'Haftanın özeti tek sayfada', 'Zararlı paketleri kontrol et', 'Koyu görünüm<br>Hesap yok, reklam yok'],
-     'en': ['See what to patch first', 'By day: critical, high, medium', 'Why it is urgent, and who says so', 'Know what to do next', 'Is your version affected?', 'The week on a single page', 'Check for malicious packages', 'Dark mode<br>No account, no ads']}
+B = {'tr': ['Önce neyi yamalayacağını gör', 'Güne göre: kritik, yüksek, orta', 'Neden acil, hangi kaynağa göre?', 'Ne yapman gerektiğini öğren', 'Senin sürümün etkileniyor mu?', 'Haftanın özeti tek sayfada', 'Zararlı paketleri kontrol et', 'Koyu görünüm<br>Hesap açmadan kullan'],
+     'en': ['See what to patch first', 'By day: critical, high, medium', 'Why it is urgent, and who says so', 'Know what to do next', 'Is your version affected?', 'The week on a single page', 'Check for malicious packages', 'Dark mode<br>No account needed']}
 b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
 F = R + 'node_modules/@expo-google-fonts/readex-pro/'
 font = f"@font-face{{font-family:R;font-weight:600;src:url(data:font/ttf;base64,{b64(F + '600SemiBold/ReadexPro_600SemiBold.ttf')})}}@font-face{{font-family:R;font-weight:400;src:url(data:font/ttf;base64,{b64(F + '400Regular/ReadexPro_400Regular.ttf')})}}"
