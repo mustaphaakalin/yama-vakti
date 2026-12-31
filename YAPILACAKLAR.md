@@ -6,9 +6,8 @@
 
 ## Mağazadan önce
 
-- [ ] İmza anahtarı: `YUKLEME_ANAHTARI` ve `YUKLEME_SIFRESI` gizli bilgileri
 - [ ] KVKK yurt dışı aktarım: Cloudflare, Expo ve Google için standart sözleşme konusu açık (bkz. gizlilik politikası)
-- [ ] Google Play kapalı testi; iPhone için Apple Developer üyeliği
+- [ ] iPhone için Apple Developer üyeliği
 
 ## İzlenecekler
 
