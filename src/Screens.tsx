@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { FlatList, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import type { Lang } from './i18n';
 import { kisaTarih, onda, saatli, yuzde } from './bicim';
 import type { Settings, Store } from './store';
@@ -9,7 +9,14 @@ import { Btn, F, Head, icerik, Ok, Secenek, seviyeRengi, siddetRengi, SureCizgis
 import { bildirimGetir, dizinGetir, useDosya } from './veri';
 
 export const ac = (url: string) => {
-  if (/^(https?|mailto):/i.test(url)) Linking.openURL(url).catch(() => {});
+  if (!/^(https?|mailto):/i.test(url)) return;
+  if (Platform.OS !== 'web') return void Linking.openURL(url).catch(() => {});
+  // Tarayıcıda gerçek bağlantı kullanılır: window.open bazı yerlerde engellenir, noopener ile yeni sekme sayfamıza erişemez.
+  const a = document.createElement('a');
+  Object.assign(a, { href: url, target: '_blank', rel: 'noopener noreferrer' });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 };
 type Ac = (id: string) => void;
 
