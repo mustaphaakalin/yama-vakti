@@ -1,0 +1,24 @@
+name: Kaynakları dene
+
+# Hiçbir yere yayınlamaz: sekiz kaynağın GitHub makinesinden canlı yanıt verip vermediğini gösterir.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Topla
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: npm run topla -- --gun=2
+      - name: Özet
+        run: |
+          node -e "const a=JSON.parse(fs.readFileSync('web/veri/akis.json'));for(const k of a.kaynaklar)console.log(k.id.padEnd(5),k.durum,k.adet)"
+          node -e "const b=JSON.parse(fs.readFileSync('web/veri/bildirimler.json')).filter(x=>x.kaynak==='sgb');console.log('SGB',b.length,'çözüm metni olan',b.filter(x=>x.cozum).length);console.log(b.slice(0,3).map(x=>[x.no,x.tarih,x.cve.length,(x.cozum??'').slice(0,160)]))"
