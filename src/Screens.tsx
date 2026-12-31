@@ -623,7 +623,8 @@ export function SettingsScreen({ store, akis, uyariRed, onBack, onRol, onKaynak 
         <T size={17}>{t.field}</T>
         <Btn label={rol === 'hepsi' ? t.all : t.rol[rol]} a11y={t.changeField(rol === 'hepsi' ? t.all : t.rol[rol])} bg={c.field} onPress={onRol} />
       </View>
-      {secim('uyari', t.notify, [['kapali', t.notifyOff], ['izlenen', t.notifyWatch], ['hemen', t.notifyNow]], t.notifyHelp)}
+      {/* Bildirimi telefon üretir; tarayıcıda karşılığı yoktur. */}
+      {Platform.OS === 'web' ? null : secim('uyari', t.notify, [['kapali', t.notifyOff], ['izlenen', t.notifyWatch], ['hemen', t.notifyNow]], t.notifyHelp)}
       {uyariRed ? (
         <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
           <T size={14} w="medium" color={c.hemen}>
