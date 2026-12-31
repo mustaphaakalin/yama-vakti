@@ -1,6 +1,6 @@
 name: Anahtar komutunu dene
 
-# kaynak/anahtar.ps1 gerçek Windows'ta çalışıyor mu ve ürettiği dosyayı Java okuyor mu? Geçici parola kullanır, hiçbir şey saklamaz.
+# kaynak/imza.ps1 gerçek Windows'ta çalışıyor mu ve ürettiği dosyayı Java okuyor mu? Geçici parola kullanır, hiçbir şey saklamaz.
 on: workflow_dispatch
 permissions:
   contents: read
@@ -14,7 +14,9 @@ jobs:
         run: |
           function global:Read-Host { param($Prompt, [switch]$AsSecureString) ConvertTo-SecureString 'GeciciDeneme1234' -AsPlainText -Force }
           function global:Set-Clipboard { param($Value) $global:pano = $Value }
-          Invoke-Expression (Get-Content -Raw kaynak/anahtar.ps1)
+          # Belgeler klasörü bulunamayan bilgisayar da denensin
+          Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' Personal 'Z:\yok'
+          irm "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main/kaynak/imza.ps1" | iex
           if (-not $global:pano) { throw 'pano bos' }
           [IO.File]::WriteAllBytes("$PWD\geri.p12", [Convert]::FromBase64String($global:pano))
           if (Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -like '*Yama Vakti*') { throw 'anahtar Windows deposunda kaldi' }

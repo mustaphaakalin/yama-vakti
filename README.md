@@ -72,9 +72,9 @@ OTA akışı Namaz Vakti'ndekiyle aynıdır (`EXPO_TOKEN`). Mağaza paketinde bi
 Anahtarı kendi bilgisayarında bir kez üret, yedeğini güvenli yerde sakla, sonra gizli bilgi olarak ekle:
 
     # Windows PowerShell
-    irm https://raw.githubusercontent.com/mustaphaakalin/yama-vakti/main/kaynak/anahtar.ps1 | iex
+    irm https://raw.githubusercontent.com/mustaphaakalin/yama-vakti/main/kaynak/imza.ps1 | iex
 
-Komut `Belgeler\YamaVakti-imza\yukleme.p12` dosyasını üretir ve metnini panoya kopyalar. Metin `YUKLEME_ANAHTARI`, parola `YUKLEME_SIFRESI` gizli bilgisidir.
+Komut `C:\Users\<kullanıcı>\YamaVakti-imza\yukleme.p12` dosyasını üretir ve metnini panoya kopyalar. Metin `YUKLEME_ANAHTARI`, parola `YUKLEME_SIFRESI` gizli bilgisidir.
 `yayin.yml` elle başlatılır; `deneme` seçeneği geçici anahtarla yalnızca derlemeyi dener.
 
 ## Testler

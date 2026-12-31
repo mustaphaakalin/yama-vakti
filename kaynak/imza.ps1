@@ -1,6 +1,6 @@
 & {
   $ErrorActionPreference = 'Stop'
-  $klasor = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'YamaVakti-imza'
+  $klasor = Join-Path $env:USERPROFILE 'YamaVakti-imza'
   $dosya = Join-Path $klasor 'yukleme.p12'
   if (Test-Path $dosya) { Write-Host "Anahtar zaten var: $dosya" -ForegroundColor Yellow; return }
   $p1 = Read-Host 'Parola belirle (en az 12 karakter; yalniz Ingilizce harf ve rakam)' -AsSecureString
