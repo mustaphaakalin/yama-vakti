@@ -58,6 +58,12 @@ test('Liste güne, gün içinde kritikten ortaya dizilir; istismar edilen önde'
   assert.deepEqual(g[0].siddetler.map((x) => [x.siddet, x.kayitlar.map((k) => k.id)]), [['kritik', ['puansizKev', 'k']], ['yuksek', ['yKev', 'y9']], ['orta', ['orta']], ['puansiz', ['puansiz']]]);
 });
 
+test('Türkçede SGB kaydı kendi önceliğinde öne geçer, istismar edileni geçmez; düşük puan ayrı grupta', () => {
+  const l = [o({ id: 'a', cvss: 8.8, oncelik: 'planla' }), o({ id: 'sgb', cvss: 7.5, oncelik: 'planla', kaynaklar: ['sgb', 'cve'] }), o({ id: 'kev', cvss: 7.1 }), o({ id: 'd', cvss: 2.1, oncelik: 'izle' })];
+  assert.deepEqual(gunlere(l, true)[0].siddetler.map((x) => [x.siddet, x.kayitlar.map((k) => k.id)]), [['yuksek', ['kev', 'sgb', 'a']], ['dusuk', ['d']]]);
+  assert.deepEqual(gunlere(l)[0].siddetler[0].kayitlar.map((k) => k.id), ['kev', 'a', 'sgb']);
+});
+
 test('Destek: yalnızca ad birebir ve dal kesinse konuşur', () => {
   const l: DestekUrun[] = [
     { ad: 'FortiOS', no: 'fortios', t: [], l: [['7.2', '2026-09-30', 1, ''], ['7', '2030-01-01', 0, ''], ['7.6', '2030-01-25', 0, '']] },

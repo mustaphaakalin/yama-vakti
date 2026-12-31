@@ -25,3 +25,9 @@ test('Haftalık özet iletisi sınır içinde ve kaçışlı', () => {
   assert.deepEqual(x.anahtarlar, ['hafta-2027-01-03']);
   assert.ok(x.yazi.length < 4096 && x.yazi.includes('A&lt;b&gt;') && x.yazi.includes('ve 33 kayıt daha'));
 });
+test('SGB iletisi CVE, puan ve site bağlantısı taşır; listede olmayan kayda bağlantı vermez', () => {
+  const b = { ...sgb, cozum: undefined, cve: ['CVE-2026-1', 'CVE-2026-9'] };
+  const y = iletiler(akis([o({ oncelik: 'planla', cvss: 7.5 })]), [b], new Set(), 'tr')[0].yazi;
+  assert.ok(y.includes('CVSS 7,5 (yüksek)') && y.includes('https://yamavakti.com/#CVE-2026-1"') && y.includes('CVE-2026-9'));
+  assert.ok(!iletiler(akis([]), [b], new Set(), 'tr')[0].yazi.includes('yamavakti.com'));
+});

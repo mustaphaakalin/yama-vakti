@@ -151,7 +151,7 @@ export function Home({ store, akis, durum, yenile, w, sec, setSec, git, onAc }: 
   const arar = q.length >= 2;
   // Arama rol süzgecini aşar: birinin adıyla aradığı ürünü "senin alanın değil" diye saklamak yanıltıcı olur.
   const liste = useMemo(() => (arar ? ara(akis?.kayitlar ?? [], q) : sec.suzgec === 'hepsi' ? rolde : rolde.filter((k) => k.oncelik === sec.suzgec)), [akis, rolde, arar, q, sec.suzgec]);
-  const gruplar = useMemo(() => (arar ? [] : gunlere(liste)), [arar, liste]);
+  const gruplar = useMemo(() => (arar ? [] : gunlere(liste, dil === 'tr')), [arar, liste, dil]);
   const ogeler = useMemo<Oge[]>(() => {
     if (arar) return liste.slice(0, sec.adet).map((o) => ({ k: o.id, o }));
     return gruplar.slice(0, sec.gun).flatMap((g) => [

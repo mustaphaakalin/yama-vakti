@@ -16,7 +16,7 @@ const tr = {
   moreIn: (n: number, s: string) => `${n} kayıt daha: ${s.toLocaleLowerCase('tr')}`,
   siddet: { kritik: 'Kritik', yuksek: 'Yüksek', orta: 'Orta', dusuk: 'Düşük', puansiz: 'Puan bekliyor' } as Record<Siddet, string>,
   noCvss: 'CVSS yok',
-  allHelp: 'Son 14 gün. Saldırılarda kullanılanlar 45, orta puanlılar 7 gün listede kalır.',
+  allHelp: 'Son 14 gün. Saldırılarda kullanılanlar 45 gün; orta, düşük ve puan bekleyenler 7 gün listede kalır.',
   days: (n: number) => `${n} gün`,
   more: (n: number) => ` ve ${n} zafiyet daha`,
   noDeadline: 'Yaklaşan son tarih yok',
@@ -195,12 +195,12 @@ const tr = {
   sourceNote: { ayna: 'Bu veri, NVD biçimindeki topluluk aynasından alındı.', ornek: 'Bu veri, 30 Aralık 2026 tarihli örnek listedir; bildirim metinleri içinde yoktur.' } as Record<string, string>,
   method: 'Öncelik nasıl belirleniyor?',
   methodText:
-    'Liste güne göre dizilir; gün içinde CVSS puanına göre kritik, yüksek ve orta diye iner. Saldırılarda kullanılanlar kendi grubunun başındadır. Aynı CVE farklı kaynaklardan gelse de tek kayıtta birleşir. Kaynaklar farklı puan verirse en yükseği esas alınır. Gizli bir puan yoktur: her kaydın gerekçesi kendi sayfasında yazar.',
+    'Liste güne göre dizilir; gün içinde CVSS puanına göre kritik, yüksek, orta ve düşük diye iner. Saldırılarda kullanılanlar kendi grubunun başındadır. Aynı CVE farklı kaynaklardan gelse de tek kayıtta birleşir. Kaynaklar farklı puan verirse en yükseği esas alınır. Gizli bir puan yoktur: her kaydın gerekçesi kendi sayfasında yazar.',
   methodRules: {
     hemen: 'CISA KEV veya EUVD istismarı doğruladı ya da CISA SSVC “active” dedi.',
     hafta: 'EPSS %50 veya üstü; ya da istismar kodu var ve CVSS 9+ (veya saldırı otomatikleşip tam ele geçirme sağlıyor).',
     planla: 'CVSS 7+, EPSS %10+ veya Siber Güvenlik Başkanlığı bildirimi.',
-    izle: 'Diğerleri. Orta puanlılar 7 gün listede kalır; gerisini arama ve İzlediklerim bulur.',
+    izle: 'Diğerleri. 7 gün listede kalır; daha eskisini arama ve İzlediklerim bulur.',
   } as Record<Seviye, string>,
   kaynak: {
     kev: 'CISA KEV', sgb: 'SGB', cve: 'CVE.org', nvd: 'NVD', epss: 'EPSS', euvd: 'EUVD', ghsa: 'GitHub', ics: 'CISA ICS', rhsa: 'Red Hat',
@@ -233,7 +233,7 @@ const en: Strings = {
   moreIn: (n, s) => `${n} more: ${s.toLowerCase()}`,
   siddet: { kritik: 'Critical', yuksek: 'High', orta: 'Medium', dusuk: 'Low', puansiz: 'Awaiting score' },
   noCvss: 'No CVSS',
-  allHelp: 'Last 14 days. Flaws used in attacks stay listed for 45 days, medium scores for 7.',
+  allHelp: 'Last 14 days. Flaws used in attacks stay listed for 45 days; medium, low and unscored ones for 7.',
   days: (n) => (n === 1 ? '1 day' : `${n} days`),
   more: (n) => ` and ${n} more`,
   noDeadline: 'No upcoming deadline',
@@ -403,12 +403,12 @@ const en: Strings = {
   sourceNote: { ayna: 'This data came from a community mirror in NVD format.', ornek: 'This is a sample list dated 30 December 2026, without bulletin texts.' },
   method: 'How is priority decided?',
   methodText:
-    'The list is ordered by day, and within a day by CVSS score: critical, high, medium. Flaws used in attacks come first in their group. The same CVE from different sources becomes one record. If sources give different scores, the highest is used. There is no hidden score: each record’s page shows its reasons.',
+    'The list is ordered by day, and within a day by CVSS score: critical, high, medium, low. Flaws used in attacks come first in their group. The same CVE from different sources becomes one record. If sources give different scores, the highest is used. There is no hidden score: each record’s page shows its reasons.',
   methodRules: {
     hemen: 'CISA KEV or EUVD confirmed exploitation, or CISA SSVC says “active”.',
     hafta: 'EPSS is 50% or higher; or exploit code exists and CVSS is 9+ (or attacks can be automated for a full takeover).',
     planla: 'CVSS 7+, EPSS 10%+ or a bulletin from Türkiye’s Cyber Security Presidency.',
-    izle: 'Everything else. Medium scores stay listed for 7 days; search and the watchlist find the rest.',
+    izle: 'Everything else. Listed for 7 days; search and the watchlist find older ones.',
   },
   kaynak: { ...tr.kaynak, sgb: 'SGB (Türkiye)' },
   kaynakAcik: {

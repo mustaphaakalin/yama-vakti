@@ -15,6 +15,8 @@ import { useAkis } from './src/veri';
 
 type Route = 'home' | 'kayit' | 'son' | 'bildirim' | 'izle' | 'rol' | 'settings' | 'kaynak' | 'ozet' | 'oneri';
 type Yer = { r: Route; id?: string };
+/** Telegram'daki yamavakti.com/#CVE-... bağlantısı kaydı doğrudan açar. */
+const adresteki = () => (Platform.OS === 'web' ? (/^#((?:CVE-\d{4}-\d{4,}|GHSA-[\w-]{14}))$/i.exec(window.location.hash)?.[1] ?? null) : null);
 
 function Main() {
   const [fontsLoaded, fontError] = useFonts({
@@ -30,6 +32,7 @@ function Main() {
   const { akis, durum, yenile } = useAkis();
   const [yol, setYol] = useState<Yer[]>([{ r: 'home' }]);
   const [sec, setSec] = useState(ILK_SEC);
+  const [istenen, setIstenen] = useState(adresteki);
   const [uyariRed, setUyariRed] = useState(false);
   const insets = useSafeAreaInsets();
   const win = useWindowDimensions();
@@ -58,6 +61,23 @@ function Main() {
     document.documentElement.lang = store.lang;
   }, [t, store.lang]);
   useEffect(() => bildirimDinle(onAc), []);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const f = () => setIstenen(adresteki());
+    window.addEventListener('hashchange', f);
+    return () => window.removeEventListener('hashchange', f);
+  }, []);
+  useEffect(() => {
+    if (!istenen || !rol || durum !== 'tamam' || !akis) return;
+    const k = akis.kayitlar.find((x) => x.id.toUpperCase() === istenen.toUpperCase());
+    if (k) setYol([{ r: 'home' }, { r: 'kayit', id: k.id }]);
+    else {
+      setSec((o) => ({ ...o, q: istenen }));
+      setYol([{ r: 'home' }]);
+    }
+    setIstenen(null);
+    window.history.replaceState(null, '', window.location.pathname);
+  }, [istenen, rol, durum, akis]);
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (yol.length < 2) return false;

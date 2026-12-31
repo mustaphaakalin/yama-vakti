@@ -61,7 +61,12 @@ export function useAkis() {
       .catch(() => {})
       .finally(yenile);
     const sub = AppState.addEventListener('change', (d) => d === 'active' && Date.now() - son.current > 10 * 60_000 && yenile());
-    return () => sub.remove();
+    // Açık bırakılan sayfa da yenilensin; veri 15 dakikada bir değişir.
+    const z = setInterval(() => AppState.currentState === 'active' && Date.now() - son.current > 10 * 60_000 && yenile(), 60_000);
+    return () => {
+      sub.remove();
+      clearInterval(z);
+    };
   }, [yenile]);
   return { akis, durum, yenile };
 }

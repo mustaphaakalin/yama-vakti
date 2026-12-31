@@ -135,14 +135,14 @@ const ozet = (k: Kayit): Ozet => ({
   ...(k.epss ? { epss: k.epss.olasilik } : {}),
   ...(k.kev ? { son: k.kev.son } : {}),
 });
-export const EN_COK = 6000;
-/** Akışa önceliği olan kayıtlar ve son 7 günün orta puanlıları (CVSS 4+) girer; gerisi dizinde durur ki arama ve izleme onları da bulsun. */
+export const EN_COK = 7000;
+/** Akışa önceliği olan kayıtlar ve son 7 günün geri kalanı (orta, düşük, puan bekleyen) girer; daha eskisi dizinde durur ki arama ve izleme onları da bulsun. */
 export function cikar(h: Havuz, kaynaklar: KaynakDurumu[], uretim: string, gun: number): { akis: Akis; dizin: Dizin; secilen: Kayit[] } {
   const once = (n: number) => new Date(Date.parse(uretim) - n * 864e5).toISOString().slice(0, 10);
   const agirlik = { hemen: 0, hafta: 1, planla: 2, izle: 3 };
   const pencerede = [...h.values()].filter((k) => olayTarihi(k) >= once(gun) || (k.oncelik === 'hemen' && olayTarihi(k) >= once(45)));
   pencerede.sort((a, b) => olayTarihi(b).localeCompare(olayTarihi(a)) || (enYuksek(b)?.puan ?? 0) - (enYuksek(a)?.puan ?? 0) || a.id.localeCompare(b.id));
-  const secilen = pencerede.filter((k) => k.oncelik !== 'izle' || ((enYuksek(k)?.puan ?? 0) >= 4 && olayTarihi(k) >= once(7))).sort((a, b) => agirlik[a.oncelik] - agirlik[b.oncelik]).slice(0, EN_COK);
+  const secilen = pencerede.filter((k) => k.oncelik !== 'izle' || olayTarihi(k) >= once(7)).sort((a, b) => agirlik[a.oncelik] - agirlik[b.oncelik]).slice(0, EN_COK);
   return {
     akis: { surum: 1, uretim, kaynaklar, kayitlar: secilen.map(ozet) },
     dizin: pencerede.map((k) => [k.id, urunAdi(k), k.oncelik, olayTarihi(k)]),

@@ -43,8 +43,12 @@ export const siddet = (k: Ozet): Siddet =>
 
 export type Grup = { tarih: string; adet: number; siddetler: { siddet: Siddet; kayitlar: Ozet[] }[] };
 const AGIRLIK = { hemen: 0, hafta: 1, planla: 2, izle: 3 };
-/** En yeni gün üstte; gün içinde kritik, yüksek, orta. Aynı şiddette istismar edilenler, sonra puanı yüksek olanlar önde. */
-export function gunlere(l: Ozet[]): Grup[] {
+/**
+ * En yeni gün üstte; gün içinde kritik, yüksek, orta, düşük. Aynı şiddette istismar edilenler, sonra puanı yüksek olanlar önde.
+ * Türkçede SGB'nin bildirdikleri aynı öncelikteki öbür kayıtların önüne geçer; yoksa "daha fazla" düğmesinin altında kalıyorlar.
+ */
+export function gunlere(l: Ozet[], sgbOnde = false): Grup[] {
+  const sgb = (k: Ozet) => (sgbOnde && k.kaynaklar.includes('sgb') ? 0 : 1);
   const m = new Map<string, Ozet[]>();
   for (const k of l) (m.get(k.tarih) ?? m.set(k.tarih, []).get(k.tarih)!).push(k);
   return [...m]
@@ -54,7 +58,7 @@ export function gunlere(l: Ozet[]): Grup[] {
       adet: k.length,
       siddetler: SIDDETLER.map((s) => ({
         siddet: s,
-        kayitlar: k.filter((x) => siddet(x) === s).sort((a, b) => AGIRLIK[a.oncelik] - AGIRLIK[b.oncelik] || (b.cvss ?? 0) - (a.cvss ?? 0)),
+        kayitlar: k.filter((x) => siddet(x) === s).sort((a, b) => AGIRLIK[a.oncelik] - AGIRLIK[b.oncelik] || sgb(a) - sgb(b) || (b.cvss ?? 0) - (a.cvss ?? 0)),
       })).filter((x) => x.kayitlar.length),
     }));
 }

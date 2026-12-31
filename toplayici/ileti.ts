@@ -1,6 +1,7 @@
 import { kisaTarih, onda, yuzde } from '../src/bicim';
 import { STRINGS, type Lang } from '../src/i18n';
 import { haftaOzeti } from '../src/ozet';
+import { siddet } from '../src/suz';
 import type { Akis, Bildirim, Ozet } from '../src/tur';
 import { guvenliUrl, kes } from './metin';
 
@@ -41,6 +42,19 @@ export function iletiler(akis: Akis, bildirimler: Bildirim[], gonderilen: Set<st
     return { anahtarlar: l.map((k) => k.id), yazi: [`<b>${html(t.seviye.hemen)}: ${html(ad)}</b>`, html(t.neden[l[0].nedenler[0]]), '', satir.join('\n\n'), '', son && html(t.due(kisaTarih(son, dil))), `${t.sources}: ${html(kaynak).replace('CVE.org', bag('CVE.org', 'https://www.cve.org'))}`].filter((x) => x !== undefined).join('\n') };
   });
   // SGB metinleri Türkçedir; İngilizce kanala gönderilmez.
-  const sgb = dil === 'tr' ? bildirimler.filter((b) => b.kaynak === 'sgb' && !gonderilen.has(b.no)).reverse().map((b): Ileti => ({ anahtarlar: [b.no], yazi: `<b>SGB: ${html(b.baslik)}</b>\n${bag(b.no, b.url)}, ${t.cveCount(b.cve.length)}, ${kisaTarih(b.tarih, dil)}${b.cozum ? `\n\n${html(kes(b.cozum, 400))}` : ''}` })) : [];
+  const eldeki = new Map(akis.kayitlar.map((k) => [k.id, k]));
+  const sgbYazi = (b: Bildirim) => {
+    const l = b.cve.slice(0, 5).map((id) => {
+      const k = eldeki.get(id);
+      return `${cve(id)}${k?.cvss !== undefined ? `, CVSS ${onda(k.cvss, dil)} (${t.siddet[siddet(k)].toLocaleLowerCase('tr')})` : ''}`;
+    });
+    if (b.cve.length > 5) l.push(t.weekMore(b.cve.length - 5));
+    const ilk = b.cve.find((id) => eldeki.has(id));
+    return [
+      `<b>SGB: ${html(b.baslik)}</b>`, `${bag(b.no, b.url)}, ${b.cve.length ? '' : `${t.cveCount(0)}, `}${kisaTarih(b.tarih, dil)}`,
+      ...l, ...(b.cozum ? ['', html(kes(b.cozum, 400))] : []), ...(ilk ? ['', bag('Yama Vakti’de aç', `${SITE}/#${ilk}`)] : []),
+    ].join('\n');
+  };
+  const sgb = dil === 'tr' ? bildirimler.filter((b) => b.kaynak === 'sgb' && !gonderilen.has(b.no)).reverse().map((b): Ileti => ({ anahtarlar: [b.no], yazi: sgbYazi(b) })) : [];
   return [...acil, ...sgb];
 }
