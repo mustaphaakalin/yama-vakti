@@ -1,0 +1,4 @@
+Contact: mailto:mustafaakalin123@gmail.com
+Expires: 2027-12-30T00:00:00.000Z
+Preferred-Languages: tr, en
+Canonical: https://yamavakti.mustafaakalin123.workers.dev/.well-known/security.txt

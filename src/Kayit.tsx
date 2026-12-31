@@ -205,7 +205,7 @@ export function Kayit({ o, store, onBack }: { o: Ozet; store: Store; onBack: () 
               ? bolum(
                   t.references,
                   k.baglantilar.map((u) => (
-                    <T key={u} size={15} color={c.accent} accessibilityRole="link" onPress={() => ac(u)} style={{ paddingVertical: 8 }}>
+                    <T key={u} size={15} color={c.accent} accessibilityRole="link" onPress={() => ac(u)} style={{ paddingVertical: 12 }}>
                       {u}
                     </T>
                   )),

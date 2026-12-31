@@ -24,4 +24,10 @@ with sync_playwright() as p:
             a = ImageChops.multiply(im.getchannel('A'), im.convert('RGB').convert('L'))
             im = Image.new('RGBA', im.size, (255, 255, 255, 0)); im.putalpha(a)
         im.save(f'{R}magaza/telegram.png' if n == 'telegram' else f'{R}assets/{n}.png')
+    # Bağlantı paylaşılınca görünen resim
+    g = b.new_page(viewport={'width': 1200, 'height': 630})
+    g.set_content('<style>body{margin:0;background:#0B4E57;color:#fff;display:flex;align-items:center;gap:56px;height:630px;padding:0 84px;box-sizing:border-box;font-family:Inter,sans-serif}h1{font-size:92px;margin:0;line-height:1.05}p{font-size:37px;line-height:1.35;margin:22px 0 0;color:#BCE0E2}svg{flex:none}</style>' + svg(1.15, z=False, boy=380) + '<div><h1>Yama Vakti</h1><p>Hangi açık acil, seni etkiliyor mu, ne yapmalı?</p></div>')
+    g.screenshot(path=R + 'web/paylasim.png')
     b.close()
+for n in (180, 512):
+    Image.open(R + 'assets/icon.png').resize((n, n), Image.LANCZOS).save(f'{R}web/simge-{n}.png')

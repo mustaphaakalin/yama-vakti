@@ -1,0 +1,23 @@
+{
+ "name": "Yama Vakti: Güvenlik Açıkları",
+ "short_name": "Yama Vakti",
+ "lang": "tr",
+ "start_url": "/",
+ "display": "standalone",
+ "background_color": "#0B4E57",
+ "theme_color": "#0B4E57",
+ "icons": [
+  {
+   "src": "/simge-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/simge-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

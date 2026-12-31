@@ -2,5 +2,5 @@
   // Yalnızca statik dosya: çalışan sunucu kodu yok. dist/ klasörünü "npm run site" üretir.
   "name": "yamavakti",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist", "not_found_handling": "none" }
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
 }
