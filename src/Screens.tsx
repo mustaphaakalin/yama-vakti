@@ -3,7 +3,7 @@ import { FlatList, Linking, Platform, Pressable, RefreshControl, ScrollView, Sty
 import type { Lang } from './i18n';
 import { kisaTarih, onda, saatli, yuzde } from './bicim';
 import type { Is, Isler, Settings, Store } from './store';
-import { ara, dizinAra, eslesir, gunFarki, gunlere, izlenenler, roleUyar, siddet, sonTarihler } from './suz';
+import { ara, dizinAra, eslesir, gunFarki, gunlere, izlenenler, roleUyar, siddet, SITE, sonTarihler } from './suz';
 import { ROLLER, type Akis, type Bildirim, type Dizin, type KaynakId, type Ozet, type Rol, type Seviye, type Siddet, type Zararli } from './tur';
 import { destekBak, type DestekUrun } from './destek';
 import { hukumBul, type Hukum } from './hukum';
@@ -209,7 +209,7 @@ export function Home({ store, akis, durum, yenile, w, sec, setSec, git, onAc }: 
           <View style={[orta, { marginTop: 6 }]}>
             <SureCizgisi w={Math.min(w, d.en)} gunler={gunler} bugun={t.today} c={c} />
           </View>
-          <View style={[s.row, orta, { paddingHorizontal: 20, paddingBottom: 14 }]}>
+          <View style={[s.row, orta, { paddingHorizontal: 20 }]}>
             <T size={14} color={c.bandSoft}>
               {t.today}
             </T>
@@ -217,12 +217,24 @@ export function Home({ store, akis, durum, yenile, w, sec, setSec, git, onAc }: 
               {t.stripHelp}
             </T>
           </View>
+          <View style={[orta, { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 16 }]}>
+            {gunler.some(Boolean) ? (
+              <T testID="cizgiNotu" size={14} color={c.bandSoft}>
+                {t.stripNote}
+              </T>
+            ) : null}
+            {ilk ? (
+              <T size={15} w="medium" color={c.bandText} style={{ marginTop: 6, textDecorationLine: 'underline' }}>
+                {t.deadlinesOpen}
+              </T>
+            ) : null}
+          </View>
         </Pressable>
       </View>
       <View style={[orta, { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 6 }]}>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Btn label={t.bulletins} bg={c.field} onPress={() => git('bildirim')} style={{ flex: 1 }} />
-          <Btn label={t.watching} bg={c.field} onPress={() => git('izle')} style={{ flex: 1 }} />
+          <Btn label={t.bulletins} bg={c.field} onPress={() => git('bildirim')} style={{ flex: 1, paddingHorizontal: 8 }} />
+          <Btn label={t.watching} bg={c.field} onPress={() => git('izle')} style={{ flex: 1, paddingHorizontal: 8 }} />
         </View>
         <Btn label={t.week} bg={c.field} onPress={() => git('ozet')} style={{ marginTop: 10 }} />
         <View style={{ flexDirection: 'row', marginTop: 12 }}>
@@ -250,6 +262,14 @@ export function Home({ store, akis, durum, yenile, w, sec, setSec, git, onAc }: 
             {t.updated(saatli(akis.uretim, dil))}
           </T>
         ) : null}
+        {/* Sitede adres zaten görünür; uygulamada aynı içeriğin bilgisayardan da açılabildiğini söyler. */}
+        {Platform.OS === 'web' ? null : (
+          <Pressable testID="siteAdi" accessibilityRole="link" hitSlop={10} onPress={() => ac(SITE)} style={{ alignSelf: 'flex-start', marginTop: 6 }}>
+            <T size={14} w="medium" color={c.accent}>
+              {SITE.replace('https://', '')}
+            </T>
+          </Pressable>
+        )}
         {dil === 'tr' && !arar && sec.suzgec === 'hepsi' && akis?.sgb?.length ? (
           <View testID="sgbSon" style={{ marginTop: 18, borderRadius: 18, backgroundColor: c.field, paddingVertical: 8 }}>
             <T size={15} w="medium" color={c.soft} style={{ paddingHorizontal: 16, paddingTop: 6 }} accessibilityRole="header">
