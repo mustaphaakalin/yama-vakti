@@ -11,7 +11,7 @@ Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme c
 - `toplayici/kaynaklar/`: her kaynak için bir dosya. Biri düşerse öbürleri sürer; durumu uygulamada "Kaynaklar ve yöntem" sayfasında görünür.
 - `toplayici/birlestir.ts`: tekilleştirme. Anahtar CVE numarasıdır; CVE'si olmayan GitHub bildirimi kendi numarasıyla durur, CVE alınca birleşir.
 - `src/oncelik.ts`: öncelik kuralları (Hemen, Bu hafta, Planla, Acil değil). Gizli puan yoktur.
-- `src/rol.ts`: Sistem, Yazılım, Ağ, Donanım ayrımının sözlüğü. Tanınmayan ürün her alanda görünür.
+- `src/rol.ts`: Sistem, Yazılım, Ağ, Donanım ayrımının sözlüğü. Alanı belirlenemeyen kayıt "Tümü"nde durur; saldırılarda kullanılıyorsa her alanda görünür.
 - `src/surum.ts`: "FortiOS 7.4.3 etkileniyor mu?" karşılaştırması. Yapay zekâ yoktur; emin olunamayan durumda "belirlenemedi" der.
 - `src/destek.ts`: izlenen sürümün üretici desteği bitti mi. Ürün adı ve sürüm dalı kesin tutmuyorsa sessiz kalır.
 - `src/hukum.ts`: bildirimde susturma. Yalnızca sürümü kesin "etkilenmiyor" çıkan kayıt haber verilmez.

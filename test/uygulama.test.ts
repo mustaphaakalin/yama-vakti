@@ -27,7 +27,9 @@ test('İzleme eşleşmesi kelime başından yapılır', () => {
   assert.equal(izlenenler([o({ urun: 'OpenSSH' }), o({ urun: 'Cisco IOS' })], ['cisco']).length, 1);
 });
 test('Sınıflanamayan kayıt hiçbir alanda gizlenmez', () => {
-  assert.ok(roleUyar(o({ roller: [] }), 'ag'));
+  assert.ok(!roleUyar(o({ roller: [], oncelik: 'izle' }), 'ag'));
+  assert.ok(roleUyar(o({ roller: [], oncelik: 'izle' }), 'hepsi'));
+  assert.ok(roleUyar(o({ roller: [], oncelik: 'hemen' }), 'ag'));
   assert.ok(!roleUyar(o({ roller: ['yazilim'] }), 'ag'));
 });
 test('Son tarih, telefonun takvim gününe göre sayılır', () => {

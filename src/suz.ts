@@ -9,8 +9,8 @@ export function eslesir(ad: string, yazi: string): boolean {
   for (let i = y.indexOf(a); i >= 0; i = y.indexOf(a, i + 1)) if (i === 0 || !/[\p{L}\d]/u.test(y[i - 1])) return true;
   return false;
 }
-/** Sınıflanamayan kayıt (rolü boş) hiçbir alanda gizlenmez. */
-export const roleUyar = (k: Ozet, rol: Rol | 'hepsi') => rol === 'hepsi' || !k.roller.length || k.roller.includes(rol);
+/** Alanı belirlenemeyen kayıt yalnız "Tümü"nde durur; saldırılarda kullanılıyorsa her alanda görünür ki gözden kaçmasın. */
+export const roleUyar = (k: Ozet, rol: Rol | 'hepsi') => rol === 'hepsi' || k.roller.includes(rol) || (!k.roller.length && k.oncelik === 'hemen');
 export const ara = (l: Ozet[], q: string) => {
   const s = kucuk(q).split(/\s+/).filter(Boolean);
   return l.filter((k) => {

@@ -113,6 +113,15 @@ test('Rol, kelime sınırıyla bulunur', () => {
   assert.deepEqual(r('axios', 'axios'), []);
   assert.deepEqual(r('Siemens', 'SIMATIC S7'), ['donanim']);
   assert.deepEqual(rolBul(k({ paketler: [{ eko: 'npm', ad: 'x', aralik: '', duzeltilen: null }] })), ['yazilim']);
+  // Ürün adı tanınmıyorsa öbür izler konuşur.
+  const b = (x: Partial<Kayit>) => rolBul(k({ urunler: [{ satici: 'x', urun: 'Bilinmeyen', etkilenen: [], duzeltilen: [] }], ...x }));
+  assert.deepEqual(b({ baslik: 'Bilinmeyen kaydi' }), []);
+  assert.deepEqual(b({ baslik: 'Cache::FileCache versions before 2.00 for Perl allow local users' }), ['yazilim']);
+  assert.deepEqual(b({ baslik: 'Bilinmeyen wireless router command injection' }), ['ag']);
+  assert.deepEqual(b({ cwe: ['CWE-89'] }), ['yazilim']);
+  assert.deepEqual(b({ baglantilar: ['https://github.com/a/b/commit/1'] }), ['yazilim']);
+  assert.deepEqual(rolBul(k({ urunler: [{ satici: 'X', urun: 'Square Payment Gateway', etkilenen: [], duzeltilen: [] }], cvss: [{ puan: 7, surum: '3.1', vektor: '', kaynak: 'Patchstack' }] })), ['yazilim']);
+  assert.deepEqual(r('Red Hat', 'Red Hat Enterprise Linux for NVIDIA 26'), ['sistem']);
 });
 test('Aynı CVE sekiz kaynaktan gelse de tek kayıttır; sıra sonucu değiştirmez', () => {
   const h: B.Havuz = new Map();

@@ -151,7 +151,7 @@ const tr = {
     ag: 'Güvenlik duvarı, yönlendirici, VPN, kablosuz',
     donanim: 'Donanım yazılımı, işlemci, IoT, endüstriyel sistem',
   } as Record<Rol | 'hepsi', string>,
-  roleNote: 'Sınıflandırılamayan kayıtlar gizlenmez, her alanda görünür.',
+  roleNote: 'Bir alan seçince yalnız o alanın kayıtları listelenir. Alanı belirlenemeyenler “Tümü”nde durur; saldırılarda kullanılıyorsa her alanda görünür.',
   // Ayarlar
   field: 'Alanın',
   changeField: (a: string) => `Alan: ${a}. Değiştir`,
@@ -363,7 +363,7 @@ const en: Strings = {
     ag: 'Firewalls, routers, VPN, wireless',
     donanim: 'Firmware, processors, IoT, industrial systems',
   },
-  roleNote: 'Records that cannot be classified are never hidden. They appear in every field.',
+  roleNote: 'Choosing a field lists only that field’s records. Records without a clear field stay under “All”; if they are being exploited, they appear in every field.',
   field: 'Your field',
   changeField: (a) => `Field: ${a}. Change`,
   notify: 'Notifications',
