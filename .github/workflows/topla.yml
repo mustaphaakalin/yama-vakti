@@ -55,6 +55,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           TELEGRAM_KANAL_TR: ${{ vars.TELEGRAM_KANAL_TR }}
           TELEGRAM_KANAL_EN: ${{ vars.TELEGRAM_KANAL_EN }}
+          SGB_METIN_IZNI: ${{ vars.SGB_METIN_IZNI }}
         run: npm run topla
       - run: npm run site
       - name: Cloudflare'e yükle

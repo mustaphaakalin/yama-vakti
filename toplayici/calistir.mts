@@ -98,6 +98,9 @@ await kaynak('euvd', async () => {
   B.euvdUygula(h, l);
   return { adet: l.length };
 });
+// SGB'nin yasal uyarısı içeriğin yazılı izin olmadan yeniden yayımlanmasını yasaklar (siberguvenlik.gov.tr/yasal-uyarilar).
+// İzin alınana kadar metinler ne siteye, ne Telegram'a, ne de açık depodaki duruma yazılır; başlık, numara, CVE ve bağlantı kalır.
+if (process.env.SGB_METIN_IZNI !== 'var') for (const b of bil.values()) if (b.kaynak === 'sgb') { delete b.etki; delete b.cozum; }
 B.bildirimUygula(h, [...bil.values()]);
 // NVD kısa aralıkla sorgulanmak istemez; iki saat dolmadan yeniden istenmez, eldeki puanlar kalır.
 if (!process.env.NVD_AYNA && d.son.nvd && Date.parse(simdi) - Date.parse(d.son.nvd) < 115 * 60_000) kd.set('nvd', { id: 'nvd', durum: 'tamam', son: d.son.nvd, adet: 0 });

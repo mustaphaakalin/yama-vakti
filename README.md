@@ -73,5 +73,5 @@ Anahtarı kendi bilgisayarında bir kez üret, yedeğini güvenli yerde sakla, s
 
 ## Kaynaklar ve lisanslar
 
-Kaynakların kullanım koşulları yayından önce tek tek okunmalı; özellikle SGB bildirim metinlerinin gösterilmesi. NVD, API'sini kullanan uygulamalardan
+SGB bildirim metinleri yazılı izin olmadan yayımlanamaz ([yasal uyarı](https://siberguvenlik.gov.tr/yasal-uyarilar)); izin gelince depo değişkenlerine `SGB_METIN_IZNI=var` eklenir. GitHub Advisory Database verisi CC BY 4.0. NVD, API'sini kullanan uygulamalardan
 şu bildirimi ister: "This product uses the NVD API but is not endorsed or certified by the NVD." Yazı tipi Readex Pro, SIL Open Font License.
