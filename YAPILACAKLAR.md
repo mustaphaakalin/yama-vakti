@@ -2,7 +2,7 @@
 
 ## Yayını engelleyenler
 
-- [ ] Zamanlayıcı: GitHub'ın 15 dakikalık çalışması henüz kendiliğinden başlamadı. Başlamazsa dışarıdan tetikleme kurulacak
+- [ ] Zamanlayıcı: GitHub'ın 15 dakikalık çalışması henüz kendiliğinden başlamadı. Çözüm: cron-job.org ile dışarıdan tetikleme
 - [ ] SGB'den yazılı izin (iletisim@siberguvenlik.gov.tr). Gelince `SGB_METIN_IZNI=var` değişkeni; gelmezse yalnızca başlık ve bağlantı kalır
 - [ ] iPhone'da Expo Go ile önizlemeye bak
 - [ ] Android'de derlenmiş uygulamayı ve bildirimleri dene
@@ -24,16 +24,16 @@
 
 ## Sonra
 
-- [ ] Üretici bildirimleri: Microsoft, Cisco, Red Hat, Fortinet (CVE'ye bağlanır, yeni kayıt açmaz)
-- [ ] Ürün desteği bitiş tarihleri (endoflife.date)
-- [ ] Zararlı yazılım paketleri (npm, PyPI)
 - [ ] EUVD'nin AB istismar kataloğunun tamamı; şu an yalnızca son 8 kayıt geliyor
-- [ ] Haftalık özet
-- [ ] Etkilenmeyen sürüm için bildirim göndermeme
+- [ ] Veri dosyalarının imzalanması
+- [ ] Türkçe özet: makine çevirisi etiketiyle
 
 ## Bitti (31 Aralık 2026)
 
-- [x] Sekiz kaynak, tekilleştirme, öncelik, sürüm karşılaştırması
+- [x] Üreticinin çözüm metni ve duyuru bağlantısı, Red Hat güncellemeleri
+- [x] Destek bitiş tarihleri, zararlı paketler, haftalık özet, etkilenmeyen sürüme bildirim göndermeme
+- [x] Öneri ve istek ekranı; Gmail'de "Yama Vakti" etiketi ve süzgeci
+- [x] Dokuz kaynak, tekilleştirme, öncelik, sürüm karşılaştırması
 - [x] Site, gizlilik politikası, kullanım koşulları, 404, security.txt (Cloudflare)
 - [x] Telegram kanalı ve botu, simge, iki dilde ad ve mağaza metinleri
 - [x] Expo projesi ve iPhone önizlemesi
