@@ -1,0 +1,62 @@
+# Yama Vakti
+
+Güncel güvenlik açıklarını sekiz açık kaynaktan toplayıp CVE başına tek kayıtta gösterir: kime, ne kadar acil, neden ve hangi kaynağa göre.
+iPhone, Android ve web için tek kod (Expo SDK 58, React Native, TypeScript). Türkçe ve İngilizce. Düzeni Namaz Vakti ile aynıdır.
+Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme cihazda yapılır.
+
+## Nasıl çalışıyor
+
+    kaynaklar → toplayici/ (GitHub Actions, 3 saatte bir) → statik JSON → Cloudflare → uygulama ve web sitesi
+
+- `toplayici/kaynaklar/`: her kaynak için bir dosya. Biri düşerse öbürleri sürer; durumu uygulamada "Kaynaklar ve yöntem" sayfasında görünür.
+- `toplayici/birlestir.ts`: tekilleştirme. Anahtar CVE numarasıdır; CVE'si olmayan GitHub bildirimi kendi numarasıyla durur, CVE alınca birleşir.
+- `src/oncelik.ts`: öncelik kuralları (Hemen, Bu hafta, Planla, İzle). Gizli puan yoktur.
+- `src/rol.ts`: Sistem, Yazılım, Ağ, Donanım ayrımının sözlüğü. Tanınmayan ürün her alanda görünür.
+- `src/rehber.ts`: açık türüne göre genel öneriler (iki dilde). Kaynaklardan alınmaz.
+- `src/i18n.ts`: bütün metinler. Yeni metin iki dilde birlikte yazılmalı; eksik olursa derleme durur.
+- Uygulama kaynak sitelere bağlanmaz, yalnızca kendi `/veri` klasörümüzden okur.
+
+| Kaynak | Ne için | Nasıl |
+| --- | --- | --- |
+| CISA KEV | istismar edilenler, son tarih | JSON; yedeği CISA'nın GitHub deposu |
+| Siber Güvenlik Başkanlığı | Türkçe bildirimler, yerli ürünler | `siberguvenlik.gov.tr/api/incident/index` |
+| CVE.org | asıl kayıt, sürümler, CISA SSVC | cvelistV5 değişiklik günlüğü |
+| NVD | NIST'in puanı ve CWE | API 2.0 |
+| EPSS | 30 günlük istismar ihtimali | günlük CSV |
+| EUVD | AB'nin istismar kayıtları | JSON |
+| GitHub Advisory | paket ve düzeltilen sürüm | REST API |
+| CISA ICS | endüstriyel ve tıbbi cihazlar | CSAF, CISA'nın GitHub deposu |
+
+## Bilgisayarda denemek
+
+Node.js 22.13 veya üstü gerekir.
+
+    npm install
+    npm run topla -- --gun=3     # web/veri altına yazar; ilk çalışma birkaç dakika sürer
+    npm run site                 # dist/ : web sürümü, gizlilik sayfaları ve veri
+    npx serve dist
+
+Telefonda: `npx expo start`, sonra QR kodunu SDK 58 destekleyen Expo Go ile okut. Veri Cloudflare'den gelir;
+yerel veriyle denemek için `EXPO_PUBLIC_VERI_URL=http://BILGISAYAR_IP:3000/veri npx expo start`.
+
+## İlk kurulum
+
+1. **Cloudflare:** Workers yetkili bir API belirteci oluştur (yalnızca "Workers Scripts: Edit"). GitHub'da Settings > Secrets and variables > Actions bölümüne
+   `CLOUDFLARE_API_TOKEN` ve `CLOUDFLARE_ACCOUNT_ID` olarak ekle.
+2. GitHub > Actions > **Veriyi topla ve yayınla** > Run workflow. Site `https://yamavakti.mustafaakalin123.workers.dev`,
+   gizlilik politikası `/privacy` (İngilizcesi `/privacy-en`) adresinde açılır.
+3. **Expo:** `npx eas-cli init` ve `npx eas-cli update:configure`, sonra `app.json` değişikliğini gönder. `EXPO_TOKEN` gizli bilgisini ekle.
+4. **iPhone önizlemesi:** Actions > OTA güncelleme > kip "expo-go". Sonra Expo Go'da projeyi aç.
+5. İsteğe bağlı: `NVD_API_KEY` (nvd.nist.gov/developers/request-an-api-key). Yoksa NVD istekleri 6,5 saniye arayla gider.
+
+Expo Go arka plan görevini çalıştırmaz: bildirimler ancak derlenmiş uygulamada denenebilir.
+Mağaza paketi ve OTA akışları Namaz Vakti'ndekiyle aynıdır (`YUKLEME_SIFRESI`, `EXPO_TOKEN`).
+
+## Testler
+
+`npm test` gerçek CVE, ICS, SGB ve GitHub kayıtlarından alınmış örneklerle çalışır (`test/ornek`).
+
+## Kaynaklar ve lisanslar
+
+Kaynakların kullanım koşulları yayından önce tek tek okunmalı; özellikle SGB bildirim metinlerinin gösterilmesi. NVD, API'sini kullanan uygulamalardan
+şu bildirimi ister: "This product uses the NVD API but is not endorsed or certified by the NVD." Yazı tipi Readex Pro, SIL Open Font License.

@@ -1,0 +1,82 @@
+{
+  "expo": {
+    "name": "Yama Vakti",
+    "slug": "yama-vakti",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0B4E57",
+    "description": "Güncel güvenlik açıkları: CISA KEV, Siber Güvenlik Başkanlığı, CVE, NVD ve daha fazlası",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mustafaakalin.yamavakti",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "tr",
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": [
+          "processing"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.mustafaakalin.yamavakti",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B4E57",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-asset",
+      "expo-background-task",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "tr",
+            "en"
+          ]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#0B4E57"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/bildirim.png",
+          "color": "#0B4E57"
+        }
+      ]
+    ],
+    "owner": "mustafa_akalin",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
+    }
+  }
+}

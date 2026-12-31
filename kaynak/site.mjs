@@ -1,0 +1,21 @@
+/**
+ * Web sürümünü Cloudflare'e yüklenecek tek klasörde toplar: uygulama + gizlilik sayfaları + veri.
+ *   npm run site             dist/ (site kökünde yayınlamak için)
+ *   npm run site -- --goreli  aynı içerik, alt klasörde de çalışan göreli yollarla (önizleme)
+ */
+import { execSync } from 'node:child_process';
+import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+const goreli = process.argv.includes('--goreli');
+const p = goreli ? './' : '/';
+execSync('npx expo export --platform web --output-dir dist --clear', { stdio: 'inherit', env: { ...process.env, EXPO_PUBLIC_VERI_URL: `${p}veri` } });
+cpSync('web', 'dist', { recursive: true });
+if (!existsSync('dist/veri/akis.json')) console.warn('UYARI: web/veri yok; önce npm run topla');
+let h = readFileSync('dist/index.html', 'utf8')
+  .replace('<html lang="en">', '<html lang="tr">')
+  .replace('<title>Yama Vakti</title>', '<title>Yama Vakti</title>\n    <meta name="description" content="CISA KEV, Siber Güvenlik Başkanlığı, CVE, NVD ve EPSS verisini tek listede birleştiren güvenlik açığı takibi. Türkçe ve İngilizce.">\n    <meta name="theme-color" content="#0B4E57">');
+if (goreli) {
+  h = h.replaceAll('src="/_expo', 'src="./_expo').replace('href="/favicon', 'href="./favicon');
+  const k = 'dist/_expo/static/js/web/';
+  for (const f of readdirSync(k)) writeFileSync(k + f, readFileSync(k + f, 'utf8').replaceAll('"/assets/', '"./assets/'));
+}
+writeFileSync('dist/index.html', h);

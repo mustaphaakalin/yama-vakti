@@ -1,0 +1,136 @@
+/**
+ * Bütün kaynakları toplar, birleştirir ve web/veri altına statik JSON yazar.
+ *   npm run topla               son çalışmadan bu yana değişenler
+ *   npm run topla -- --gun=3    ilk çalışmada kaç gün geriye gidileceği (varsayılan 14)
+ * Bir kaynağın düşmesi öbürlerini durdurmaz: son verisi kalır, durumu uygulamada "hata" görünür.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dilim, DILIM_SAYISI, type Bildirim, type Kayit, type KaynakDurumu, type KaynakId } from '../src/tur';
+import { json, sirayla } from './ag';
+import * as B from './birlestir';
+import { cveGetir, degisenler } from './kaynaklar/cve';
+import { epssGetir } from './kaynaklar/epss';
+import { euvdGetir } from './kaynaklar/euvd';
+import { ghsaGetir } from './kaynaklar/ghsa';
+import { icsGetir } from './kaynaklar/ics';
+import { kevGetir } from './kaynaklar/kev';
+import { nvdGetir, nvdOku } from './kaynaklar/nvd';
+import { sgbGetir, sgbOku } from './kaynaklar/sgb';
+
+const arg = (ad: string) => process.argv.find((x) => x.startsWith(`--${ad}=`))?.split('=')[1];
+const GUN = 14;
+const SAKLA = 21;
+const cikti = arg('cikti') ?? 'web/veri';
+const durumYolu = arg('durum') ?? 'durum/durum.json';
+const simdi = new Date().toISOString();
+const once = (g: number) => new Date(Date.parse(simdi) - g * 864e5).toISOString();
+const ilkSinir = once(Number(arg('gun') ?? GUN));
+
+type Durum = { imlec: Partial<Record<KaynakId, string>>; son: Partial<Record<KaynakId, string>>; kayitlar: Kayit[]; bildirimler: Bildirim[] };
+let d: Durum = { imlec: {}, son: {}, kayitlar: [], bildirimler: [] };
+try {
+  d = JSON.parse(readFileSync(durumYolu, 'utf8'));
+} catch (e: any) {
+  // Dosya bozuksa sıfırdan başlamak yerine dur: yoksa yayımdaki veri sessizce küçülür.
+  if (e.code !== 'ENOENT') throw e;
+}
+const h: B.Havuz = new Map(d.kayitlar.map((k) => [k.id, k]));
+const bil = new Map(d.bildirimler.map((b) => [b.no, b]));
+const kd = new Map<KaynakId, KaynakDurumu>();
+
+async function kaynak(id: KaynakId, is: (sonra: string) => Promise<{ adet: number; imlec?: string; aciklama?: string }>) {
+  const t = Date.now();
+  try {
+    const r = await is(d.imlec[id] ?? ilkSinir);
+    d.imlec[id] = r.imlec ?? simdi;
+    d.son[id] = simdi;
+    kd.set(id, { id, durum: 'tamam', son: simdi, adet: r.adet, ...(r.aciklama ? { aciklama: r.aciklama } : {}) });
+    console.log(`${id.padEnd(5)} tamam  ${String(r.adet).padStart(6)} kayıt  ${((Date.now() - t) / 1000).toFixed(1)} sn`);
+  } catch (e: any) {
+    kd.set(id, { id, durum: 'hata', son: d.son[id] ?? null, adet: 0 });
+    console.log(`::warning::${id} alınamadı: ${e?.cause?.code ?? e?.message}`);
+  }
+}
+/** Havuzda olmayan ama başka kaynağın söz ettiği CVE'leri getirir. */
+async function tamamla(idler: string[]) {
+  const { sonuc } = await sirayla([...new Set(idler)].filter((x) => !h.get(x)?.kaynaklar.includes('cve')), 24, cveGetir);
+  for (const k of sonuc) if (k) B.cveEkle(h, k);
+}
+
+await kaynak('cve', async (sonra) => {
+  const g = await degisenler(sonra);
+  const iste = [...new Set([...g.yeni, ...g.guncel.filter((x) => h.has(x))])];
+  const { sonuc, hata } = await sirayla(iste, 24, async (id) => ({ id, k: await cveGetir(id) }));
+  // Birkaç eksik önemsiz; çoğu gelmediyse imleç ilerlemesin.
+  if (hata > iste.length * 0.05 + 5) throw new Error(`${hata}/${iste.length} CVE indirilemedi`);
+  for (const { id, k } of sonuc) k ? B.cveEkle(h, k) : h.delete(id);
+  return { adet: sonuc.length, imlec: g.imlec };
+});
+await kaynak('kev', async () => {
+  const l = await kevGetir();
+  const sinir = once(45).slice(0, 10);
+  await tamamla(l.filter((x) => x.kev.eklendi >= sinir).map((x) => x.id));
+  B.kevUygula(h, l, sinir);
+  return { adet: l.length };
+});
+await kaynak('sgb', async (sonra) => {
+  const l = arg('sgb') ? sgbOku(JSON.parse(readFileSync(arg('sgb')!, 'utf8'))) : await sgbGetir(sonra);
+  if (!l.length) throw new Error('SGB listesi boş');
+  for (const b of l) bil.set(b.no, b);
+  await tamamla(l.flatMap((b) => b.cve));
+  return { adet: l.length, ...(arg('sgb') ? { aciklama: 'ornek' } : {}) };
+});
+await kaynak('ics', async (sonra) => {
+  const l = await icsGetir(sonra);
+  for (const b of l) bil.set(b.no, b);
+  await tamamla(l.flatMap((b) => b.cve));
+  return { adet: l.length };
+});
+await kaynak('ghsa', async (sonra) => {
+  const l = await ghsaGetir(sonra);
+  await tamamla(l.flatMap((a) => (a.cve && a.bag.tarih >= once(SAKLA) ? [a.cve] : [])));
+  B.ghsaUygula(h, l, once(SAKLA));
+  return { adet: l.length };
+});
+await kaynak('euvd', async () => {
+  const l = await euvdGetir();
+  await tamamla(l.filter((x) => x.istismar >= once(45).slice(0, 10)).map((x) => x.cve));
+  B.euvdUygula(h, l);
+  return { adet: l.length };
+});
+B.bildirimUygula(h, [...bil.values()]);
+await kaynak('nvd', async (sonra) => {
+  // Geliştirme için: NVD'ye erişilemeyen ortamda aynı biçimi yayımlayan topluluk aynası.
+  if (process.env.NVD_AYNA) {
+    B.hesapla(h);
+    const l = [...h.values()].filter((k) => k.oncelik !== 'izle' && k.id.startsWith('CVE-')).map((k) => k.id);
+    const { sonuc } = await sirayla(l, 24, async (id) => {
+      const [, y, n] = id.split('-');
+      return nvdOku(await json(`https://raw.githubusercontent.com/fkie-cad/nvd-json-data-feeds/main/CVE-${y}/CVE-${y}-${n.slice(0, -2)}xx/${id}.json`, {}, 1));
+    });
+    return { adet: B.nvdHepsi(h, sonuc), aciklama: 'ayna' };
+  }
+  return { adet: B.nvdHepsi(h, await nvdGetir(sonra, !d.imlec.nvd)) };
+});
+await kaynak('epss', async () => ({ adet: B.epssUygula(h, await epssGetir()) }));
+
+// Pencereden çıkanlar silinir.
+for (const k of h.values()) if (B.olayTarihi(k) < once(k.kev ? 60 : SAKLA).slice(0, 10)) h.delete(k.id);
+for (const b of bil.values()) if (b.tarih < once(60).slice(0, 10)) bil.delete(b.no);
+B.hesapla(h);
+
+const sira: KaynakId[] = ['kev', 'sgb', 'cve', 'nvd', 'epss', 'euvd', 'ghsa', 'ics'];
+const { akis, dizin, secilen } = B.cikar(h, sira.map((s) => kd.get(s)!), simdi, GUN);
+if (!akis.kayitlar.length) throw new Error('Akış boş çıktı, yayımlanmıyor');
+const yaz = (ad: string, v: unknown) => writeFileSync(`${cikti}/${ad}`, JSON.stringify(v));
+mkdirSync(`${cikti}/ayrinti`, { recursive: true });
+yaz('akis.json', akis);
+yaz('dizin.json', dizin);
+yaz('bildirimler.json', [...bil.values()].sort((a, b) => b.tarih.localeCompare(a.tarih) || b.no.localeCompare(a.no, 'tr', { numeric: true })));
+const kutu: Record<string, Kayit>[] = Array.from({ length: DILIM_SAYISI }, () => ({}));
+for (const k of secilen) kutu[dilim(k.id)][k.id] = k;
+kutu.forEach((k, i) => yaz(`ayrinti/${i}.json`, k));
+mkdirSync(durumYolu.replace(/[^/]+$/, '') || '.', { recursive: true });
+writeFileSync(durumYolu, JSON.stringify({ ...d, kayitlar: [...h.values()], bildirimler: [...bil.values()] }));
+const say = (s: string) => akis.kayitlar.filter((k) => k.oncelik === s).length;
+console.log(`\nHavuz ${h.size}, dizin ${dizin.length}, akış ${akis.kayitlar.length} (hemen ${say('hemen')}, bu hafta ${say('hafta')}, planla ${say('planla')})`);

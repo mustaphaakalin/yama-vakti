@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { oncelikBul } from '../src/oncelik';
+import { rolBul } from '../src/rol';
+import { dilim, type Kayit } from '../src/tur';
+import * as B from '../toplayici/birlestir';
+import { cveOku, cveUrl, deltaOku } from '../toplayici/kaynaklar/cve';
+import { epssOku } from '../toplayici/kaynaklar/epss';
+import { euvdOku } from '../toplayici/kaynaklar/euvd';
+import { ghsaOku } from '../toplayici/kaynaklar/ghsa';
+import { icsOku } from '../toplayici/kaynaklar/ics';
+import { kevOku } from '../toplayici/kaynaklar/kev';
+import { nvdOku } from '../toplayici/kaynaklar/nvd';
+import { sgbOku } from '../toplayici/kaynaklar/sgb';
+import { duz, guvenliUrl } from '../toplayici/metin';
+
+const oku = (ad: string) => JSON.parse(readFileSync(`test/ornek/${ad}.json`, 'utf8'));
+const k = (x: Partial<Kayit> = {}): Kayit => ({ ...B.bosKayit('CVE-2026-1000', 'Başlık', '', '2026-12-30T00:00:00.000Z'), ...x });
+const cvss = (puan: number) => [{ puan, surum: '3.1', vektor: '', kaynak: 'CNA' }];
+const kev = { eklendi: '2026-12-30', son: '2027-01-02', ad: 'x', eylem: '', fidye: false, adli: false };
+
+test('CVE kaydı: puan, SSVC, düzeltilen sürüm (gerçek kayıt)', () => {
+  const c = cveOku(oku('cve'))!;
+  assert.equal(c.id, 'CVE-2026-160619');
+  assert.equal(c.cvss[0].puan, 9.2);
+  assert.deepEqual(c.ssvc, { istismar: 'active', otomatik: 'yes', etki: 'total' });
+  assert.deepEqual(c.urunler[0].duzeltilen, ['26.0.8', '25.0.15']);
+  assert.deepEqual(c.cwe, ['CWE-502']);
+  assert.equal(cveOku({ cveMetadata: { state: 'REJECTED' } }), null);
+  assert.match(cveUrl('CVE-2026-160619'), /2026\/160xxx\/CVE-2026-160619\.json$/);
+  assert.match(cveUrl('CVE-2020-0601'), /2020\/0xxx\//);
+});
+test('Yarıda kesilen değişiklik günlüğü okunur', () => {
+  const tam = JSON.stringify([{ fetchTime: 'b', new: [{ cveId: 'X' }], updated: [] }, { fetchTime: 'a', new: [], updated: [] }], null, 2);
+  assert.equal(deltaOku(tam).length, 2);
+  assert.equal(deltaOku(tam.slice(0, -12)).length, 1);
+  assert.equal(deltaOku('[\n  {\n    "fetch').length, 0);
+});
+test('SGB bildirimi: bölümler, CVE listesi, bağlantı', () => {
+  const l = sgbOku(oku('sgb'));
+  assert.equal(l.length, 20);
+  assert.equal(l[0].no, 'TR-26-1838');
+  assert.equal(l[0].baslik, 'Volosoft Bilişim - ABP Framework CMS Kit Güvenlik Bildirimi');
+  assert.equal(l[0].url, 'https://siberguvenlik.gov.tr/guvenlik-bildirimleri/detay/tr-26-1838');
+  assert.equal(l.find((b) => b.no === 'TR-26-1834')!.cve.length, 51);
+  const desc = '<h3><strong>Genel Bilgi</strong></h3>\r\n<p>x CVE-2026-1</p><h3>Etki</h3><p>A&uuml;<o:p></o:p></p><h3>Çözüm</h3><ul><li>Güncelle</li></ul><h3>Kaynaklar</h3>';
+  const [b] = sgbOku({ models: [{ title: 'TR-26-1 (A (B) C)', slug: 'tr-26-1', date: '2026-12-30 07:27:00.5', active: true, desc }] });
+  assert.deepEqual([b.baslik, b.etki, b.cozum], ['A (B) C', 'Aü', '• Güncelle']);
+  assert.deepEqual(sgbOku({ models: [{ title: 'x', slug: '../kotu', desc: '' }] }), []);
+  assert.throws(() => sgbOku({}));
+});
+test('NVD: yalnızca NVD puanı alınır', () => {
+  const n = nvdOku({ id: 'CVE-1', vulnStatus: 'Analyzed', metrics: { cvssMetricV31: [{ source: 'nvd@nist.gov', cvssData: { version: '3.1', baseScore: 9.8, vectorString: 'v' } }, { source: 'cna@x', cvssData: { version: '3.1', baseScore: 5, vectorString: 'v' } }] }, weaknesses: [{ description: [{ value: 'NVD-CWE-noinfo' }, { value: 'CWE-79' }] }] });
+  assert.deepEqual([n.cvss.length, n.cvss[0].puan, n.cwe], [1, 9.8, ['CWE-79']]);
+});
+test('EPSS, EUVD, GHSA, ICS, KEV ayrıştırma', () => {
+  const e = epssOku('#model_version:v2025.03.14,score_date:2026-12-30T12:00:00Z\ncve,epss,percentile\nCVE-2026-1,0.5,0.97\n');
+  assert.deepEqual([e.tarih, e.puan.get('CVE-2026-1')], ['2026-12-30', [0.5, 0.97]]);
+  assert.throws(() => epssOku('<html>'));
+  const eu = euvdOku([{ id: 'EUVD-2026-1', aliases: 'GHSA-x\nCVE-2026-102764\n', exploitedSince: 'Oct 16, 2026, 12:00:00 AM' }, { id: 'E2', aliases: 'CVE-2026-2', exploitedSince: 'Oct 15, 2026, 12:00:00 AM', description: 'may have been a false positive' }]);
+  assert.deepEqual(eu, [{ cve: 'CVE-2026-102764', id: 'EUVD-2026-1', istismar: '2026-10-16' }]);
+  const [g] = ghsaOku(oku('ghsa'));
+  assert.deepEqual(g.paketler[0], { eko: 'npm', ad: 'glob', aralik: '>= 9.2.0, < 15.0.14', duzeltilen: '15.0.14' });
+  assert.deepEqual(g.cvss.map((c) => c.puan), [3.7]);
+  const i = icsOku(oku('ics'));
+  assert.equal(i.no, 'ICSA-26-351-09');
+  assert.equal(i.cve.length, 6);
+  assert.match(i.url, /^https:\/\/www\.cisa\.gov\/news-events\/ics-advisories\/icsa-26-351-09$/);
+  assert.throws(() => kevOku({}));
+});
+test('Öncelik gerekçeden doğar', () => {
+  assert.equal(oncelikBul(k({ kev, cvss: cvss(4) })).oncelik, 'hemen');
+  assert.equal(oncelikBul(k({ epss: { olasilik: 0.6, yuzdelik: 0.9, tarih: '' } })).oncelik, 'hafta');
+  assert.equal(oncelikBul(k({ cvss: cvss(9.8), ssvc: { istismar: 'poc', otomatik: 'no', etki: 'total' } })).oncelik, 'hafta');
+  assert.equal(oncelikBul(k({ cvss: cvss(9.8), ssvc: { istismar: 'none', otomatik: 'yes', etki: 'total' } })).oncelik, 'planla');
+  assert.deepEqual(oncelikBul(k()), { oncelik: 'izle', nedenler: ['puanYok'] });
+  assert.deepEqual(oncelikBul(k({ cvss: cvss(3) })), { oncelik: 'izle', nedenler: ['dusuk'] });
+});
+test('Rol, kelime sınırıyla bulunur', () => {
+  const r = (satici: string, urun: string) => rolBul(k({ urunler: [{ satici, urun, etkilenen: [], duzeltilen: [] }] }));
+  assert.deepEqual(r('Cisco', 'IOS XE'), ['ag']);
+  assert.deepEqual(r('axios', 'axios'), []);
+  assert.deepEqual(r('Siemens', 'SIMATIC S7'), ['donanim']);
+  assert.deepEqual(rolBul(k({ paketler: [{ eko: 'npm', ad: 'x', aralik: '', duzeltilen: null }] })), ['yazilim']);
+});
+test('Aynı CVE sekiz kaynaktan gelse de tek kayıttır; sıra sonucu değiştirmez', () => {
+  const h: B.Havuz = new Map();
+  B.kevUygula(h, kevOku({ vulnerabilities: [{ cveID: 'CVE-2026-160619', dateAdded: '2026-12-30', dueDate: '2027-01-02', vendorProject: 'PaperCut', product: 'MF', vulnerabilityName: 'PaperCut MF Deserialization', knownRansomwareCampaignUse: 'Known' }] }), '2026-12-01');
+  B.cveEkle(h, cveOku(oku('cve'))!);
+  B.bildirimUygula(h, [{ kaynak: 'sgb', no: 'TR-1', baslik: '', tarih: '', url: '', cve: ['CVE-2026-160619'] }]);
+  B.nvdHepsi(h, [{ id: 'CVE-2026-160619', cvss: [{ puan: 9.8, surum: '3.1', vektor: '', kaynak: 'NVD' }], cwe: [], durum: 'Analyzed' }]);
+  B.epssUygula(h, { tarih: 't', puan: new Map([['CVE-2026-160619', [0.01, 0.5]]]) });
+  B.cveEkle(h, cveOku(oku('cve'))!);
+  B.bildirimUygula(h, [{ kaynak: 'sgb', no: 'TR-1', baslik: '', tarih: '', url: '', cve: ['CVE-2026-160619'] }]);
+  B.hesapla(h);
+  assert.equal(h.size, 1);
+  const x = h.get('CVE-2026-160619')!;
+  assert.deepEqual(x.kaynaklar, ['kev', 'sgb', 'cve', 'nvd', 'epss']);
+  assert.deepEqual(x.cvss.map((c) => c.kaynak), ['PaperCut', 'NVD']);
+  assert.equal(x.bildirimler.length, 1);
+  assert.equal(x.baslik, 'PaperCut MF Deserialization');
+  assert.deepEqual(x.nedenler.slice(0, 3), ['kev', 'ssvc', 'fidye']);
+  // CISA katalogdan çıkarırsa işaret kalkar.
+  B.kevUygula(h, [], '2026-12-01');
+  assert.equal(x.kev, undefined);
+});
+test('GHSA kaydı sonradan CVE alırsa eskisi kapanır', () => {
+  const h: B.Havuz = new Map();
+  const [g] = ghsaOku(oku('ghsa'));
+  B.ghsaUygula(h, [{ ...g, cve: null }], '2026-12-01');
+  B.ghsaUygula(h, [g], '2026-12-01');
+  assert.deepEqual([...h.keys()], ['CVE-2026-162268']);
+});
+test('Kaynaktan gelen metin zararsızlaştırılır', () => {
+  assert.equal(duz('<p>a</p><script>alert(1)</script>b&#x41;'), 'a\nbA');
+  assert.equal(guvenliUrl('javascript:alert(1)'), false);
+  assert.equal(guvenliUrl('https://a.b/c'), true);
+  assert.ok(dilim('CVE-2026-160619') < 64 && dilim('GHSA-w4g8-mp59-hhc3') < 64);
+});

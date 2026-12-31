@@ -1,0 +1,54 @@
+name: Veriyi topla ve yayınla
+
+# Kaynakları toplar, web sürümünü derler ve ikisini birlikte Cloudflare'e yükler.
+# Özel depoda her çalışma dakika hakkından düşer (3 saatte bir, ayda yaklaşık 240 çalışma).
+# Depo herkese açık olursa dakika sınırı kalkar; o zaman "17 * * * *" ile saatlik yapılabilir.
+#
+# Gizli bilgiler: CLOUDFLARE_API_TOKEN (yalnızca "Workers Scripts: Edit" yetkisi), CLOUDFLARE_ACCOUNT_ID,
+#                 NVD_API_KEY (isteğe bağlı; nvd.nist.gov/developers/request-an-api-key)
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: topla
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      # Önceki çalışmanın durumu "veri" dalındadır; ilk çalışmada dal yoktur.
+      - name: Önceki durumu al
+        run: |
+          mkdir -p durum
+          if git fetch --depth 1 origin veri 2>/dev/null; then git show FETCH_HEAD:durum.json.gz | gunzip > durum/durum.json; fi
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - name: Topla
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run topla
+      - run: npm run site
+      - name: Cloudflare'e yükle
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN gizli bilgisi eksik"; exit 1; }
+          npx --yes wrangler@4 deploy
+      # Dal her seferinde tek commit olarak yazılır, geçmiş birikip depoyu şişirmez.
+      - name: Durumu sakla
+        run: |
+          mkdir /tmp/veri && gzip -9c durum/durum.json > /tmp/veri/durum.json.gz
+          cd /tmp/veri && git init -q -b veri
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Toplayıcı durumu"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" veri
+        env:
+          GH_TOKEN: ${{ github.token }}

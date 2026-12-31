@@ -1,0 +1,67 @@
+name: OTA güncelleme
+
+# Yalnızca JavaScript değişikliklerini (metinler, ekranlar, stiller) kurulu uygulamalara mağaza
+# incelemesi olmadan gönderir. Yerel (native) değişiklikler — yeni paket, app.json izinleri,
+# eklentiler, simge — için yine "Mağaza paketi" ile yeni derleme gerekir.
+#
+# Güncelleme yalnızca aynı sürüm numarasına (app.json → version) sahip derlemelere gider
+# (runtimeVersion: appVersion). Kurulu uygulama güncellemeyi açılışta indirir, bir sonraki
+# açılışta uygular.
+#
+# Gerekli gizli bilgi: EXPO_TOKEN (expo.dev → Account settings → Access tokens).
+
+on:
+  workflow_dispatch:
+    inputs:
+      kip:
+        description: "dene: token ve paketi sınar, yayınlamaz. yayinla: kullanıcılara gönderir. expo-go: yalnızca iPhone Expo Go önizlemesi"
+        type: choice
+        options: [dene, yayinla, expo-go]
+        default: dene
+      message:
+        description: Kısa açıklama (expo.dev'de görünür)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+concurrency: ota
+
+jobs:
+  ota:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - name: EXPO_TOKEN var mı?
+        run: '[ -n "$EXPO_TOKEN" ] || { echo "::error::EXPO_TOKEN gizli bilgisi eksik (Settings → Secrets and variables → Actions)"; exit 1; }'
+      - run: npm ci
+      - run: npx tsc --noEmit && npm test
+      - name: Token ve proje erişimini sına
+        run: |
+          npx --yes eas-cli@28 whoami
+          npx --yes eas-cli@28 project:info
+          npx --yes eas-cli@28 channel:list --json --non-interactive || true
+      - name: Paketi yayınlamadan üret
+        if: inputs.kip == 'dene'
+        run: npx expo export --platform android
+      - name: Güncellemeyi yayınla
+        if: inputs.kip == 'yayinla'
+        env:
+          MESAJ: ${{ inputs.message }}
+        run: |
+          msg="$MESAJ"
+          [ -z "$msg" ] && msg="$(git log -1 --pretty=%s)"
+          npx --yes eas-cli@28 update --channel production --environment production --message "$msg" --non-interactive
+      # Expo Go, sürüm numarasına bağlı güncellemeleri açmaz; önizleme SDK sürümüyle ayrı dala gider.
+      # Mağazadaki uygulama "production" kanalını dinlediği için bunu almaz.
+      - name: Expo Go önizlemesini yayınla
+        if: inputs.kip == 'expo-go'
+        run: |
+          node -e "const f='app.json',a=JSON.parse(fs.readFileSync(f));a.expo.runtimeVersion={policy:'sdkVersion'};fs.writeFileSync(f,JSON.stringify(a,null,2))"
+          npx expo-updates runtimeversion:resolve --platform ios
+          npx --yes eas-cli@28 update --branch expo-go --platform ios --environment preview --message "Expo Go önizlemesi" --non-interactive

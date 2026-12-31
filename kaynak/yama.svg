@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#0B4E57"/>
+<!-- Dikişleri saat çizgisi olan bir yama; akrep ve yelkovan "vakti geldi" der. -->
+<g id="yama">
+<rect x="96" y="96" width="320" height="320" rx="58" fill="#FF7A5C"/>
+<rect x="128" y="128" width="256" height="256" rx="34" fill="#FFF4EC"/>
+<g stroke="#0B4E57" stroke-width="16" stroke-linecap="round">
+<path d="M256 78v40M256 394v40M78 256h40M394 256h40M176 78v40M336 78v40M176 394v40M336 394v40M78 176h40M78 336h40M394 176h40M394 336h40"/>
+<path d="M256 256V176M256 256l54 34" stroke-width="22" fill="none"/>
+</g>
+<circle cx="256" cy="256" r="17" fill="#0B4E57"/>
+</g>
+</svg>

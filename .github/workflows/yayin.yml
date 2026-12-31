@@ -1,0 +1,63 @@
+name: Mağaza paketi
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      # Anahtar ilk çalıştırmada üretilir; parolayı yalnızca YUKLEME_SIFRESI gizli bilgisini giren kişi bilir.
+      - name: Yükleme anahtarı
+        env:
+          SIFRE: ${{ secrets.YUKLEME_SIFRESI }}
+        run: |
+          if [ ${#SIFRE} -lt 12 ]; then echo "::error::YUKLEME_SIFRESI eksik veya 12 karakterden kısa"; exit 1; fi
+          K=imza/yukleme.p12
+          if [ ! -f $K ]; then
+            mkdir -p imza
+            keytool -genkeypair -storetype PKCS12 -keystore $K -alias yukleme -keyalg RSA -keysize 4096 -validity 12000 \
+              -dname "CN=Yama Vakti, O=Mustafa AKALIN, C=TR" -storepass:env SIFRE
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -f $K && git commit -qm "Yükleme anahtarı (parola korumalı)" && git push
+          fi
+          keytool -list -keystore $K -storepass:env SIFRE > /dev/null
+      - run: npm ci
+      - run: npx tsc --noEmit && npm test
+      - name: Sürüm kodunu ayarla
+        run: |
+          node -e "const f='app.json',a=require('./'+f);a.expo.android.versionCode=+process.env.GITHUB_RUN_NUMBER;require('fs').writeFileSync(f,JSON.stringify(a,null,2))"
+      - run: npx expo prebuild --platform android --no-install
+      - name: İmzalı paketi derle
+        env:
+          SIFRE: ${{ secrets.YUKLEME_SIFRESI }}
+        run: |
+          cd android
+          ./gradlew bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/imza/yukleme.p12" \
+            -Pandroid.injected.signing.key.alias=yukleme \
+            -Pandroid.injected.signing.store.password="$SIFRE" \
+            -Pandroid.injected.signing.key.password="$SIFRE"
+      - name: İmzayı doğrula
+        run: |
+          cp android/app/build/outputs/bundle/release/app-release.aab YamaVakti.aab
+          ls -l YamaVakti.aab
+          jarsigner -verify -verbose -certs YamaVakti.aab | grep -E "CN=|jar verified" | sort -u
+          keytool -printcert -jarfile YamaVakti.aab | grep -E "Owner|SHA256:"
+          keytool -printcert -jarfile YamaVakti.aab | grep -q "CN=Yama Vakti"
+      - uses: actions/upload-artifact@v4
+        with: { name: YamaVakti-aab, path: YamaVakti.aab }
+      # Mağazaya elle yüklemek için zip olmadan indirilebilsin; taslak olduğu için yalnızca depo sahibi görür.
+      - name: Taslak sürüme ekle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          S=$(node -p "require('./app.json').expo.version")
+          mv YamaVakti.aab "YamaVakti-$S-$GITHUB_RUN_NUMBER.aab"
+          gh release create "paket-$S-$GITHUB_RUN_NUMBER" "YamaVakti-$S-$GITHUB_RUN_NUMBER.aab" --draft --title "Yama Vakti $S ($GITHUB_RUN_NUMBER)" --notes "Google Play paketi"

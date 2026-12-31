@@ -1,0 +1,25 @@
+"""kaynak/yama.svg dosyasından bütün simge boylarını üretir: python3 kaynak/simge.py"""
+import io, os, re
+from PIL import Image, ImageChops
+from playwright.sync_api import sync_playwright
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
+ham = open(R + 'kaynak/yama.svg').read()
+yama = re.search(r'<g id="yama">.*</g>\s*</svg>', ham, re.S)[0].replace('</svg>', '')
+zemin = '<rect width="512" height="512" fill="#0B4E57"/>'
+def svg(o, z=True, c=True, boy=1024, ic=yama):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{boy}" height="{boy}" viewBox="0 0 512 512">{zemin if z else ""}' + (f'<g transform="translate(256 256) scale({o}) translate(-256 -256)">{ic}</g>' if c else '') + '</svg>'
+beyaz = yama.replace('#FF7A5C', '#fff').replace('fill="#FFF4EC"', 'fill="#000"').replace('#0B4E57', '#fff')
+D = {'icon': svg(1), 'favicon': svg(1.15, boy=96), 'android-icon-foreground': svg(.68, z=False), 'android-icon-background': svg(1, c=False), 'splash-icon': svg(1.1, z=False, boy=512), 'bildirim': svg(1.25, z=False, boy=96, ic=beyaz), 'android-icon-monochrome': svg(.68, z=False, ic=beyaz)}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
+    for n, s in D.items():
+        w = int(re.search(r'width="(\d+)"', s)[1])
+        g = b.new_page(viewport={'width': w, 'height': w})
+        g.set_content('<style>body{margin:0;background:transparent}svg{display:block}</style>' + s)
+        im = Image.open(io.BytesIO(g.screenshot(omit_background=True)))
+        if n in ('icon', 'favicon', 'android-icon-background'): im = im.convert('RGB')
+        if n in ('bildirim', 'android-icon-monochrome'):  # siyah yüzeyler boşluk olur
+            a = ImageChops.multiply(im.getchannel('A'), im.convert('RGB').convert('L'))
+            im = Image.new('RGBA', im.size, (255, 255, 255, 0)); im.putalpha(a)
+        im.save(f'{R}assets/{n}.png')
+    b.close()
