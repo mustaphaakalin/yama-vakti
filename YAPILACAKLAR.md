@@ -4,7 +4,8 @@
 
 - [ ] Cloudflare gizli bilgileri ve ilk "Veriyi topla ve yayınla" çalışması
 - [x] Sekiz kaynak GitHub makinesinden canlı denendi, hepsi yanıt verdi (31 Aralık). Yeniden denemek için: Actions > Kaynakları dene
-- [ ] `npx eas-cli init` ve iPhone için Expo Go önizlemesi
+- [x] Expo projesi açıldı ve bağlandı
+- [ ] `EXPO_TOKEN` eklenince Actions > OTA güncelleme > "expo-go" ile iPhone önizlemesi
 - [ ] Derlenmiş uygulamada bildirimleri dene (Android ve iPhone)
 - [ ] SGB metinlerini gösterme koşulunu sor; olumsuzsa `sgb.ts` içinden `etki` ve `cozum` alanlarını çıkar
 

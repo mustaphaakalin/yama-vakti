@@ -46,7 +46,7 @@ yerel veriyle denemek için `EXPO_PUBLIC_VERI_URL=http://BILGISAYAR_IP:3000/veri
    `CLOUDFLARE_API_TOKEN` ve `CLOUDFLARE_ACCOUNT_ID` olarak ekle.
 2. GitHub > Actions > **Veriyi topla ve yayınla** > Run workflow. Site `https://yamavakti.mustafaakalin123.workers.dev`,
    gizlilik politikası `/privacy`, kullanım koşulları `/terms` (İngilizceleri `/privacy-en`, `/terms-en`) adresinde açılır.
-3. **Expo:** `npx eas-cli init` ve `npx eas-cli update:configure`, sonra `app.json` değişikliğini gönder. `EXPO_TOKEN` gizli bilgisini ekle.
+3. **Expo:** proje expo.dev'de açık ve `app.json` içinde bağlı. `EXPO_TOKEN` gizli bilgisini ekle.
 4. **iPhone önizlemesi:** Actions > OTA güncelleme > kip "expo-go". Sonra Expo Go'da projeyi aç.
 5. İsteğe bağlı: `NVD_API_KEY` (nvd.nist.gov/developers/request-an-api-key). Yoksa NVD istekleri 6,5 saniye arayla gider.
 

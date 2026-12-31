@@ -72,10 +72,16 @@
       "policy": "appVersion"
     },
     "updates": {
+      "url": "https://u.expo.dev/7b4b2bd2-f580-4b24-9c36-1a584ad5343a",
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0,
       "requestHeaders": {
         "expo-channel-name": "production"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "7b4b2bd2-f580-4b24-9c36-1a584ad5343a"
       }
     }
   }
