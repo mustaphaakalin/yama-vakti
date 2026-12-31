@@ -80,7 +80,7 @@ Patch Time is independent and is not an official app of these organizations. Inf
 
 - Uygulama kimliği `com.mustafaakalin.yamavakti`; ilk yayından sonra değişmez. İki dilde aynı uygulamadır, yalnızca görünen ad değişir.
 - Kategori: Araçlar (Google Play), Utilities (App Store)
-- Gizlilik: https://yamavakti.mustafaakalin123.workers.dev/privacy (İngilizcesi `/privacy-en`)
+- Gizlilik: https://yamavakti.com/privacy (İngilizcesi `/privacy-en`)
 - Veri beyanı Namaz Vakti 1.4.1 ile aynıdır: yalnızca Expo güncelleme denetiminin teknik bilgileri
 - İzin: bildirim (isteğe bağlı)
 - Simge `kaynak/yama.svg`; bütün boylar `python3 kaynak/simge.py`. Telegram resmi: `magaza/telegram.png`

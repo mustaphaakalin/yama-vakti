@@ -9,7 +9,7 @@ export type Ileti = { anahtarlar: string[]; yazi: string };
 const bag = (ad: string, url: string) => (guvenliUrl(url) ? `<a href="${html(url)}">${html(ad)}</a>` : html(ad));
 const cve = (id: string) => bag(id, id.startsWith('GHSA') ? `https://github.com/advisories/${id}` : `https://www.cve.org/CVERecord?id=${id}`);
 
-const SITE = 'https://yamavakti.mustafaakalin123.workers.dev';
+const SITE = 'https://yamavakti.com';
 /** Pazartesi özeti. Anahtarı haftanın son günüdür; aynı hafta ikinci kez gitmez. */
 export function ozetIleti(akis: Akis, son: string, dil: Lang): Ileti {
   const t = STRINGS[dil];

@@ -17,6 +17,7 @@
 - [ ] İlk gerçek Telegram iletisinin görünümü
 - [ ] `npm audit`: kalan uyarılar Expo ve SVG paketlerinin içinden geliyor, onların güncellemesini bekliyor
 - [ ] cron-job.org'daki GitHub anahtarı (`yama-vakti-cron`) 31 Aralık 2027'de biter; önce yenile
+- [ ] yamavakti.com süresi: 2028 sonu (Cloudflare Registrar, 2 yıllık)
 - [ ] `security.txt` bitiş tarihi: 30 Aralık 2027
 
 ## Sonra

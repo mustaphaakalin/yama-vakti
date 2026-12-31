@@ -6,7 +6,7 @@ import type { Surumler } from './surum';
 import { dilim, type Akis, type Bildirim, type Dizin, type Kayit, type Zararli } from './tur';
 
 /** Toplayıcının yazdığı statik dosyalar. Uygulama veriyi yalnızca buradan alır; kaynak sitelere kendisi bağlanmaz. */
-export const VERI_URL = process.env.EXPO_PUBLIC_VERI_URL ?? 'https://yamavakti.mustafaakalin123.workers.dev/veri';
+export const VERI_URL = process.env.EXPO_PUBLIC_VERI_URL ?? 'https://yamavakti.com/veri';
 const SAKLA = 'yamavakti.akis.v1';
 
 export async function dosya<T>(ad: string): Promise<T> {

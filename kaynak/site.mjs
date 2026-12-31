@@ -15,10 +15,12 @@ let h = readFileSync('dist/index.html', 'utf8')
   .replace('<title>Yama Vakti</title>', `<title>Yama Vakti</title>\n    <meta name="description" content="CISA KEV, Siber Güvenlik Başkanlığı, CVE, NVD ve EPSS verisini tek listede birleştiren güvenlik açığı takibi. Türkçe ve İngilizce.">\n    <meta name="theme-color" content="#0B4E57">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/simge-180.png">
+    <link rel="canonical" href="https://yamavakti.com/">
+    <meta property="og:url" content="https://yamavakti.com/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Yama Vakti: Güvenlik Açıkları">
-    <meta property="og:description" content="Hangi açık acil, seni etkiliyor mu, ne yapmalı? Sekiz kaynak, tek liste.">
-    <meta property="og:image" content="https://yamavakti.mustafaakalin123.workers.dev/paylasim.png">
+    <meta property="og:description" content="Hangi açık acil, seni etkiliyor mu, ne yapmalı? Dokuz kaynak, tek liste.">
+    <meta property="og:image" content="https://yamavakti.com/paylasim.png">
     <meta name="twitter:card" content="summary_large_image">`);
 if (goreli) {
   h = h.replaceAll('href="/manifest', 'href="./manifest').replaceAll('href="/simge', 'href="./simge').replaceAll('src="/_expo', 'src="./_expo').replace('href="/favicon', 'href="./favicon');
