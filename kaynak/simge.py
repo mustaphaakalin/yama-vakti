@@ -29,5 +29,7 @@ with sync_playwright() as p:
     g.set_content('<style>body{margin:0;background:#0B4E57;color:#fff;display:flex;align-items:center;gap:56px;height:630px;padding:0 84px;box-sizing:border-box;font-family:Inter,sans-serif}h1{font-size:92px;margin:0;line-height:1.05}p{font-size:37px;line-height:1.35;margin:22px 0 0;color:#BCE0E2}svg{flex:none}</style>' + svg(1.15, z=False, boy=380) + '<div><h1>Yama Vakti</h1><p>Hangi açık acil, seni etkiliyor mu, ne yapmalı?</p></div>')
     g.screenshot(path=R + 'web/paylasim.png')
     b.close()
-for n in (180, 512):
+# Sekme ve sık kullanılanlar simgesi: köşeleri yuvarlak, her boyda keskin
+open(R + 'web/simge.svg', 'w').write(svg(1.15, boy=512).replace('<rect width="512" height="512"', '<rect width="512" height="512" rx="96"'))
+for n in (180, 192, 512):
     Image.open(R + 'assets/icon.png').resize((n, n), Image.LANCZOS).save(f'{R}web/simge-{n}.png')

@@ -14,6 +14,7 @@ let h = readFileSync('dist/index.html', 'utf8')
   .replace('<html lang="en">', '<html lang="tr">')
   .replace('<title>Yama Vakti</title>', `<title>Yama Vakti</title>\n    <meta name="description" content="CISA KEV, Siber Güvenlik Başkanlığı, CVE, NVD ve EPSS verisini tek listede birleştiren güvenlik açığı takibi. Türkçe ve İngilizce.">\n    <meta name="theme-color" content="#0B4E57">
     <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="/simge.svg">
     <link rel="apple-touch-icon" href="/simge-180.png">
     <link rel="canonical" href="https://yamavakti.com/">
     <meta property="og:url" content="https://yamavakti.com/">
@@ -22,6 +23,8 @@ let h = readFileSync('dist/index.html', 'utf8')
     <meta property="og:description" content="Hangi açık acil, seni etkiliyor mu, ne yapmalı? Dokuz kaynak, tek liste.">
     <meta property="og:image" content="https://yamavakti.com/paylasim.png">
     <meta name="twitter:card" content="summary_large_image">`);
+// Eski tarayıcılar .ico kullanır; yenileri sonra gelen vektör simgeyi seçer.
+h = h.replace('<link rel="icon" href="/favicon.ico"/>', '').replace('<link rel="icon" type', '<link rel="icon" href="/favicon.ico" sizes="48x48">\n    <link rel="icon" type');
 if (goreli) {
   h = h.replaceAll('href="/manifest', 'href="./manifest').replaceAll('href="/simge', 'href="./simge').replaceAll('src="/_expo', 'src="./_expo').replace('href="/favicon', 'href="./favicon');
   const k = 'dist/_expo/static/js/web/';

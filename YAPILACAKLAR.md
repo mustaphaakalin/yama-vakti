@@ -2,13 +2,11 @@
 
 ## Yayını engelleyenler
 
-- [ ] iPhone'da Expo Go ile önizlemeye bak
 - [ ] Android'de derlenmiş uygulamayı ve bildirimleri dene
 
 ## Mağazadan önce
 
 - [ ] İmza anahtarı: `YUKLEME_ANAHTARI` ve `YUKLEME_SIFRESI` gizli bilgileri
-- [ ] Mağaza ekran görüntüleri ve tanıtım görseli (iki dilde)
 - [ ] KVKK yurt dışı aktarım: Cloudflare, Expo ve Google için standart sözleşme konusu açık (bkz. gizlilik politikası)
 - [ ] Google Play kapalı testi; iPhone için Apple Developer üyeliği
 
@@ -33,6 +31,7 @@
 - [x] Öneri ve istek ekranı; Gmail'de "Yama Vakti" etiketi ve süzgeci
 - [x] Kararlar: SGB'den yalnızca başlık, numara ve bağlantı; depo lisanssız; İngilizce Telegram kanalı yok; önce Google Play
 - [x] Marka araştırması: TÜRKPATENT'te "yama vakti", "yamavakti", "patch time", "patchtime" kaydı yok (31 Aralık 2026)
+- [x] yamavakti.com; site simgesi; iki dilde mağaza görselleri; iPhone'da Expo Go ile bakıldı
 - [x] Dokuz kaynak, tekilleştirme, öncelik, sürüm karşılaştırması
 - [x] Site, gizlilik politikası, kullanım koşulları, 404, security.txt (Cloudflare)
 - [x] Telegram kanalı ve botu, simge, iki dilde ad ve mağaza metinleri

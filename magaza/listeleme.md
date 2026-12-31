@@ -24,18 +24,21 @@ BENİ ETKİLİYOR MU?
 • Ürününü ve sürümünü yaz; CVE kaydına göre etkilenip etkilenmediğini gör
 • Etkilenmeyen ilk sürümü öğren
 • Emin olunamayan durumda uygulama bunu açıkça söyler
+• Sürümünün üretici desteği bittiyse haberin olur
 
 HERKES İÇİN
 • Sistem, yazılım, ağ ve donanım ekipleri için ayrı süzgeç ve öneri
 • Siber Güvenlik Başkanlığı bildirimleri Türkçe
 • Endüstriyel sistem ve tıbbi cihaz uyarıları
+• İçine zararlı kod konmuş yazılım paketleri
+• Haftalık özet
 
 GİZLİLİK
 • Hesap ve reklam yok
 • İzleme listen ve ayarların yalnızca telefonunda durur
 
 KAYNAKLAR
-CISA KEV, Siber Güvenlik Başkanlığı, CVE.org, NVD, EPSS, EUVD, GitHub Advisory ve CISA ICS.
+CISA KEV, Siber Güvenlik Başkanlığı, CVE.org, NVD, EPSS, EUVD, GitHub Advisory, Red Hat ve CISA ICS. Destek tarihleri endoflife.date’ten gelir.
 
 Yama Vakti bağımsız bir uygulamadır, bu kurumların resmî uygulaması değildir. Bilgiler otomatik derlenir; eksik, geç veya hatalı olabilir. Karar vermeden önce kaynağın aslını incele. Bu ürün NVD API'sini kullanır ancak NVD tarafından onaylanmamıştır.
 
@@ -61,10 +64,13 @@ DOES IT AFFECT YOU?
 • Enter your product and version to check it against the CVE record
 • See the first unaffected version
 • When the data is not clear enough, the app says so
+• See when vendor support for your version ends
 
 FOR EVERY TEAM
 • Separate filters and advice for systems, software, network and hardware
 • Alerts for industrial systems and medical devices
+• Software packages found to contain malicious code
+• Weekly summary
 • Bulletins from Türkiye's Cyber Security Presidency, in Turkish
 
 PRIVACY
@@ -72,7 +78,7 @@ PRIVACY
 • Your watchlist and settings stay on your phone
 
 SOURCES
-CISA KEV, CVE.org, NVD, EPSS, EUVD, GitHub Advisory, CISA ICS and Türkiye's Cyber Security Presidency.
+CISA KEV, CVE.org, NVD, EPSS, EUVD, GitHub Advisory, Red Hat, CISA ICS and Türkiye's Cyber Security Presidency. Support dates come from endoflife.date.
 
 Patch Time is independent and is not an official app of these organizations. Information is compiled automatically and may be incomplete, late or wrong. Check the original source before you decide. This product uses the NVD API but is not endorsed or certified by the NVD.
 
@@ -84,3 +90,4 @@ Patch Time is independent and is not an official app of these organizations. Inf
 - Veri beyanı Namaz Vakti 1.4.1 ile aynıdır: yalnızca Expo güncelleme denetiminin teknik bilgileri
 - İzin: bildirim (isteğe bağlı)
 - Simge `kaynak/yama.svg`; bütün boylar `python3 kaynak/simge.py`. Telegram resmi: `magaza/telegram.png`
+- Görseller: `magaza/gorseller/` (Google Play ve App Store, iki dilde); üretimi `python3 kaynak/magaza_gorselleri.py`
