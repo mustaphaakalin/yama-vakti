@@ -83,7 +83,7 @@ function Main() {
         ) : r === 'rol' ? (
           <RolScreen store={store} onBack={geri} onDone={geri} />
         ) : r === 'settings' ? (
-          <SettingsScreen store={store} uyariRed={uyariRed} onBack={geri} onRol={() => git('rol')} onKaynak={() => git('kaynak')} />
+          <SettingsScreen store={store} akis={akis} uyariRed={uyariRed} onBack={geri} onRol={() => git('rol')} onKaynak={() => git('kaynak')} />
         ) : r === 'kaynak' ? (
           <KaynakScreen akis={akis} dil={store.lang} onBack={geri} />
         ) : (

@@ -38,6 +38,7 @@
     "web": "expo start --web",
     "site": "node kaynak/site.mjs",
     "topla": "tsx toplayici/calistir.mts",
+    "telegram": "tsx toplayici/telegram.mts",
     "test": "tsx --test test/*.test.ts"
   },
   "private": true

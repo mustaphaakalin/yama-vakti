@@ -1,3 +1,5 @@
+import type { UrunAralik } from './surum';
+
 /** Toplayıcının ürettiği ve uygulamanın okuduğu veri biçimi. İki taraf da bu dosyayı kullanır. */
 export type Seviye = 'hemen' | 'hafta' | 'planla' | 'izle';
 export const SEVIYELER: Seviye[] = ['hemen', 'hafta', 'planla', 'izle'];
@@ -33,6 +35,8 @@ export type Kayit = {
   nvd?: { durum: string };
   bildirimler: BildirimBag[];
   baglantilar: string[];
+  /** Sürüm karşılaştırması için; ayrı dosyada yayımlanır. */
+  araliklar?: UrunAralik[];
   kaynaklar: KaynakId[];
   /** Aşağıdakiler birleştirme bitince hesaplanır. */
   roller: Rol[];
@@ -67,7 +71,7 @@ export type Bildirim = {
 };
 
 export type KaynakDurumu = { id: KaynakId; durum: 'tamam' | 'hata' | 'kapali'; son: string | null; adet: number; aciklama?: string };
-export type Akis = { surum: 1; uretim: string; kaynaklar: KaynakDurumu[]; kayitlar: Ozet[] };
+export type Akis = { surum: 1; uretim: string; kaynaklar: KaynakDurumu[]; kayitlar: Ozet[]; /** Telegram kanal adları; boşsa düğme görünmez. */ telegram?: { tr?: string; en?: string } };
 /** Penceredeki bütün CVE'ler, düşük öncelikliler dahil: [no, ürün, seviye, tarih]. İzleme listesi bununla eşleşir. */
 export type Dizin = [string, string, Seviye, string][];
 

@@ -5,8 +5,9 @@ import { kisaTarih, onda, saatli, yuzde } from './bicim';
 import type { Settings, Store } from './store';
 import { ara, dizinAra, eslesir, gunFarki, gunlere, izlenenler, roleUyar, siddet, sonTarihler } from './suz';
 import { ROLLER, type Akis, type Bildirim, type Dizin, type KaynakId, type Ozet, type Rol, type Seviye, type Siddet } from './tur';
+import { parcala, surumBak, type Sonuc, type Surumler } from './surum';
 import { Btn, F, Head, icerik, Ok, Secenek, seviyeRengi, siddetRengi, SureCizgisi, T, useTheme } from './ui';
-import { bildirimGetir, dizinGetir, useDosya } from './veri';
+import { bildirimGetir, dizinGetir, surumGetir, useDosya } from './veri';
 
 export const ac = (url: string) => {
   if (!/^(https?|mailto):/i.test(url)) return;
@@ -21,7 +22,27 @@ export const ac = (url: string) => {
 type Ac = (id: string) => void;
 
 /** Listedeki tek zafiyet: ürün, ne olduğu, gerekçesi ve kaynakları. */
-export function Satir({ k, dil, onAc, seviye }: { k: Ozet; dil: Lang; onAc: Ac; seviye?: boolean }) {
+export type Hukum = { ad: string; sonuc: Sonuc };
+/** Bu kaydı yakalayan izlemelerden sürümü yazılmış olanların sonucu; en kötüsü gösterilir. */
+export function hukumBul(id: string, yazi: string, izlenen: string[], surumler: Record<string, string>, tablo: Surumler | null): Hukum | undefined {
+  if (!tablo) return undefined;
+  const l = izlenen.flatMap((ad): Hukum[] => {
+    const v = surumler[ad.toLocaleLowerCase('en')];
+    return v && eslesir(ad, yazi) ? [{ ad: `${ad} ${v}`, sonuc: surumBak(ad, v, tablo[id]) }] : [];
+  });
+  return l.find((x) => x.sonuc.durum === 'etkileniyor') ?? l.find((x) => x.sonuc.durum === 'belirsiz') ?? l[0];
+}
+export function HukumYazi({ h }: { h?: Hukum }) {
+  const { c, t } = useTheme();
+  if (!h) return null;
+  const renk = { etkileniyor: c.hemen, belirsiz: c.hafta, etkilenmiyor: c.planla }[h.sonuc.durum];
+  return (
+    <T size={15} w="bold" color={renk} style={{ marginTop: 6 }}>
+      {t.verdict[h.sonuc.durum](h.ad, h.sonuc.duzeltilen)}
+    </T>
+  );
+}
+export function Satir({ k, dil, onAc, seviye, hukum }: { k: Ozet; dil: Lang; onAc: Ac; seviye?: boolean; hukum?: Hukum }) {
   const { c, t } = useTheme();
   // Puan zaten sağda yazar; "CVSS 7 veya üstü" satırda yinelenmez.
   const neden = k.nedenler.find((n) => !['cvss7', 'dusuk'].includes(n));
@@ -51,6 +72,7 @@ export function Satir({ k, dil, onAc, seviye }: { k: Ozet; dil: Lang; onAc: Ac; 
           </T>
         </View>
       </View>
+      <HukumYazi h={hukum} />
       {seviye || neden ? (
         <T size={14} w="medium" color={seviyeRengi(c, k.oncelik)} style={{ marginTop: 6 }}>
           {[seviye && t.seviye[k.oncelik], neden && t.neden[neden]].filter(Boolean).join('. ')}
@@ -66,13 +88,14 @@ export function Satir({ k, dil, onAc, seviye }: { k: Ozet; dil: Lang; onAc: Ac; 
   );
 }
 /** Akışta olmayan, dizinden bulunan düşük öncelikli kayıt. */
-function DizinSatir({ x, dil }: { x: Dizin[number]; dil: Lang }) {
+function DizinSatir({ x, dil, hukum }: { x: Dizin[number]; dil: Lang; hukum?: Hukum }) {
   const { c, t } = useTheme();
   return (
     <Pressable accessibilityRole="link" accessibilityHint={t.openCve} onPress={() => ac(cveAdres(x[0]))} style={[s.satir, { borderBottomColor: c.line }]}>
       <T size={16} w="medium" lh={1.3}>
         {x[1]}
       </T>
+      <HukumYazi h={hukum} />
       <T size={14} color={c.soft}>
         {x[0]} {'  ·  '} {t.seviye[x[2]]} {'  ·  '} {kisaTarih(x[3], dil)}
       </T>
@@ -83,7 +106,7 @@ function DizinSatir({ x, dil }: { x: Dizin[number]; dil: Lang }) {
 export const ilkAd = (urun: string) => /^[A-Z][a-z]{1,2} [A-Z][a-z]+/.exec(urun)?.[0] ?? urun.split(/[\s/,]+/)[0];
 export const cveAdres = (id: string) => (id.startsWith('GHSA') ? `https://github.com/advisories/${id}` : `https://www.cve.org/CVERecord?id=${id}`);
 
-function Girdi({ deger, yaz, ipucu, onBitti }: { deger: string; yaz: (x: string) => void; ipucu: string; onBitti?: () => void }) {
+function Girdi({ deger, yaz, ipucu, onBitti, en = 1 }: { deger: string; yaz: (x: string) => void; ipucu: string; onBitti?: () => void; en?: number }) {
   const { c, d } = useTheme();
   return (
     <TextInput
@@ -98,7 +121,7 @@ function Girdi({ deger, yaz, ipucu, onBitti }: { deger: string; yaz: (x: string)
       maxLength={60}
       returnKeyType={onBitti ? 'done' : 'search'}
       clearButtonMode="while-editing"
-      style={[s.input, { fontSize: 17 * d.k, color: c.ink, backgroundColor: c.field, flex: 1 }]}
+      style={[s.input, { fontSize: 17 * d.k, color: c.ink, backgroundColor: c.field, flex: en }]}
     />
   );
 }
@@ -274,7 +297,7 @@ export function Home({ store, akis, durum, yenile, w, sec, setSec, git, onAc }: 
     />
   );
 }
-function DizinEk({ uyar, anahtar, akis, dil, bosMu, bosYazi }: { uyar: (y: string) => boolean; anahtar: string; akis: Ozet[]; dil: Lang; bosMu: boolean; bosYazi: string }) {
+function DizinEk({ uyar, anahtar, akis, dil, bosMu, bosYazi, hukum }: { hukum?: (id: string, yazi: string) => Hukum | undefined; uyar: (y: string) => boolean; anahtar: string; akis: Ozet[]; dil: Lang; bosMu: boolean; bosYazi: string }) {
   const { c, t } = useTheme();
   const { veri, hata, yeniden } = useDosya(dizinGetir, 'dizin');
   const l = useMemo(() => (veri ? dizinAra(veri, akis, uyar) : []), [veri, akis, anahtar]);
@@ -287,7 +310,7 @@ function DizinEk({ uyar, anahtar, akis, dil, bosMu, bosYazi }: { uyar: (y: strin
         {t.low} ({l.length})
       </T>
       {l.slice(0, 60).map((x) => (
-        <DizinSatir key={x[0]} x={x} dil={dil} />
+        <DizinSatir key={x[0]} x={x} dil={dil} hukum={hukum?.(x[0], x[1])} />
       ))}
     </View>
   );
@@ -326,6 +349,10 @@ export function RolScreen({ store, onBack, onDone }: { store: Store; onBack?: ()
       <T size={14} color={c.soft} style={{ paddingHorizontal: 20, paddingTop: 14 }}>
         {t.roleNote}
       </T>
+      <T size={14} color={c.soft} style={{ paddingHorizontal: 20, paddingTop: 10 }}>
+        {t.disclaimer}
+      </T>
+      <Btn label={t.terms} onPress={() => ac(t.termsUrl)} style={{ alignSelf: 'flex-start', marginLeft: 8 }} />
     </ScrollView>
   );
 }
@@ -435,9 +462,19 @@ export function Parca({ baslik, yazi }: { baslik: string; yazi: string }) {
 export function IzleScreen({ store, akis, onBack, onAc }: { store: Store; akis: Akis | null; onBack: () => void; onAc: Ac }) {
   const { c, t, d } = useTheme();
   const [ad, setAd] = useState('');
-  const { izlenen } = store.state;
+  const [surum, setSurum] = useState('');
+  const [bozuk, setBozuk] = useState(false);
+  const { izlenen, surumler } = store.state;
+  const surumlu = izlenen.some((x) => surumler[x.toLocaleLowerCase('en')]);
+  const { veri: tablo } = useDosya<Surumler | null>(() => (surumlu ? surumGetir() : Promise.resolve(null)), `surum-${surumlu}`);
+  const hukum = useCallback((id: string, yazi: string) => hukumBul(id, yazi, izlenen, surumler, tablo), [izlenen, surumler, tablo]);
   const kayit = akis?.kayitlar ?? [];
-  const l = useMemo(() => izlenenler(kayit, izlenen), [akis, izlenen]);
+  // Etkilenenler üstte, etkilenmeyenler altta; aralarında akışın sırası korunur.
+  const l = useMemo(() => {
+    const yer = (h?: Hukum) => (!h ? 1 : { etkileniyor: 0, belirsiz: 1, etkilenmiyor: 2 }[h.sonuc.durum]);
+    return izlenenler(kayit, izlenen).map((k) => ({ k, h: hukum(k.id, `${k.urun} | ${k.baslik}`) })).sort((a, b) => yer(a.h) - yer(b.h));
+  }, [akis, izlenen, hukum]);
+  const say = (x: Sonuc['durum']) => l.filter((y) => y.h?.sonuc.durum === x).length;
   // Öneriler, akışta en çok geçen satıcı/ürün adlarının ilk kelimesidir.
   const onerilen = useMemo(() => {
     const m = new Map<string, number>();
@@ -448,22 +485,32 @@ export function IzleScreen({ store, akis, onBack, onAc }: { store: Store; akis: 
     return [...m].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([x]) => x);
   }, [akis]);
   const ekle = useCallback(() => {
-    store.izle(ad, true);
+    if (ad.trim().length < 2) return;
+    if (surum.trim() && !parcala(surum)) return setBozuk(true);
+    setBozuk(false);
+    store.izle(ad, true, surum);
     setAd('');
-  }, [ad, store]);
+    setSurum('');
+  }, [ad, surum, store]);
   const izlenir = (x: string) => izlenen.some((y) => y.toLowerCase() === x.toLowerCase());
   return (
     <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: c.ground }} contentContainerStyle={icerik(d)}>
       <Head title={t.watchTitle} onBack={onBack} />
       <View style={{ paddingHorizontal: 20 }}>
         <T color={c.soft}>{t.watchHelp}</T>
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
+        <View style={{ flexDirection: 'row', marginTop: 14 }}>
           <Girdi deger={ad} yaz={setAd} ipucu={t.watchAdd} onBitti={ekle} />
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
+          <Girdi deger={surum} yaz={setSurum} ipucu={t.version} onBitti={ekle} />
           <Btn label={t.add} bg={c.accent} color={c.ground} onPress={ekle} />
         </View>
+        <T size={14} color={bozuk ? c.hemen : c.soft} style={{ marginTop: 8 }}>
+          {bozuk ? t.versionBad : t.versionHelp}
+        </T>
         <View style={s.sarma}>
           {izlenen.map((x) => (
-            <Btn key={x} label={`${x}  ×`} a11y={t.remove(x)} bg={c.accent} color={c.ground} onPress={() => store.izle(x, false)} style={s.cip} />
+            <Btn key={x} label={`${[x, surumler[x.toLocaleLowerCase('en')]].filter(Boolean).join(' ')}  ×`} a11y={t.remove(x)} bg={c.accent} color={c.ground} onPress={() => store.izle(x, false)} style={s.cip} />
           ))}
         </View>
         {onerilen.some((x) => !izlenir(x)) ? (
@@ -481,10 +528,18 @@ export function IzleScreen({ store, akis, onBack, onAc }: { store: Store; akis: 
       </View>
       {izlenen.length ? (
         <View style={{ marginTop: 22 }}>
-          {l.slice(0, 80).map((k) => (
-            <Satir key={k.id} k={k} dil={store.lang} onAc={onAc} seviye />
+          {l.some((x) => x.h) ? (
+            <View style={{ paddingHorizontal: 20, paddingBottom: 6 }}>
+              <T w="medium">{t.verdictSum(say('etkileniyor'), say('belirsiz'), say('etkilenmiyor'))}</T>
+              <T size={14} color={c.soft}>
+                {t.verdictNote}
+              </T>
+            </View>
+          ) : null}
+          {l.slice(0, 80).map(({ k, h }) => (
+            <Satir key={k.id} k={k} dil={store.lang} onAc={onAc} seviye hukum={h} />
           ))}
-          <DizinEk uyar={(y) => izlenen.some((x) => eslesir(x, y))} anahtar={izlenen.join('|')} akis={kayit} dil={store.lang} bosMu={!l.length} bosYazi={t.watchEmpty} />
+          <DizinEk uyar={(y) => izlenen.some((x) => eslesir(x, y))} hukum={hukum} anahtar={izlenen.join('|')} akis={kayit} dil={store.lang} bosMu={!l.length} bosYazi={t.watchEmpty} />
         </View>
       ) : null}
     </ScrollView>
@@ -508,6 +563,9 @@ export function KaynakScreen({ akis, dil, onBack }: { akis: Akis | null; dil: La
       <Head title={t.sourcesTitle} onBack={onBack} />
       <View style={{ paddingHorizontal: 20 }}>
         <T>{t.notOfficial}</T>
+        <T w="medium" style={{ marginTop: 10, marginBottom: 6 }}>
+          {t.disclaimer}
+        </T>
         {(akis?.kaynaklar ?? []).map((k) => (
           <Pressable key={k.id} accessibilityRole="link" onPress={() => ac(KAYNAK_ADRES[k.id])} style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: c.line }}>
             <T size={18} w="medium">
@@ -537,7 +595,7 @@ export function KaynakScreen({ akis, dil, onBack }: { akis: Akis | null; dil: La
   );
 }
 
-export function SettingsScreen({ store, uyariRed, onBack, onRol, onKaynak }: { store: Store; uyariRed: boolean; onBack: () => void; onRol: () => void; onKaynak: () => void }) {
+export function SettingsScreen({ store, akis, uyariRed, onBack, onRol, onKaynak }: { store: Store; akis: Akis | null; uyariRed: boolean; onBack: () => void; onRol: () => void; onKaynak: () => void }) {
   const { c, t, d } = useTheme();
   const st = store.state.settings;
   const rol = store.state.rol ?? 'hepsi';
@@ -554,6 +612,8 @@ export function SettingsScreen({ store, uyariRed, onBack, onRol, onKaynak }: { s
       </View>
     </View>
   );
+  // Kanal adı veriden gelir; kanal açılınca uygulama güncellemesi gerekmeden düğme belirir.
+  const kanal = akis?.telegram?.[store.lang] ?? akis?.telegram?.tr;
   const bag = { alignSelf: 'flex-start', marginLeft: 8 } as const;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.ground }} contentContainerStyle={icerik(d)}>
@@ -570,6 +630,14 @@ export function SettingsScreen({ store, uyariRed, onBack, onRol, onKaynak }: { s
           </T>
         </View>
       ) : null}
+      {kanal && /^\w+$/.test(kanal) ? (
+        <View style={{ marginHorizontal: 20, marginTop: 24, padding: 18, borderRadius: 18, backgroundColor: c.field }}>
+          <T size={14} color={c.soft}>
+            {t.telegramHelp}
+          </T>
+          <Btn label={t.telegram} bg={c.accent} color={c.ground} onPress={() => ac(`https://t.me/${kanal}`)} style={{ marginTop: 12 }} />
+        </View>
+      ) : null}
       {secim('lang', t.language, [['auto', t.auto], ['tr', 'Türkçe'], ['en', 'English']])}
       {secim('theme', t.theme, [['auto', t.auto], ['light', t.light], ['dark', t.dark]])}
       <T size={14} color={c.soft} style={{ paddingHorizontal: 20, paddingTop: 28, paddingBottom: 8 }}>
@@ -577,6 +645,7 @@ export function SettingsScreen({ store, uyariRed, onBack, onRol, onKaynak }: { s
       </T>
       <Btn label={t.sourcesTitle} onPress={onKaynak} style={bag} />
       <Btn label={t.feedback} onPress={() => ac('mailto:mustafaakalin123@gmail.com?subject=Yama%20Vakti')} style={bag} />
+      <Btn label={t.terms} onPress={() => ac(t.termsUrl)} style={bag} />
       <Btn label={t.privacy} onPress={() => ac(t.privacyUrl)} style={bag} />
     </ScrollView>
   );

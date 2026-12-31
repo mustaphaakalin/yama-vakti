@@ -1,5 +1,6 @@
 import { enYuksek, oncelikBul } from '../src/oncelik';
 import { rolBul } from '../src/rol';
+import { metinAralik, type Surumler, type UrunAralik } from '../src/surum';
 import type { Akis, Bildirim, BildirimBag, Dizin, Kayit, KaynakDurumu, KaynakId, Ozet } from '../src/tur';
 import type { Euvd } from './kaynaklar/euvd';
 import type { Epss } from './kaynaklar/epss';
@@ -97,6 +98,22 @@ export function hesapla(h: Havuz) {
     Object.assign(k, oncelikBul(k));
     k.roller = rolBul(k);
   }
+}
+/** Penceredeki bütün kayıtların sürüm aralıkları; GitHub paketleri de aynı biçime çevrilir. */
+export function surumTablosu(h: Havuz, idler: string[]): Surumler {
+  const o: Surumler = {};
+  for (const id of idler) {
+    const k = h.get(id)!;
+    const l = [
+      ...(k.araliklar ?? []),
+      ...k.paketler.map((p): UrunAralik => {
+        const m = metinAralik(p.aralik);
+        return { s: '', u: p.ad, v: '?', a: m ? [[1, ...m]] : [], ...(m ? {} : { eksik: 1 as const }) };
+      }),
+    ].filter((x) => x.a.length);
+    if (l.length) o[id] = l;
+  }
+  return o;
 }
 const ozet = (k: Kayit): Ozet => ({
   id: k.id, baslik: k.baslik, urun: urunAdi(k), tarih: olayTarihi(k), oncelik: k.oncelik, nedenler: k.nedenler, roller: k.roller, kaynaklar: k.kaynaklar,

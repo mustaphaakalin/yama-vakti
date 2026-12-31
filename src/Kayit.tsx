@@ -2,11 +2,11 @@ import React from 'react';
 import { ScrollView, Share, View } from 'react-native';
 import { kisaTarih, onda, yuzde } from './bicim';
 import type { Store } from './store';
-import { ac, cveAdres, ilkAd, Parca } from './Screens';
+import { ac, cveAdres, hukumBul, HukumYazi, ilkAd, Parca } from './Screens';
 import { rehberBul, rolOnerisi } from './rehber';
 import { ROLLER, type KaynakId, type Kayit as Tam, type Neden, type Ozet } from './tur';
 import { Btn, Head, icerik, seviyeRengi, T, useTheme } from './ui';
-import { ayrintiGetir, useDosya } from './veri';
+import { ayrintiGetir, surumGetir, useDosya } from './veri';
 
 /** Kaydın her kaynaktaki sayfası; yalnızca gerçekten veri gelen kaynaklar gösterilir. */
 const adresler = (k: Tam): [KaynakId, string, string][] => {
@@ -26,6 +26,10 @@ export function Kayit({ o, store, onBack }: { o: Ozet; store: Store; onBack: () 
   const { c, t, d } = useTheme();
   const dil = store.lang;
   const { veri: k, hata, yeniden } = useDosya(() => ayrintiGetir(o.id), o.id);
+  const { izlenen, surumler } = store.state;
+  const surumlu = Object.keys(surumler).length > 0;
+  const { veri: tablo } = useDosya(() => (surumlu ? surumGetir() : Promise.resolve(null)), `surum-${surumlu}`);
+  const hukum = hukumBul(o.id, `${o.urun} | ${o.baslik}`, izlenen, surumler, tablo);
   const renk = seviyeRengi(c, o.oncelik);
   const rehber = rehberBul(k?.cwe ?? [], dil);
   const rol = store.state.rol;
@@ -89,6 +93,12 @@ export function Kayit({ o, store, onBack }: { o: Ozet; store: Store; onBack: () 
             {t.seviye[o.oncelik]}
           </T>
           <T>{t.seviyeAcik[o.oncelik]}</T>
+          {hukum ? (
+            <>
+              <HukumYazi h={hukum} />
+              {soft(t.verdictNote)}
+            </>
+          ) : null}
           <T size={15} w="medium" style={{ marginTop: 14 }}>
             {t.why(t.seviye[o.oncelik])}
           </T>
@@ -184,9 +194,12 @@ export function Kayit({ o, store, onBack }: { o: Ozet; store: Store; onBack: () 
               : null}
             {bolum(
               t.sources,
-              adresler(k).map(([kay, ad, url], i) => (
-                <Btn key={i} label={`${t.kaynak[kay]}: ${ad}`} onPress={() => ac(url)} style={{ alignSelf: 'flex-start', marginLeft: -12 }} />
-              )),
+              <>
+                {soft(t.disclaimer)}
+                {adresler(k).map(([kay, ad, url], i) => (
+                  <Btn key={i} label={`${t.kaynak[kay]}: ${ad}`} onPress={() => ac(url)} style={{ alignSelf: 'flex-start', marginLeft: -12 }} />
+                ))}
+              </>,
             )}
             {k.baglantilar.length
               ? bolum(

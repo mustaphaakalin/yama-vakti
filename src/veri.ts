@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
+import type { Surumler } from './surum';
 import { dilim, type Akis, type Bildirim, type Dizin, type Kayit } from './tur';
 
 /** Toplayıcının yazdığı statik dosyalar. Uygulama veriyi yalnızca buradan alır; kaynak sitelere kendisi bağlanmaz. */
@@ -29,6 +30,8 @@ export async function ayrintiGetir(id: string) {
   return d[id];
 }
 export const bildirimGetir = () => dosya<Bildirim[]>('bildirimler.json');
+/** Bütün aralıklar tek dosyadır: hangi ürünün sorulduğu indirilen dosyadan anlaşılmaz. */
+export const surumGetir = () => dosya<Surumler>('surumler.json');
 export const dizinGetir = () => dosya<Dizin>('dizin.json');
 
 /** Akış önce telefondaki son hâliyle açılır, sonra yenilenir. İnternet yoksa eldeki veri kalır. */

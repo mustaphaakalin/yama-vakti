@@ -1,4 +1,5 @@
 import type { Cvss, Kayit, Urun } from '../../src/tur';
+import { araliklar } from '../../src/surum';
 import { getir, json } from '../ag';
 import { guvenliUrl, iso, kes } from '../metin';
 
@@ -83,6 +84,7 @@ export function cveOku(d: any): Kayit | null {
     guncel: iso(m.dateUpdated),
     urunler,
     paketler: [],
+    araliklar: (cna.affected ?? []).slice(0, 40).map(araliklar),
     cvss: [...puanlar(cna.metrics, m.assignerShortName ?? 'CNA'), ...puanlar(cisa?.metrics, 'CISA-ADP')],
     cwe: [...new Set(cwe.filter((x: any): x is string => /^CWE-\d+$/.test(x ?? '')))],
     ssvc: s.Exploitation ? { istismar: String(s.Exploitation), otomatik: String(s.Automatable ?? ''), etki: String(s['Technical Impact'] ?? '') } : undefined,

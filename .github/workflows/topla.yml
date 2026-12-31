@@ -5,6 +5,7 @@ name: Veriyi topla ve yayınla
 # özel depoda aylık dakika hakkı yetmez, "17 */3 * * *" kullanılmalı. GitHub yoğun saatlerde çalışmayı geciktirebilir.
 #
 # Gizli bilgiler: CLOUDFLARE_API_TOKEN (yalnızca "Workers Scripts: Edit" yetkisi), CLOUDFLARE_ACCOUNT_ID,
+#                 TELEGRAM_BOT_TOKEN (isteğe bağlı), değişken olarak TELEGRAM_KANAL_TR ve TELEGRAM_KANAL_EN (@ olmadan)
 #                 NVD_API_KEY (isteğe bağlı; nvd.nist.gov/developers/request-an-api-key)
 on:
   schedule:
@@ -17,13 +18,18 @@ jobs:
   topla:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       # Önceki çalışmanın durumu "veri" dalındadır; ilk çalışmada dal yoktur.
       - name: Önceki durumu al
         run: |
           mkdir -p durum
-          if git fetch --depth 1 origin veri 2>/dev/null; then git show FETCH_HEAD:durum.json.gz | gunzip > durum/durum.json; fi
+          if git fetch --depth 1 origin veri 2>/dev/null; then
+            git show FETCH_HEAD:durum.json.gz | gunzip > durum/durum.json
+            git show FETCH_HEAD:telegram.json > durum/telegram.json 2>/dev/null || rm -f durum/telegram.json
+          fi
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci
@@ -32,6 +38,8 @@ jobs:
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
+          TELEGRAM_KANAL_TR: ${{ vars.TELEGRAM_KANAL_TR }}
+          TELEGRAM_KANAL_EN: ${{ vars.TELEGRAM_KANAL_EN }}
         run: npm run topla
       - run: npm run site
       - name: Cloudflare'e yükle
@@ -41,10 +49,19 @@ jobs:
         run: |
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN gizli bilgisi eksik"; exit 1; }
           npx --yes wrangler@4 deploy
+      # Siteden sonra çalışır; Telegram'a ulaşılamazsa veri yayını etkilenmez, gönderilemeyen bir sonraki çalışmada gider.
+      - name: Telegram kanalına gönder
+        if: env.TELEGRAM_BOT_TOKEN != ''
+        continue-on-error: true
+        env:
+          TELEGRAM_KANAL_TR: ${{ vars.TELEGRAM_KANAL_TR }}
+          TELEGRAM_KANAL_EN: ${{ vars.TELEGRAM_KANAL_EN }}
+        run: npm run telegram
       # Dal her seferinde tek commit olarak yazılır, geçmiş birikip depoyu şişirmez.
       - name: Durumu sakla
         run: |
           mkdir /tmp/veri && gzip -9c durum/durum.json > /tmp/veri/durum.json.gz
+          [ ! -f durum/telegram.json ] || cp durum/telegram.json /tmp/veri/
           cd /tmp/veri && git init -q -b veri
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

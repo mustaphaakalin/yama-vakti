@@ -10,10 +10,10 @@ export type Settings = {
   /** auto: telefonun dili (Türkçe değilse İngilizce). */
   lang: 'auto' | Lang;
 };
-export type State = { rol: Rol | 'hepsi' | null; izlenen: string[]; settings: Settings };
+export type State = { rol: Rol | 'hepsi' | null; izlenen: string[]; /** İzlenen ada göre kullanılan sürüm; anahtar küçük harflidir. */ surumler: Record<string, string>; settings: Settings };
 
 export const KEY = 'yamavakti.v1';
-export const initial: State = { rol: null, izlenen: [], settings: { uyari: 'kapali', theme: 'auto', lang: 'auto' } };
+export const initial: State = { rol: null, izlenen: [], surumler: {}, settings: { uyari: 'kapali', theme: 'auto', lang: 'auto' } };
 /** Uygulama kapalıyken çalışan arka plan görevi de ayarları buradan okur. */
 export const durumOku = async (): Promise<State> => {
   const raw = await AsyncStorage.getItem(KEY);
@@ -39,11 +39,17 @@ export function useStore(deviceLang: Lang) {
   }, [state]);
 
   const setRol = useCallback((rol: Rol | 'hepsi') => setState((s) => ({ ...s, rol })), []);
-  const izle = useCallback((ad: string, on: boolean) => {
+  const izle = useCallback((ad: string, on: boolean, surum?: string) => {
     const a = ad.trim().slice(0, 60);
     const ayni = (x: string) => x.toLocaleLowerCase('en') === a.toLocaleLowerCase('en');
     if (a.length < 2) return;
-    setState((s) => ({ ...s, izlenen: on ? (s.izlenen.some(ayni) ? s.izlenen : [...s.izlenen, a]) : s.izlenen.filter((x) => !ayni(x)) }));
+    setState((s) => {
+      const surumler = { ...s.surumler };
+      const k = a.toLocaleLowerCase('en');
+      if (!on) delete surumler[k];
+      else if (surum?.trim()) surumler[k] = surum.trim().slice(0, 40);
+      return { ...s, surumler, izlenen: on ? (s.izlenen.some(ayni) ? s.izlenen : [...s.izlenen, a]) : s.izlenen.filter((x) => !ayni(x)) };
+    });
   }, []);
   const setSetting = useCallback(<K extends keyof Settings>(key: K, value: Settings[K]) => {
     setState((s) => ({ ...s, settings: { ...s.settings, [key]: value } }));

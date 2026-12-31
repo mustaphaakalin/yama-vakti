@@ -126,11 +126,15 @@ const { akis, dizin, secilen } = B.cikar(h, sira.map((s) => kd.get(s)!), simdi, 
 if (!akis.kayitlar.length) throw new Error('Akış boş çıktı, yayımlanmıyor');
 const yaz = (ad: string, v: unknown) => writeFileSync(`${cikti}/${ad}`, JSON.stringify(v));
 mkdirSync(`${cikti}/ayrinti`, { recursive: true });
+const kanal = (s?: string) => (/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(s ?? '') ? { v: s } : null);
+const [ktr, ken] = [kanal(process.env.TELEGRAM_KANAL_TR), kanal(process.env.TELEGRAM_KANAL_EN)];
+if (ktr || ken) akis.telegram = { ...(ktr ? { tr: ktr.v } : {}), ...(ken ? { en: ken.v } : {}) };
 yaz('akis.json', akis);
 yaz('dizin.json', dizin);
+yaz('surumler.json', B.surumTablosu(h, dizin.map((x) => x[0])));
 yaz('bildirimler.json', [...bil.values()].sort((a, b) => b.tarih.localeCompare(a.tarih) || b.no.localeCompare(a.no, 'tr', { numeric: true })));
 const kutu: Record<string, Kayit>[] = Array.from({ length: DILIM_SAYISI }, () => ({}));
-for (const k of secilen) kutu[dilim(k.id)][k.id] = k;
+for (const k of secilen) kutu[dilim(k.id)][k.id] = { ...k, araliklar: undefined };
 kutu.forEach((k, i) => yaz(`ayrinti/${i}.json`, k));
 mkdirSync(durumYolu.replace(/[^/]+$/, '') || '.', { recursive: true });
 writeFileSync(durumYolu, JSON.stringify({ ...d, kayitlar: [...h.values()], bildirimler: [...bil.values()] }));

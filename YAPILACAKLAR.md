@@ -8,9 +8,12 @@
 - [ ] Derlenmiş uygulamada bildirimleri dene (Android ve iPhone)
 - [ ] SGB metinlerini gösterme koşulunu sor; olumsuzsa `sgb.ts` içinden `etki` ve `cozum` alanlarını çıkar
 
+- [ ] Kullanım koşullarını (`web/terms.html`, `web/terms-en.html`) yayından önce bir avukata okut
+- [ ] İstenirse Telegram kanalı ve botu; kanal açıklamasına "Karar vermeden önce kaynağı incele" ve koşulların adresini yaz
+
 ## Sonra
 
-- [ ] İzleme listesine sürüm ekleme: "FortiOS 7.4.3 kullanıyorum" deyince etkilenip etkilenmediğini söylesin
+- [ ] Sürüm sonucuna göre bildirim: etkilenmeyen sürüm için haber verme
 - [ ] Üretici bildirimleri: Microsoft, Cisco, Red Hat, Fortinet (CVE'ye bağlanır, yeni kayıt açmaz)
 - [ ] İstismar kodu bağlantıları yerine yalnızca varlığını gösterme kararını gözden geçir
 - [ ] Günlük özet bildirimi

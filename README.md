@@ -12,6 +12,7 @@ Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme c
 - `toplayici/birlestir.ts`: tekilleştirme. Anahtar CVE numarasıdır; CVE'si olmayan GitHub bildirimi kendi numarasıyla durur, CVE alınca birleşir.
 - `src/oncelik.ts`: öncelik kuralları (Hemen, Bu hafta, Planla, İzle). Gizli puan yoktur.
 - `src/rol.ts`: Sistem, Yazılım, Ağ, Donanım ayrımının sözlüğü. Tanınmayan ürün her alanda görünür.
+- `src/surum.ts`: "FortiOS 7.4.3 etkileniyor mu?" karşılaştırması. Yapay zekâ yoktur; emin olunamayan durumda "belirlenemedi" der.
 - `src/rehber.ts`: açık türüne göre genel öneriler (iki dilde). Kaynaklardan alınmaz.
 - `src/i18n.ts`: bütün metinler. Yeni metin iki dilde birlikte yazılmalı; eksik olursa derleme durur.
 - Uygulama kaynak sitelere bağlanmaz, yalnızca kendi `/veri` klasörümüzden okur.
@@ -44,10 +45,20 @@ yerel veriyle denemek için `EXPO_PUBLIC_VERI_URL=http://BILGISAYAR_IP:3000/veri
 1. **Cloudflare:** Workers yetkili bir API belirteci oluştur (yalnızca "Workers Scripts: Edit"). GitHub'da Settings > Secrets and variables > Actions bölümüne
    `CLOUDFLARE_API_TOKEN` ve `CLOUDFLARE_ACCOUNT_ID` olarak ekle.
 2. GitHub > Actions > **Veriyi topla ve yayınla** > Run workflow. Site `https://yamavakti.mustafaakalin123.workers.dev`,
-   gizlilik politikası `/privacy` (İngilizcesi `/privacy-en`) adresinde açılır.
+   gizlilik politikası `/privacy`, kullanım koşulları `/terms` (İngilizceleri `/privacy-en`, `/terms-en`) adresinde açılır.
 3. **Expo:** `npx eas-cli init` ve `npx eas-cli update:configure`, sonra `app.json` değişikliğini gönder. `EXPO_TOKEN` gizli bilgisini ekle.
 4. **iPhone önizlemesi:** Actions > OTA güncelleme > kip "expo-go". Sonra Expo Go'da projeyi aç.
 5. İsteğe bağlı: `NVD_API_KEY` (nvd.nist.gov/developers/request-an-api-key). Yoksa NVD istekleri 6,5 saniye arayla gider.
+
+## Telegram kanalı (isteğe bağlı)
+
+Tek yönlü bir kanaldır, grup değildir. Saldırılarda kullanılan yeni açıklar iki dilde, SGB bildirimleri yalnızca Türkçe kanala gider.
+
+1. Telegram'da herkese açık bir kanal aç. @BotFather ile bir bot oluştur, botu kanala yalnızca "mesaj gönderme" yetkili yönetici yap.
+2. GitHub'a gizli bilgi olarak `TELEGRAM_BOT_TOKEN`, değişken (Variables) olarak `TELEGRAM_KANAL_TR` ve varsa `TELEGRAM_KANAL_EN` ekle (@ olmadan).
+3. Sonraki çalışmada uygulamanın Ayarlar sayfasında "Telegram'dan al haberi" düğmesi kendiliğinden belirir. İlk çalışma eski kayıtları göndermez.
+
+Göndermeden denemek için: `TELEGRAM_KANAL_TR=deneme npm run telegram -- --dene`
 
 Expo Go arka plan görevini çalıştırmaz: bildirimler ancak derlenmiş uygulamada denenebilir.
 Mağaza paketi ve OTA akışları Namaz Vakti'ndekiyle aynıdır (`YUKLEME_SIFRESI`, `EXPO_TOKEN`).
