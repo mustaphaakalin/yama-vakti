@@ -2,7 +2,6 @@
 
 ## Yayını engelleyenler
 
-- [ ] Zamanlayıcı: GitHub'ın 15 dakikalık çalışması henüz kendiliğinden başlamadı. Çözüm: cron-job.org ile dışarıdan tetikleme
 - [ ] iPhone'da Expo Go ile önizlemeye bak
 - [ ] Android'de derlenmiş uygulamayı ve bildirimleri dene
 
@@ -17,6 +16,7 @@
 
 - [ ] İlk gerçek Telegram iletisinin görünümü
 - [ ] `npm audit`: kalan uyarılar Expo ve SVG paketlerinin içinden geliyor, onların güncellemesini bekliyor
+- [ ] cron-job.org'daki GitHub anahtarı (`yama-vakti-cron`) 31 Aralık 2027'de biter; önce yenile
 - [ ] `security.txt` bitiş tarihi: 30 Aralık 2027
 
 ## Sonra

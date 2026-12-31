@@ -2,6 +2,7 @@
  * Yeni kayıtları Telegram kanalına gönderir. Ne gönderildiği durum/telegram.json içindedir.
  *   npm run telegram              gönderir (TELEGRAM_BOT_TOKEN ve TELEGRAM_KANAL_TR gerekir)
  *   npm run telegram -- --dene    göndermeden son iletileri ekrana yazar
+ *   npm run telegram -- --ornek   sınama: en yeni acil kaydı ve son 7 günün özetini gerçekten gönderir, duruma dokunmaz
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Akis, Bildirim } from '../src/tur';
@@ -10,6 +11,7 @@ import { bitenHafta } from '../src/ozet';
 import { iletiler, ozetIleti } from './ileti';
 
 const dene = process.argv.includes('--dene');
+const ornek = process.argv.includes('--ornek');
 const belirtec = process.env.TELEGRAM_BOT_TOKEN ?? '';
 const YOL = 'durum/telegram.json';
 const oku = <T,>(y: string): T => JSON.parse(readFileSync(y, 'utf8'));
@@ -42,6 +44,14 @@ for (const dil of ['tr', 'en'] as const) {
   const kanal = process.env[`TELEGRAM_KANAL_${dil.toUpperCase()}`];
   if (!kanal) continue;
   if (!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(kanal)) throw new Error(`TELEGRAM_KANAL_${dil.toUpperCase()} geçersiz; @ olmadan kanal adı yaz`);
+  if (ornek) {
+    const x = [...iletiler(akis, [], new Set(), dil).slice(0, 1), ozetIleti(akis, akis.uretim.slice(0, 10), dil)];
+    let n = 0;
+    for (const y of x) { if (await gonder(kanal, y.yazi)) n++; await bekle(3500); }
+    console.log(`${dil}: sınama, ${n}/${x.length} ileti gönderildi`);
+    if (n < x.length) process.exitCode = 1;
+    continue;
+  }
   const l = iletiler(akis, bildirimler, new Set(durum[dil] ?? []), dil);
   if (dene) { [ozetIleti(akis, akis.uretim.slice(0, 10), dil), ...l.slice(0, 3), ...l.slice(-1)].forEach((x) => console.log(`${x.yazi}\n-----`)); console.log(`${l.length} ileti`); continue; }
   const hafta = bitenHafta(new Date());
@@ -63,4 +73,4 @@ for (const dil of ['tr', 'en'] as const) {
   durum[dil] = durum[dil].slice(-5000);
   console.log(`${dil}: ${n} ileti gönderildi, ${l.length - n} bekliyor`);
 }
-if (!dene) { mkdirSync('durum', { recursive: true }); writeFileSync(YOL, JSON.stringify(durum)); }
+if (!dene && !ornek) { mkdirSync('durum', { recursive: true }); writeFileSync(YOL, JSON.stringify(durum)); }

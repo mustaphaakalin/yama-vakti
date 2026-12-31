@@ -1,7 +1,9 @@
 name: Veriyi topla ve yayınla
 
 # Kaynakları toplar, web sürümünü derler ve ikisini birlikte Cloudflare'e yükler.
-# 15 dakikada bir çalışır (ayda yaklaşık 2900 kez). Bu sıklık yalnızca herkese açık depoda ücretsizdir;
+# Asıl tetikleyici cron-job.org'dur: 15 dakikada bir workflow_dispatch gönderir (GitHub'ın zamanlayıcısı bu depoda hiç başlamadı).
+# Aşağıdaki saatlik zamanlama yalnızca yedektir; cron-job.org durur veya anahtarın süresi dolarsa (31 Aralık 2027) devreye girebilir.
+# Ayda yaklaşık 2900 çalışma eder. Bu sıklık yalnızca herkese açık depoda ücretsizdir;
 # özel depoda aylık dakika hakkı yetmez, "17 */3 * * *" kullanılmalı. GitHub yoğun saatlerde çalışmayı geciktirebilir.
 #
 # Gizli bilgiler: CLOUDFLARE_API_TOKEN (yalnızca "Workers Scripts: Edit" yetkisi), CLOUDFLARE_ACCOUNT_ID,
@@ -9,7 +11,7 @@ name: Veriyi topla ve yayınla
 #                 NVD_API_KEY (isteğe bağlı; nvd.nist.gov/developers/request-an-api-key)
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '37 * * * *'
   workflow_dispatch:
 permissions:
   contents: write

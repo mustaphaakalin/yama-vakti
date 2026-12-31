@@ -1,0 +1,24 @@
+name: Telegram'ı dene
+
+# Elle çalıştırılır: yayındaki veriden iki gerçek ileti gönderir (en yeni acil kayıt ve son 7 günün özeti).
+# Gönderilenlerin kaydına dokunmaz; otomatik iletiler bundan etkilenmez.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Yayındaki veriyi al
+        run: |
+          mkdir -p web/veri
+          for d in akis bildirimler; do curl -fsS "https://yamavakti.mustafaakalin123.workers.dev/veri/$d.json" -o "web/veri/$d.json"; done
+      - run: npm run telegram -- --ornek
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_KANAL_TR: ${{ vars.TELEGRAM_KANAL_TR }}
