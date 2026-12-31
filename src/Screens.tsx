@@ -630,7 +630,7 @@ export function IzleScreen({ store, akis, onBack, onAc }: { store: Store; akis: 
         {destekler.length ? (
           <View style={{ marginTop: 14 }}>
             {destekler.map((x) => (
-              <T key={x.ad} size={15} w="medium" color={x.bitti ? c.hemen : c.ink}>
+              <T key={x.ad} size={15} w="medium" color={x.bitti ? c.hemen : c.ink} style={{ marginBottom: 6 }}>
                 {t.support(x.ad, x.tarih && kisaTarih(x.tarih, store.lang), x.bitti)}
               </T>
             ))}

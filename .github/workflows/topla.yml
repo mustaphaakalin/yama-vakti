@@ -36,7 +36,7 @@ jobs:
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       # Önceki çalışmanın durumu "veri" dalındadır; ilk çalışmada dal yoktur.
       - name: Önceki durumu al
         run: |
@@ -45,7 +45,7 @@ jobs:
             git show FETCH_HEAD:durum.json.gz | gunzip > durum/durum.json
             git show FETCH_HEAD:telegram.json > durum/telegram.json 2>/dev/null || rm -f durum/telegram.json
           fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm test
