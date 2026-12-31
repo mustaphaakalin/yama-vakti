@@ -128,7 +128,7 @@ function Bos({ yazi, dugme, onDugme }: { yazi: string; dugme?: string; onDugme?:
   );
 }
 
-export type Git = (r: 'rol' | 'settings' | 'son' | 'bildirim' | 'izle' | 'ozet') => void;
+export type Git = (r: 'rol' | 'settings' | 'son' | 'bildirim' | 'izle' | 'ozet' | 'oneri') => void;
 type Suzgec = 'hepsi' | 'hemen' | 'hafta';
 /** acik: "tarih|şiddet" olarak tamamı açılmış gruplar. gun: listede kaç gün gösterildiği. */
 type Sec = { suzgec: Suzgec; q: string; adet: number; gun: number; acik: string[] };
@@ -287,6 +287,9 @@ export function Home({ store, akis, durum, yenile, w, sec, setSec, git, onAc }: 
           {!akis ? durum === 'hata' ? <Bos yazi={t.failed} dugme={t.retry} onDugme={yenile} /> : <Bos yazi={t.loading} /> : null}
           {akis && arar && liste.length <= sec.adet ? <DizinEk uyar={(y) => q.toLowerCase().split(/\s+/).every((p) => y.toLowerCase().includes(p))} anahtar={q} akis={akis.kayitlar} dil={dil} bosMu={!liste.length} bosYazi={t.empty} /> : null}
           {akis && !arar && !liste.length ? <Bos yazi={t.empty} /> : null}
+          <View style={{ marginHorizontal: 20, marginTop: 28, paddingTop: 20, borderTopWidth: 1, borderTopColor: c.line }}>
+            <Btn label={t.feedback} bg={c.field} onPress={() => git('oneri')} />
+          </View>
         </View>
       }
     />
@@ -719,7 +722,7 @@ export function KaynakScreen({ akis, dil, onBack }: { akis: Akis | null; dil: La
   );
 }
 
-export function SettingsScreen({ store, akis, uyariRed, onBack, onRol, onKaynak }: { store: Store; akis: Akis | null; uyariRed: boolean; onBack: () => void; onRol: () => void; onKaynak: () => void }) {
+export function SettingsScreen({ store, akis, uyariRed, onBack, onRol, onKaynak, onOneri }: { store: Store; akis: Akis | null; uyariRed: boolean; onBack: () => void; onRol: () => void; onKaynak: () => void; onOneri: () => void }) {
   const { c, t, d } = useTheme();
   const st = store.state.settings;
   const rol = store.state.rol ?? 'hepsi';
@@ -769,7 +772,7 @@ export function SettingsScreen({ store, akis, uyariRed, onBack, onRol, onKaynak 
         {t.storage}
       </T>
       <Btn label={t.sourcesTitle} onPress={onKaynak} style={bag} />
-      <Btn label={t.feedback} onPress={() => ac(`mailto:mustafaakalin123@gmail.com?subject=${encodeURIComponent(t.app)}`)} style={bag} />
+      <Btn label={t.feedback} onPress={onOneri} style={bag} />
       <Btn label={t.terms} onPress={() => ac(t.termsUrl)} style={bag} />
       <Btn label={t.privacy} onPress={() => ac(t.privacyUrl)} style={bag} />
     </ScrollView>

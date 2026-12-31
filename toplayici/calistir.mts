@@ -98,7 +98,12 @@ await kaynak('ghsa', async (sonra) => {
   B.ghsaUygula(h, l, once(SAKLA));
   return { adet: l.length };
 });
-await kaynak('rhsa', async (sonra) => ({ adet: B.rhsaUygula(h, await rhsaGetir(sonra)) }));
+await kaynak('rhsa', async (sonra) => {
+  const l = await rhsaGetir(sonra);
+  const n = B.rhsaUygula(h, l);
+  console.log(`rhsa  ${l.length} bildirim, ${n} eşleşme`);
+  return { adet: n };
+});
 await kaynak('euvd', async () => {
   const l = await euvdGetir();
   await tamamla(l.filter((x) => x.istismar >= once(45).slice(0, 10)).map((x) => x.cve));

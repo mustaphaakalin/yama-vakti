@@ -1,6 +1,8 @@
 import type { KaynakId, Neden, Rol, Seviye, Siddet } from './tur';
 
 export type Lang = 'tr' | 'en';
+/** Öneri ekranının konuları. */
+export type Konu = 'oneri' | 'istek' | 'veri' | 'hata';
 
 const tr = {
   app: 'Yama Vakti',
@@ -166,7 +168,21 @@ const tr = {
   storage: 'Hesap yoktur. Alanın, izleme listen ve ayarların yalnızca bu cihazda saklanır.',
   telegram: 'Telegram’dan al haberi',
   telegramHelp: 'Uygulamayı açmak istemeyenler için: saldırılarda kullanılan açıklar, SGB bildirimleri ve pazartesi günleri haftalık özet kanala düşer. Kanalda izleme listen kullanılmaz.',
-  feedback: 'Öneri ve hata bildir',
+  feedback: 'Öneri ve istek',
+  fbSubject: 'Yama Vakti',
+  fbHelp: 'Ne eklememizi istersin, neyi düzeltelim? Her mesajı okuyup değerlendiriyoruz.',
+  fbKind: 'Konu',
+  fbKinds: { oneri: 'Öneri', istek: 'İstek', veri: 'Yanlış bilgi', hata: 'Hata' } as Record<Konu, string>,
+  fbHint: {
+    oneri: 'Fikrini yaz',
+    istek: 'Eklenmesini istediğin kaynağı veya özelliği yaz',
+    veri: 'Hangi CVE’de ne yanlış? Doğrusunu gösteren bağlantı varsa ekle',
+    hata: 'Ne yaparken ne oldu?',
+  } as Record<Konu, string>,
+  fbSend: 'E-posta ile gönder',
+  fbEmpty: 'Göndermek için önce mesajını yaz.',
+  fbNote: (a: string) => `E-posta uygulaman açılır, göndermeden önce mesajı görürsün. Sorunu bulabilmek için uygulama ve sistem sürümü eklenir; izleme listen eklenmez. Açılmazsa mesajını ${a} adresine gönderebilirsin.`,
+  fbFail: (a: string) => `E-posta uygulaması açılamadı. Mesajını bu adrese gönderebilirsin: ${a}`,
   terms: 'Kullanım koşulları',
   termsUrl: 'https://yamavakti.mustafaakalin123.workers.dev/terms',
   disclaimer: 'Bilgiler otomatik derlenir; eksik, geç veya hatalı olabilir. Karar vermeden önce kaynağın aslını incele. Uygulama uzman değerlendirmesinin yerini tutmaz.',
@@ -361,7 +377,21 @@ const en: Strings = {
   storage: 'There are no accounts. Your field, watchlist and settings are stored only on this device.',
   telegram: 'Get the news on Telegram',
   telegramHelp: 'For those who prefer not to open the app: flaws used in attacks, Türkiye’s official bulletins and a Monday summary are posted to the channel, in Turkish. Your watchlist is not used there.',
-  feedback: 'Send feedback',
+  feedback: 'Suggestions and requests',
+  fbSubject: 'Patch Time (Yama Vakti)',
+  fbHelp: 'What should we add or fix? We read and consider every message.',
+  fbKind: 'Topic',
+  fbKinds: { oneri: 'Idea', istek: 'Request', veri: 'Wrong data', hata: 'Problem' },
+  fbHint: {
+    oneri: 'Write your idea',
+    istek: 'Write the source or feature you would like',
+    veri: 'Which CVE is wrong, and how? Add a link to the correct information if you have one',
+    hata: 'What were you doing and what happened?',
+  },
+  fbSend: 'Send by email',
+  fbEmpty: 'Write your message first.',
+  fbNote: (a) => `Your email app opens and you see the message before sending. The app and system versions are added to help us find the problem; your watchlist is not. If it does not open, send your message to ${a}.`,
+  fbFail: (a) => `The email app could not be opened. You can send your message to: ${a}`,
   terms: 'Terms of use',
   termsUrl: 'https://yamavakti.mustafaakalin123.workers.dev/terms-en',
   disclaimer: 'Information is compiled automatically and may be incomplete, late or wrong. Check the original source before you decide. The app does not replace expert assessment.',

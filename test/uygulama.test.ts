@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { kisaTarih, yuzde } from '../src/bicim';
 import { destekBak, type DestekUrun } from '../src/destek';
+import { epostaBaglantisi } from '../src/eposta';
 import { haberAyir } from '../src/hukum';
 import { bitenHafta, haftaOzeti } from '../src/ozet';
 import { STRINGS } from '../src/i18n';
@@ -89,4 +90,11 @@ test('Haftalık özet: yedi gün, yaklaşan son tarihler, Türkiye saatiyle paza
   assert.equal(bitenHafta(new Date('2027-01-04T05:59:00Z')), null);
   assert.equal(bitenHafta(new Date('2027-01-04T06:00:00Z')), '2027-01-03');
   assert.equal(bitenHafta(new Date('2027-01-05T08:00:00Z')), null);
+});
+test('Öneri e-postası: iki dilde de konu "Yama Vakti" içerir, Türkçe harfler korunur', () => {
+  for (const d of ['tr', 'en'] as const) assert.match(STRINGS[d].fbSubject, /Yama Vakti/);
+  const u = new URL(epostaBaglantisi('Yama Vakti: İstek', ' Şu & bu? ', ['Yama Vakti 1.0.0', '']));
+  assert.equal(u.pathname, 'mustafaakalin123@gmail.com');
+  assert.equal(u.searchParams.get('subject'), 'Yama Vakti: İstek');
+  assert.equal(u.searchParams.get('body'), 'Şu & bu?\n\n---\nYama Vakti 1.0.0');
 });

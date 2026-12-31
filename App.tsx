@@ -7,12 +7,13 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { STRINGS } from './src/i18n';
 import { Kayit } from './src/Kayit';
 import { BildirimScreen, Home, ILK_SEC, IzleScreen, KaynakScreen, OzetScreen, RolScreen, SettingsScreen, SonScreen } from './src/Screens';
+import { Oneri } from './src/Oneri';
 import { useStore } from './src/store';
 import { dark, duzen, light, Theme } from './src/ui';
 import { bildirimDinle, gorulduYaz, uyariKur } from './src/uyari';
 import { useAkis } from './src/veri';
 
-type Route = 'home' | 'kayit' | 'son' | 'bildirim' | 'izle' | 'rol' | 'settings' | 'kaynak' | 'ozet';
+type Route = 'home' | 'kayit' | 'son' | 'bildirim' | 'izle' | 'rol' | 'settings' | 'kaynak' | 'ozet' | 'oneri';
 type Yer = { r: Route; id?: string };
 
 function Main() {
@@ -82,6 +83,8 @@ function Main() {
           <Kayit key={o.id} o={o} store={store} onBack={geri} />
         ) : r === 'son' ? (
           <SonScreen akis={akis} rol={alan} dil={store.lang} onBack={geri} onAc={onAc} />
+        ) : r === 'oneri' ? (
+          <Oneri onBack={geri} />
         ) : r === 'ozet' ? (
           <OzetScreen akis={akis} rol={alan} dil={store.lang} onBack={geri} onAc={onAc} />
         ) : r === 'bildirim' ? (
@@ -91,7 +94,7 @@ function Main() {
         ) : r === 'rol' ? (
           <RolScreen store={store} onBack={geri} onDone={geri} />
         ) : r === 'settings' ? (
-          <SettingsScreen store={store} akis={akis} uyariRed={uyariRed} onBack={geri} onRol={() => git('rol')} onKaynak={() => git('kaynak')} />
+          <SettingsScreen store={store} akis={akis} uyariRed={uyariRed} onBack={geri} onRol={() => git('rol')} onKaynak={() => git('kaynak')} onOneri={() => git('oneri')} />
         ) : r === 'kaynak' ? (
           <KaynakScreen akis={akis} dil={store.lang} onBack={geri} />
         ) : (

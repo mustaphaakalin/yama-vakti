@@ -1,7 +1,10 @@
 name: Kaynakları dene
 
 # Hiçbir yere yayınlamaz: kaynakların GitHub makinesinden canlı yanıt verip vermediğini gösterir.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      gun: { description: 'Kaç gün geriye', default: '2' }
 permissions:
   contents: read
 jobs:
@@ -15,9 +18,10 @@ jobs:
       - run: npm ci
       - name: Topla
         env:
+          GUN: ${{ inputs.gun }}
           GITHUB_TOKEN: ${{ github.token }}
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: npm run topla -- --gun=2
+        run: npm run topla -- --gun="$GUN"
       - uses: actions/upload-artifact@v4
         with: { name: veri, path: web/veri, retention-days: 1 }
       - name: Özet
