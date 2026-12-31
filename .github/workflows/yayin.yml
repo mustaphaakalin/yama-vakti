@@ -1,5 +1,8 @@
 name: Mağaza paketi
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      deneme: { description: 'Geçici anahtarla yalnızca derlemeyi dene; paket saklanmaz', type: boolean, default: false }
 permissions:
   contents: write
 jobs:
@@ -13,7 +16,12 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       # Depo herkese açık: imza anahtarı parolalı olsa da depoya konmaz, gizli bilgiden okunur ve yalnızca çalışma süresince diskte durur.
+      - name: Geçici anahtar (yalnızca deneme)
+        if: inputs.deneme
+        run: |
+          mkdir -p imza && keytool -genkeypair -keystore imza/yukleme.p12 -storetype PKCS12 -storepass GeciciDeneme1234 -alias deneme -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Yama Vakti" 2>/dev/null
       - name: Yükleme anahtarı
+        if: ${{ !inputs.deneme }}
         env:
           SIFRE: ${{ secrets.YUKLEME_SIFRESI }}
           ANAHTAR: ${{ secrets.YUKLEME_ANAHTARI }}
@@ -29,12 +37,15 @@ jobs:
       - run: npx expo prebuild --platform android --no-install
       - name: İmzalı paketi derle
         env:
-          SIFRE: ${{ secrets.YUKLEME_SIFRESI }}
+          SIFRE: ${{ inputs.deneme && 'GeciciDeneme1234' || secrets.YUKLEME_SIFRESI }}
         run: |
+          # Windows'ta üretilen dosyada anahtarın adını sistem verir; bu yüzden dosyadan okunur.
+          AD=$(keytool -list -keystore imza/yukleme.p12 -storepass:env SIFRE | grep PrivateKeyEntry | head -1 | cut -d, -f1)
+          [ -n "$AD" ] || { echo "::error::Dosyada imza anahtarı yok"; exit 1; }
           cd android
           ./gradlew bundleRelease --no-daemon \
             -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/imza/yukleme.p12" \
-            -Pandroid.injected.signing.key.alias=yukleme \
+            -Pandroid.injected.signing.key.alias="$AD" \
             -Pandroid.injected.signing.store.password="$SIFRE" \
             -Pandroid.injected.signing.key.password="$SIFRE"
       - name: İmzayı doğrula
@@ -45,9 +56,11 @@ jobs:
           keytool -printcert -jarfile YamaVakti.aab | grep -E "Owner|SHA256:"
           keytool -printcert -jarfile YamaVakti.aab | grep -q "CN=Yama Vakti"
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.deneme }}
         with: { name: YamaVakti-aab, path: YamaVakti.aab }
       # Mağazaya elle yüklemek için zip olmadan indirilebilsin; taslak olduğu için yalnızca depo sahibi görür.
       - name: Taslak sürüme ekle
+        if: ${{ !inputs.deneme }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

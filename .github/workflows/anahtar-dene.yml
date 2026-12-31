@@ -1,0 +1,27 @@
+name: Anahtar komutunu dene
+
+# kaynak/anahtar.ps1 gerçek Windows'ta çalışıyor mu ve ürettiği dosyayı Java okuyor mu? Geçici parola kullanır, hiçbir şey saklamaz.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  dene:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - shell: powershell
+        run: |
+          function global:Read-Host { param($Prompt, [switch]$AsSecureString) ConvertTo-SecureString 'GeciciDeneme1234' -AsPlainText -Force }
+          function global:Set-Clipboard { param($Value) $global:pano = $Value }
+          Invoke-Expression (Get-Content -Raw kaynak/anahtar.ps1)
+          if (-not $global:pano) { throw 'pano bos' }
+          [IO.File]::WriteAllBytes("$PWD\geri.p12", [Convert]::FromBase64String($global:pano))
+          if (Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -like '*Yama Vakti*') { throw 'anahtar Windows deposunda kaldi' }
+          Write-Host "metin uzunlugu $($global:pano.Length)"
+      - shell: bash
+        run: |
+          keytool -list -v -keystore geri.p12 -storepass GeciciDeneme1234 | grep -E "Alias|Entry type|Owner|Valid|Signature alg|Public Key"
+          A=$(keytool -list -keystore geri.p12 -storepass GeciciDeneme1234 | grep PrivateKeyEntry | head -1 | cut -d, -f1)
+          echo x > x.txt && jar cf x.jar x.txt
+          jarsigner -keystore geri.p12 -storepass GeciciDeneme1234 x.jar "$A" > /dev/null && jarsigner -verify x.jar | head -2
