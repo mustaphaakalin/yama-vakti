@@ -1,14 +1,19 @@
 """Mağaza ekran görüntüleri ve tanıtım görseli: npm run topla && npm run site && python3 kaynak/magaza_gorselleri.py
+"tablet" eklenirse yalnızca tablet görselleri üretilir, telefonunkilere dokunulmaz. Google Play'de aynı takım 7 ve 10 inç için kullanılır.
 Görüntüler dist/ içindeki gerçek uygulamadan ve gerçek veriden alınır; Namaz Vakti ile aynı düzendedir."""
-import base64, io, json, os, re, shutil, subprocess, time
+import base64, io, json, os, re, shutil, subprocess, sys, time
 from PIL import Image
 from playwright.sync_api import sync_playwright
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 O = R + 'magaza/gorseller/'; H = '/tmp/yama-ham/'
-shutil.rmtree(O, ignore_errors=True); os.makedirs(H, exist_ok=True)
+TABLET = 'tablet' in sys.argv
+HEDEF = (('google-play-tablet', 1440, 2560), ('app-store-ipad', 2064, 2752)) if TABLET else (('google-play', 1080, 1920), ('app-store', 1290, 2796))
+for h_ in HEDEF: shutil.rmtree(O + h_[0], ignore_errors=True)
+os.makedirs(H, exist_ok=True)
 srv = subprocess.Popen(['python3', '-m', 'http.server', '8097', '-d', R + 'dist'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 # Durum çubuğundaki saat, ekrandaki "Güncellendi" saatinden az sonradır.
 SAAT = time.strftime('%H:%M', time.gmtime(time.mktime(time.strptime(json.load(open(R + 'dist/veri/akis.json'))['uretim'][:16], '%Y-%m-%dT%H:%M')) - time.timezone + 3 * 3600 + 180))
+UST = 56 if TABLET else 150
 KAYIT = 'CVE-2026-149566'; IZLE = {'openssh': '10.6', 'fortios': '7.2.4', 'postgresql': '14.2'}
 T = {'tr': dict(ayar='İzlediklerim', bil='Bildirimler', paket='Paketler', oz='Haftalık özet', ara='Ürün, CVE veya satıcı ara', ne='Ne yapmalı?'),
      'en': dict(ayar='Watchlist', bil='Bulletins', paket='Packages', oz='Weekly summary', ara='Search product, CVE or vendor', ne='What to do')}
@@ -21,13 +26,13 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
     def ac(dil, izle=False, tema='light'):
         s = {'rol': 'hepsi', 'izlenen': ['OpenSSH', 'FortiOS', 'PostgreSQL'] if izle else [], 'surumler': IZLE if izle else {}, 'settings': {'uyari': 'kapali', 'theme': tema, 'lang': dil}}
-        c = b.new_context(viewport={'width': 390, 'height': 790}, device_scale_factor=3, color_scheme='light', timezone_id='Europe/Istanbul')
+        c = b.new_context(viewport={'width': 820, 'height': 1440} if TABLET else {'width': 390, 'height': 790}, device_scale_factor=2 if TABLET else 3, color_scheme='light', timezone_id='Europe/Istanbul')
         c.add_init_script(f"localStorage.setItem('yamavakti.v1',{json.dumps(json.dumps(s))})")
         q = c.new_page(); q.on('pageerror', lambda e: print('HATA', e)); q.goto('http://localhost:8097'); q.get_by_test_id('satir').first.wait_for(); q.wait_for_timeout(900)
         return q
     def cek(q, ad):
         q.wait_for_timeout(500); im = Image.open(io.BytesIO(q.screenshot())).convert('RGB')
-        ust = Image.new('RGB', (im.width, im.height + 150), im.getpixel((8, 3))); ust.paste(im, (0, 150)); ust.save(H + ad + '.png'); q.context.close()
+        ust = Image.new('RGB', (im.width, im.height + UST), im.getpixel((8, 3))); ust.paste(im, (0, UST)); ust.save(H + ad + '.png'); q.context.close()
     def kaydir(q, yazi, pay=20, tam=True):
         y = q.get_by_text(yazi, exact=tam).first.bounding_box()['y']; q.mouse.move(200, 500); q.mouse.wheel(0, y - pay)
     def kayda(q, d):
@@ -38,19 +43,20 @@ with sync_playwright() as p:
         q = ac(d); kaydir(q, 'Dün' if d == 'tr' else 'Yesterday', 24); cek(q, d + '1')
         q = ac(d); kayda(q, d); cek(q, d + '2')
         q = ac(d); kayda(q, d); kaydir(q, t['ne'], 24); cek(q, d + '3')
-        q = ac(d, izle=True); tus(q, t['ayar']); q.wait_for_timeout(900); kaydir(q, 'Sürümüne göre' if d == 'tr' else 'For your versions', 24, False); cek(q, d + '4')
+        q = ac(d, izle=True); tus(q, t['ayar']); q.wait_for_timeout(900); kaydir(q, 'Sürümüne göre' if d == 'tr' else 'For your versions', 2 if TABLET else 24, False); cek(q, d + '4')
         q = ac(d); tus(q, t['oz']); cek(q, d + '5')
         q = ac(d); tus(q, t['bil']); q.get_by_text(t['paket'], exact=True).click(); q.wait_for_timeout(700); q.locator('input').first.fill('baileys'); cek(q, d + '6')
         cek(ac(d, tema='dark'), d + '7')
     pg = b.new_page()
-    for hedef, W, HH in (('google-play', 1080, 1920), ('app-store', 1290, 2796)):
+    for hedef, W, HH in HEDEF:
         for d in ('tr', 'en'):
             dr = f'{O}{hedef}/{d}/'; os.makedirs(dr)
             for i, bas in enumerate(B[d]):
                 r_, g_, b_ = Image.open(H + d + str(i) + '.png').getpixel((8, 3)); ink = '#0F2A2E' if .3 * r_ + .59 * g_ + .11 * b_ > 140 else '#fff'
-                pg.set_viewport_size({'width': W, 'height': HH}); pw = W * (.76 if hedef == 'google-play' else .83)
-                pg.set_content(f"<style>{font}*{{box-sizing:border-box}}body{{margin:0;width:{W}px;height:{HH}px;background:{'#7A2A1C' if i == 2 else '#0B4E57'};overflow:hidden;font-family:R}}h1{{color:#fff;font-weight:600;font-size:{W*.068}px;line-height:1.18;margin:0;height:{HH*(.17 if hedef=='google-play' else .165)}px;padding:0 {W*.08}px;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance}}.t{{width:{pw}px;margin:0 auto;border:{W*.012}px solid #06272C;border-radius:{W*.075}px;overflow:hidden;position:relative;background:#06272C}}.t img{{width:100%;display:block}}.s{{position:absolute;top:{W*.02}px;left:{W*.055}px;font-size:{W*.031}px;font-weight:600;color:{ink}}}</style><h1>{bas}</h1><div class=t><img src='data:image/png;base64,{b64(H + d + str(i) + '.png')}'><div class=s>{SAAT}</div></div>")
+                pg.set_viewport_size({'width': W, 'height': HH}); pw = W * (.84 if TABLET else .76 if hedef == 'google-play' else .83); by = W * (.054 if TABLET else .068)
+                pg.set_content(f"<style>{font}*{{box-sizing:border-box}}body{{margin:0;width:{W}px;height:{HH}px;background:{'#7A2A1C' if i == 2 else '#0B4E57'};overflow:hidden;font-family:R}}h1{{color:#fff;font-weight:600;font-size:{by}px;line-height:1.18;margin:0;height:{HH*(.13 if TABLET else .17 if hedef=='google-play' else .165)}px;padding:0 {W*.08}px;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance}}.t{{width:{pw}px;margin:0 auto;border:{W*(.016 if TABLET else .012)}px solid #06272C;border-radius:{W*(.04 if TABLET else .075)}px;overflow:hidden;position:relative;background:#06272C}}.t img{{width:100%;display:block}}.s{{position:absolute;top:{W*(.01 if TABLET else .02)}px;left:{W*(.03 if TABLET else .055)}px;font-size:{W*(.016 if TABLET else .031)}px;font-weight:600;color:{ink}}}</style><h1>{bas}</h1><div class=t><img src='data:image/png;base64,{b64(H + d + str(i) + '.png')}'><div class=s>{SAAT}</div></div>")
                 pg.wait_for_timeout(250); pg.screenshot(path=f'{dr}{i + 1}.png')
+    if TABLET: b.close(); srv.kill(); sys.exit()
     yama = re.search(r'<g id="yama">.*</g>\s*</svg>', open(R + 'kaynak/yama.svg').read(), re.S)[0]
     for d, (a, k) in {'tr': ('Yama Vakti', 'Hangi açık acil, seni etkiliyor mu, ne yapmalı?'), 'en': ('Patch Time', 'Which flaw is urgent, does it affect you, what to do')}.items():
         pg.set_viewport_size({'width': 1024, 'height': 500})
