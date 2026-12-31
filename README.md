@@ -71,8 +71,11 @@ Expo Go arka plan görevini çalıştırmaz: bildirimler ancak derlenmiş uygula
 OTA akışı Namaz Vakti'ndekiyle aynıdır (`EXPO_TOKEN`). Mağaza paketinde bir fark var: bu depo herkese açık olduğu için imza anahtarı depoya konmaz.
 Anahtarı kendi bilgisayarında bir kez üret, yedeğini güvenli yerde sakla, sonra gizli bilgi olarak ekle:
 
-    keytool -genkeypair -storetype PKCS12 -keystore yukleme.p12 -alias yukleme -keyalg RSA -keysize 4096 -validity 12000 -dname "CN=Yama Vakti, O=Mustafa AKALIN, C=TR"
-    base64 -w0 yukleme.p12     # çıktıyı YUKLEME_ANAHTARI, parolayı YUKLEME_SIFRESI olarak ekle
+    # Windows PowerShell
+    irm https://raw.githubusercontent.com/mustaphaakalin/yama-vakti/main/kaynak/anahtar.ps1 | iex
+
+Komut `Belgeler\YamaVakti-imza\yukleme.p12` dosyasını üretir ve metnini panoya kopyalar. Metin `YUKLEME_ANAHTARI`, parola `YUKLEME_SIFRESI` gizli bilgisidir.
+`yayin.yml` elle başlatılır; `deneme` seçeneği geçici anahtarla yalnızca derlemeyi dener.
 
 ## Testler
 
