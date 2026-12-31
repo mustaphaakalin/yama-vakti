@@ -15,6 +15,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  # Veri dosyalarının bu iş akışından çıktığını kanıtlayan imza için
+  id-token: write
+  attestations: write
 concurrency: topla
 jobs:
   # Cloudflare bilgileri girilene kadar iş hata vermeden atlanır.
@@ -61,6 +64,13 @@ jobs:
           SGB_METIN_IZNI: ${{ vars.SGB_METIN_IZNI }}
         run: npm run topla
       - run: npm run site
+      # Yayımlanan her veri dosyası GitHub'ın anahtarsız imzasıyla (Sigstore) imzalanır; doğrulama README'de. İmza servisi durursa yayın durmaz.
+      - name: Veri özetlerini çıkar
+        run: (cd dist/veri && find . -type f ! -name SHA256SUMS | sed 's|^\./||' | sort | xargs sha256sum > /tmp/SHA256SUMS && cp /tmp/SHA256SUMS .)
+      - name: Veriyi imzala
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v3
+        with: { subject-checksums: /tmp/SHA256SUMS }
       - name: Cloudflare'e yükle
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

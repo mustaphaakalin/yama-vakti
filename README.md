@@ -28,13 +28,22 @@ Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme c
 | CVE.org | asıl kayıt, sürümler, üreticinin çözüm metni, CISA SSVC | cvelistV5 değişiklik günlüğü |
 | NVD | NIST'in puanı ve CWE | API 2.0 |
 | EPSS | 30 günlük istismar ihtimali | günlük CSV |
-| EUVD | AB'nin istismar kayıtları | JSON |
+| EUVD | AB'nin istismar kayıtları | JSON; kataloğun tamamı altı saatte bir |
 | GitHub Advisory | paket, düzeltilen sürüm, zararlı paketler | REST API |
 | Red Hat | CVE'yi kapatan RHSA güncellemesi | Security Data API (CC BY 4.0) |
 | endoflife.date | sürümlerin destek bitiş tarihi | API v1 (MIT), günde bir |
 | CISA ICS | endüstriyel ve tıbbi cihazlar | CSAF, CISA'nın GitHub deposu |
 
 Microsoft, Cisco ve Fortinet'in kendi beslemeleri kullanılmaz: koşulları yeniden yayına izin vermiyor. Çözüm metni ve duyuru bağlantısı, üreticinin CVE kaydına yazdığından alınır.
+
+## Veriyi doğrulamak
+
+Yayımlanan her veri dosyası, bu depodaki iş akışından çıktığını gösteren bir GitHub imzası (Sigstore) taşır. Doğrulamak için:
+
+    curl -O https://yamavakti.com/veri/akis.json
+    gh attestation verify akis.json -R mustaphaakalin/yama-vakti
+
+Özetler `https://yamavakti.com/veri/SHA256SUMS` adresindedir. Uygulama imzayı kendisi denetlemez; bağlantı HTTPS ile korunur.
 
 ## Bilgisayarda denemek
 

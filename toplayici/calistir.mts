@@ -12,7 +12,7 @@ import * as B from './birlestir';
 import { cveGetir, degisenler } from './kaynaklar/cve';
 import { destekGetir } from './kaynaklar/destek';
 import { epssGetir } from './kaynaklar/epss';
-import { euvdGetir } from './kaynaklar/euvd';
+import { euvdGetir, euvdHepsi, type Euvd } from './kaynaklar/euvd';
 import { ghsaGetir, zararliGetir } from './kaynaklar/ghsa';
 import { icsGetir } from './kaynaklar/ics';
 import { kevGetir } from './kaynaklar/kev';
@@ -31,7 +31,7 @@ const simdi = new Date().toISOString();
 const once = (g: number) => new Date(Date.parse(simdi) - g * 864e5).toISOString();
 const ilkSinir = once(Number(arg('gun') ?? GUN));
 
-type Durum = { imlec: Partial<Record<KaynakId, string>>; son: Partial<Record<KaynakId, string>>; kayitlar: Kayit[]; bildirimler: Bildirim[]; /** Kayıt biçimi değişince artar; eldeki kayıtlar bir kez yeniden okunur. */ bicim?: number; zararli?: { l: Zararli; imlec: string }; destek?: { l: DestekUrun[]; son: string } };
+type Durum = { imlec: Partial<Record<KaynakId, string>>; son: Partial<Record<KaynakId, string>>; kayitlar: Kayit[]; bildirimler: Bildirim[]; /** Kayıt biçimi değişince artar; eldeki kayıtlar bir kez yeniden okunur. */ bicim?: number; zararli?: { l: Zararli; imlec: string }; destek?: { l: DestekUrun[]; son: string }; euvd?: { l: Euvd[]; son: string } };
 const BICIM = 2;
 let d: Durum = { imlec: {}, son: {}, kayitlar: [], bildirimler: [] };
 try {
@@ -107,7 +107,13 @@ await kaynak('rhsa', async (sonra) => {
   return { adet: n };
 });
 await kaynak('euvd', async () => {
-  const l = await euvdGetir();
+  const yeni = await euvdGetir();
+  // Tam katalog altı saatte bir yenilenir; alınamazsa eldekiyle ve son kayıtlarla sürer.
+  if (!d.euvd || Date.parse(simdi) - Date.parse(d.euvd.son) > 6 * 36e5) {
+    try { d.euvd = { l: await euvdHepsi(), son: simdi }; } catch (e: any) { console.log(`::warning::EUVD kataloğu alınamadı: ${e?.message}`); }
+  }
+  const m = new Map([...(d.euvd?.l ?? []), ...yeni].map((x) => [x.cve, x]));
+  const l = [...m.values()];
   await tamamla(l.filter((x) => x.istismar >= once(45).slice(0, 10)).map((x) => x.cve));
   B.euvdUygula(h, l);
   return { adet: l.length };
