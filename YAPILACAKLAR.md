@@ -11,7 +11,7 @@
 
 ## İzlenecekler
 
-- [ ] Google Search Console: yamavakti.com'u ekle, `/sitemap.xml` adresini bildir
+- [ ] Google Search Console (kuruldu, 31.12.2026): dizine giren sayfa sayısına Ocak sonunda bak. Cloudflare'deki `google-site-verification` TXT kaydı silinmemeli
 - [ ] Kasım 2027: CVE sayfaları sınıra yaklaşır; ziyaret varsa 5 $'lık plan, yoksa eskiler kendiliğinden silinir
 - [ ] İlk gerçek Telegram iletisinin görünümü
 - [ ] `npm audit`: kalan uyarılar Expo ve SVG paketlerinin içinden geliyor, onların güncellemesini bekliyor
