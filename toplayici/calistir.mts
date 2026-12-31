@@ -4,7 +4,7 @@
  *   npm run topla -- --gun=3    ilk çalışmada kaç gün geriye gidileceği (varsayılan 14)
  * Bir kaynağın düşmesi öbürlerini durdurmaz: son verisi kalır, durumu uygulamada "hata" görünür.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import type { DestekUrun } from '../src/destek';
 import { dilim, DILIM_SAYISI, type Bildirim, type Kayit, type KaynakDurumu, type KaynakId, type Zararli } from '../src/tur';
 import { json, sirayla } from './ag';
@@ -20,6 +20,7 @@ import { nvdGetir, nvdOku } from './kaynaklar/nvd';
 import { rhsaGetir } from './kaynaklar/rhsa';
 import { sgbGetir, sgbOku } from './kaynaklar/sgb';
 import { rss } from './rss';
+import { bulunamadi, haritaXml, listeHtml, sayfaGuncelle, sayfaHtml, type Sayfa } from './sayfa';
 
 const arg = (ad: string) => process.argv.find((x) => x.startsWith(`--${ad}=`))?.split('=')[1];
 const GUN = 14;
@@ -177,12 +178,26 @@ yaz('surumler.json', B.surumTablosu(h, dizin.map((x) => x[0])));
 yaz('bildirimler.json', [...bil.values()].sort((a, b) => b.tarih.localeCompare(a.tarih) || b.no.localeCompare(a.no, 'tr', { numeric: true })));
 writeFileSync(`${cikti}/rss.xml`, rss(akis, [...bil.values()], 'tr'));
 writeFileSync(`${cikti}/rss-en.xml`, rss(akis, [...bil.values()], 'en'));
+// Kayıt başına durağan sayfalar (site kökünde /cve/). Arşiv bozuksa durulur: yoksa eski sayfalar sessizce silinirdi.
+const sayfaYolu = durumYolu.replace(/[^/]+$/, 'sayfalar.json');
+let sayfalar: Sayfa[] = [];
+try { sayfalar = JSON.parse(readFileSync(sayfaYolu, 'utf8')); } catch (e: any) { if (e.code !== 'ENOENT') throw e; }
+sayfalar = sayfaGuncelle(sayfalar, h, new Set(akis.kayitlar.map((k) => k.id)), simdi);
+const kok = `${cikti}/..`;
+rmSync(`${kok}/cve`, { recursive: true, force: true });
+mkdirSync(`${kok}/cve`, { recursive: true });
+for (const s of sayfalar) writeFileSync(`${kok}/cve/${s.id}.html`, sayfaHtml(s));
+writeFileSync(`${kok}/cve/index.html`, listeHtml(sayfalar));
+writeFileSync(`${kok}/cve/404.html`, bulunamadi());
+writeFileSync(`${kok}/sitemap.xml`, haritaXml(sayfalar));
+console.log(`sayfa    ${sayfalar.length}`);
 yaz('zararli.json', d.zararli?.l ?? []);
 yaz('destek.json', d.destek?.l ?? []);
 const kutu: Record<string, Kayit>[] = Array.from({ length: DILIM_SAYISI }, () => ({}));
 for (const k of secilen) kutu[dilim(k.id)][k.id] = { ...k, araliklar: undefined };
 kutu.forEach((k, i) => yaz(`ayrinti/${i}.json`, k));
 mkdirSync(durumYolu.replace(/[^/]+$/, '') || '.', { recursive: true });
+writeFileSync(sayfaYolu, JSON.stringify(sayfalar));
 writeFileSync(durumYolu, JSON.stringify({ ...d, kayitlar: [...h.values()], bildirimler: [...bil.values()] }));
 const say = (s: string) => akis.kayitlar.filter((k) => k.oncelik === s).length;
 console.log(`\nHavuz ${h.size}, dizin ${dizin.length}, akış ${akis.kayitlar.length} (hemen ${say('hemen')}, bu hafta ${say('hafta')}, planla ${say('planla')})`);

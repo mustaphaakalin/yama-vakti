@@ -34,4 +34,6 @@ if (goreli) {
   const k = 'dist/_expo/static/js/web/';
   for (const f of readdirSync(k)) writeFileSync(k + f, readFileSync(k + f, 'utf8').replaceAll('"/assets/', '"./assets/'));
 }
+// Betik çalıştırmayan arama robotları da kayıt sayfalarına ulaşabilsin.
+h = h.replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript>Uygulama için JavaScript gerekir. <a href="/cve/">Güncel güvenlik açıkları</a></noscript>');
 writeFileSync('dist/index.html', h);

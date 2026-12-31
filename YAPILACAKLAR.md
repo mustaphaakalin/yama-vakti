@@ -11,6 +11,8 @@
 
 ## İzlenecekler
 
+- [ ] Google Search Console: yamavakti.com'u ekle, `/sitemap.xml` adresini bildir
+- [ ] Kasım 2027: CVE sayfaları sınıra yaklaşır; ziyaret varsa 5 $'lık plan, yoksa eskiler kendiliğinden silinir
 - [ ] İlk gerçek Telegram iletisinin görünümü
 - [ ] `npm audit`: kalan uyarılar Expo ve SVG paketlerinin içinden geliyor, onların güncellemesini bekliyor
 - [ ] cron-job.org'daki GitHub anahtarı (`yama-vakti-cron`) 31 Aralık 2027'de biter; önce yenile
@@ -25,6 +27,7 @@
 
 ## Bitti (31 Aralık 2026)
 
+- [x] CVE sayfaları (`/cve/…`): Hemen, Bu hafta ve SGB kayıtları; arşiv `veri` dalında (`sayfalar.json.gz`), sınır 19.000, site haritası `/sitemap.xml`
 - [x] Nöbetçi (`nobet.yml`): veri durur veya kaynak susarsa depoda "Arıza" kaydı açar, GitHub e-posta atar
 - [x] "Yamaladım" ve "Bizi etkilemiyor" işaretleri; İzlediklerim'de açık iş listesi
 - [x] RSS: `/rss.xml` (Türkçe), `/rss-en.xml` (İngilizce)

@@ -1,4 +1,4 @@
-import { SIDDETLER, type Dizin, type Ozet, type Rol, type Siddet } from './tur';
+import { SIDDETLER, type Dizin, type KaynakId, type Ozet, type Rol, type Seviye, type Siddet } from './tur';
 
 const kucuk = (s: string) => s.toLocaleLowerCase('en').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
 /** İzlenen ad, kelime başında aranır: "forti" FortiGate'i bulur, "nas" nasa'yı bulur ama "dynasty"yi bulmaz. */
@@ -37,9 +37,14 @@ export function sonTarihler(l: Ozet[], simdi: number): { tarih: string; gun: num
   return [...m].sort(([a], [b]) => a.localeCompare(b)).map(([tarih, kayitlar]) => ({ tarih, gun: gunFarki(tarih, simdi), kayitlar }));
 }
 
+export const siddetPuan = (p: number): Exclude<Siddet, 'puansiz'> => (p >= 9 ? 'kritik' : p >= 7 ? 'yuksek' : p >= 4 ? 'orta' : 'dusuk');
 /** Puanı henüz yokken saldırılarda kullanılan kayıt en alta düşmesin diye kritiklerle birlikte durur. */
 export const siddet = (k: Ozet): Siddet =>
-  k.cvss === undefined ? (k.oncelik === 'hemen' ? 'kritik' : 'puansiz') : k.cvss >= 9 ? 'kritik' : k.cvss >= 7 ? 'yuksek' : k.cvss >= 4 ? 'orta' : 'dusuk';
+  k.cvss === undefined ? (k.oncelik === 'hemen' ? 'kritik' : 'puansiz') : siddetPuan(k.cvss);
+
+export const SITE = 'https://yamavakti.com';
+/** Kaydın sitede kendi sayfası var mı (toplayici/sayfa.ts); paylaşırken de o adres verilir. */
+export const sayfaliMi = (k: { id: string; oncelik: Seviye; kaynaklar: KaynakId[] }) => k.id.startsWith('CVE-') && (k.oncelik === 'hemen' || k.oncelik === 'hafta' || k.kaynaklar.includes('sgb'));
 
 export type Grup = { tarih: string; adet: number; siddetler: { siddet: Siddet; kayitlar: Ozet[] }[] };
 const AGIRLIK = { hemen: 0, hafta: 1, planla: 2, izle: 3 };

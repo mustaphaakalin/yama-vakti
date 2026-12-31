@@ -46,4 +46,6 @@ xcode.log
 # toplayıcının ürettiği veri (veri dalında ve Cloudflare'de durur)
 /durum
 /web/veri
+/web/cve
+/web/sitemap.xml
 /imza

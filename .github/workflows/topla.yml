@@ -45,6 +45,7 @@ jobs:
           mkdir -p durum
           if git fetch --depth 1 origin veri 2>/dev/null; then
             git show FETCH_HEAD:durum.json.gz | gunzip > durum/durum.json
+            if git cat-file -e FETCH_HEAD:sayfalar.json.gz 2>/dev/null; then git show FETCH_HEAD:sayfalar.json.gz | gunzip > durum/sayfalar.json; fi
             git show FETCH_HEAD:telegram.json > durum/telegram.json 2>/dev/null || rm -f durum/telegram.json
           fi
       - uses: actions/setup-node@v5
@@ -78,6 +79,7 @@ jobs:
       - name: Durumu sakla
         run: |
           mkdir /tmp/veri && gzip -9c durum/durum.json > /tmp/veri/durum.json.gz
+          gzip -9c durum/sayfalar.json > /tmp/veri/sayfalar.json.gz
           [ ! -f durum/telegram.json ] || cp durum/telegram.json /tmp/veri/
           cd /tmp/veri && git init -q -b veri
           git config user.name "github-actions[bot]"

@@ -4,6 +4,7 @@ import { kisaTarih, onda, yuzde } from './bicim';
 import type { Store } from './store';
 import { hukumBul } from './hukum';
 import { ac, cveAdres, HukumYazi, ilkAd, Parca } from './Screens';
+import { SITE, sayfaliMi } from './suz';
 import { rehberBul, rolOnerisi } from './rehber';
 import { ROLLER, type KaynakId, type Kayit as Tam, type Neden, type Ozet } from './tur';
 import { Btn, Head, icerik, seviyeRengi, T, useTheme } from './ui';
@@ -76,7 +77,7 @@ export function Kayit({ o, store, onBack }: { o: Ozet; store: Store; onBack: () 
   );
   const is = store.state.isler[o.id];
   const paylas = () =>
-    Share.share({ message: `${o.urun}: ${o.baslik}\n${t.seviye[o.oncelik]}: ${o.nedenler.map((n: Neden) => t.neden[n]).join('; ')}\n${cveAdres(o.id)}` }).catch(() => {});
+    Share.share({ message: `${o.urun}: ${o.baslik}\n${t.seviye[o.oncelik]}: ${o.nedenler.map((n: Neden) => t.neden[n]).join('; ')}\n${dil === 'tr' && sayfaliMi(o) ? `${SITE}/cve/${o.id}` : cveAdres(o.id)}` }).catch(() => {});
 
   return (
     <ScrollView testID="kayit" style={{ flex: 1, backgroundColor: c.ground }} contentContainerStyle={icerik(d)}>

@@ -1,9 +1,9 @@
 import { kisaTarih, onda, yuzde } from '../src/bicim';
 import { STRINGS, type Lang } from '../src/i18n';
+import { SITE } from '../src/suz';
 import type { Akis, Bildirim } from '../src/tur';
 import { html } from './ileti';
 
-const SITE = 'https://yamavakti.com';
 // XML'de geçersiz denetim karakterleri okuyucunun bütün akışı reddetmesine yol açar.
 const x = (s: string) => html(s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, ''));
 
