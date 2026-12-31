@@ -3,13 +3,14 @@
 ## 1.0 (kapalı test)
 
 - [ ] Cloudflare gizli bilgileri ve ilk "Veriyi topla ve yayınla" çalışması
-- [ ] İlk çalışmada SGB, NVD, EUVD ve GitHub satırlarının "tamam" olduğuna bak. Bu dördü geliştirme ortamından canlı denenemedi, örnek yanıtlarla sınandı. SGB yurt dışından gelen isteği engellerse toplayıcı Türkiye'deki bir makineden çalıştırılmalı
+- [x] Sekiz kaynak GitHub makinesinden canlı denendi, hepsi yanıt verdi (31 Aralık). Yeniden denemek için: Actions > Kaynakları dene
 - [ ] `npx eas-cli init` ve iPhone için Expo Go önizlemesi
 - [ ] Derlenmiş uygulamada bildirimleri dene (Android ve iPhone)
 - [ ] SGB metinlerini gösterme koşulunu sor; olumsuzsa `sgb.ts` içinden `etki` ve `cozum` alanlarını çıkar
 
 - [ ] Kullanım koşullarını (`web/terms.html`, `web/terms-en.html`) yayından önce bir avukata okut
-- [ ] İstenirse Telegram kanalı ve botu; kanal açıklamasına "Karar vermeden önce kaynağı incele" ve koşulların adresini yaz
+- [x] Telegram kanalı: t.me/yamavakti (31 Aralık), `TELEGRAM_KANAL_TR` değişkeni eklendi
+- [ ] @BotFather ile bot, `TELEGRAM_BOT_TOKEN` gizli bilgisi, botu kanala yönetici yapma
 
 ## Sonra
 
