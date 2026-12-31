@@ -187,7 +187,7 @@ const tr = {
 export type Strings = typeof tr;
 
 const en: Strings = {
-  app: 'Yama Vakti',
+  app: 'Patch Time',
   back: 'Back',
   settings: 'Settings',
   deadline: 'Next CISA deadline',
@@ -329,7 +329,7 @@ const en: Strings = {
   disclaimer: 'Information is compiled automatically and may be incomplete, late or wrong. Check the original source before you decide. The app does not replace expert assessment.',
   privacy: 'Privacy policy',
   privacyUrl: 'https://yamavakti.mustafaakalin123.workers.dev/privacy-en',
-  notOfficial: 'Yama Vakti is independent. It is not an official app of the organizations below. This product uses the NVD API but is not endorsed or certified by the NVD.',
+  notOfficial: 'Patch Time (Yama Vakti in Turkish) is independent. It is not an official app of the organizations below. This product uses the NVD API but is not endorsed or certified by the NVD.',
   sourceOk: (z, n) => `Working. Last fetched: ${z}. Used in ${n} listed records`,
   sourceBad: (z) => (z ? `The last attempt failed. Data on hand: ${z}` : 'The last attempt failed; no data from this source'),
   sourceNote: { ayna: 'This data came from a community mirror in NVD format.', ornek: 'This is a sample list dated 30 December 2026, without bulletin texts.' },

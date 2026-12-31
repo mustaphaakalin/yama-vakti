@@ -83,6 +83,10 @@
       "eas": {
         "projectId": "7b4b2bd2-f580-4b24-9c36-1a584ad5343a"
       }
+    },
+    "locales": {
+      "tr": "./diller/tr.json",
+      "en": "./diller/en.json"
     }
   }
 }

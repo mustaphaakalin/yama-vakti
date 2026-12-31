@@ -646,7 +646,7 @@ export function SettingsScreen({ store, akis, uyariRed, onBack, onRol, onKaynak 
         {t.storage}
       </T>
       <Btn label={t.sourcesTitle} onPress={onKaynak} style={bag} />
-      <Btn label={t.feedback} onPress={() => ac('mailto:mustafaakalin123@gmail.com?subject=Yama%20Vakti')} style={bag} />
+      <Btn label={t.feedback} onPress={() => ac(`mailto:mustafaakalin123@gmail.com?subject=${encodeURIComponent(t.app)}`)} style={bag} />
       <Btn label={t.terms} onPress={() => ac(t.termsUrl)} style={bag} />
       <Btn label={t.privacy} onPress={() => ac(t.privacyUrl)} style={bag} />
     </ScrollView>

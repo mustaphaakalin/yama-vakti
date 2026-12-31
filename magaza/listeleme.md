@@ -1,0 +1,86 @@
+# Mağaza bilgileri
+
+Sınırlar: ad 30, alt başlık 30, kısa açıklama 80, anahtar kelimeler 100 karakter.
+
+## Türkçe
+
+- **Mağaza adı:** Yama Vakti: Güvenlik Açıkları
+- **Telefondaki ad:** Yama Vakti
+- **Alt başlık (App Store):** CVE, CISA KEV ve SGB takibi
+- **Kısa açıklama (Google Play):** Hangi açık acil, seni etkiliyor mu, ne yapmalı? Sekiz kaynak, tek liste.
+- **Anahtar kelimeler (App Store):** siber güvenlik,zafiyet,cve,cvss,kev,yama,açık,nvd,epss,sgb,usom,soc,sızma,fidye,bilişim
+
+### Uzun açıklama
+
+Yama Vakti, yeni çıkan güvenlik açıklarını sekiz açık kaynaktan toplar, aynı açığı tek kayıtta birleştirir ve hangisinin acil olduğunu gerekçesiyle gösterir.
+
+ÖNCE NEYİ YAMALAMALI?
+• Saldırılarda kullanıldığı doğrulanan açıklar öne çıkar
+• CISA'nın verdiği son tarihler, 14 günlük süre çizgisinde
+• Güne göre liste; gün içinde kritik, yüksek ve orta
+• Her kayıtta CVSS puanı, istismar ihtimali (EPSS) ve kaynaklar
+
+BENİ ETKİLİYOR MU?
+• Ürününü ve sürümünü yaz; CVE kaydına göre etkilenip etkilenmediğini gör
+• Etkilenmeyen ilk sürümü öğren
+• Emin olunamayan durumda uygulama bunu açıkça söyler
+
+HERKES İÇİN
+• Sistem, yazılım, ağ ve donanım ekipleri için ayrı süzgeç ve öneri
+• Siber Güvenlik Başkanlığı bildirimleri Türkçe
+• Endüstriyel sistem ve tıbbi cihaz uyarıları
+
+GİZLİLİK
+• Hesap ve reklam yok
+• İzleme listen ve ayarların yalnızca telefonunda durur
+
+KAYNAKLAR
+CISA KEV, Siber Güvenlik Başkanlığı, CVE.org, NVD, EPSS, EUVD, GitHub Advisory ve CISA ICS.
+
+Yama Vakti bağımsız bir uygulamadır, bu kurumların resmî uygulaması değildir. Bilgiler otomatik derlenir; eksik, geç veya hatalı olabilir. Karar vermeden önce kaynağın aslını incele. Bu ürün NVD API'sini kullanır ancak NVD tarafından onaylanmamıştır.
+
+## English
+
+- **Store name:** Patch Time: CVE & KEV Alerts
+- **Name on the phone:** Patch Time
+- **Subtitle (App Store):** Know what to patch first
+- **Short description (Google Play):** Which flaw is urgent, does it affect you, what to do. Eight sources, one list.
+- **Keywords (App Store):** cybersecurity,vulnerability,cvss,cisa,nvd,epss,exploit,security,infosec,soc,sysadmin,zero day
+
+### Full description
+
+Patch Time gathers new security vulnerabilities from eight open sources, merges duplicates into one record, and shows which ones are urgent and why.
+
+WHAT SHOULD YOU PATCH FIRST?
+• Flaws confirmed as used in attacks stand out
+• CISA deadlines on a 14-day timeline
+• A list by day, with critical, high and medium within each day
+• CVSS score, chance of exploitation (EPSS) and sources on every record
+
+DOES IT AFFECT YOU?
+• Enter your product and version to check it against the CVE record
+• See the first unaffected version
+• When the data is not clear enough, the app says so
+
+FOR EVERY TEAM
+• Separate filters and advice for systems, software, network and hardware
+• Alerts for industrial systems and medical devices
+• Bulletins from Türkiye's Cyber Security Presidency, in Turkish
+
+PRIVACY
+• No account, no ads
+• Your watchlist and settings stay on your phone
+
+SOURCES
+CISA KEV, CVE.org, NVD, EPSS, EUVD, GitHub Advisory, CISA ICS and Türkiye's Cyber Security Presidency.
+
+Patch Time is independent and is not an official app of these organizations. Information is compiled automatically and may be incomplete, late or wrong. Check the original source before you decide. This product uses the NVD API but is not endorsed or certified by the NVD.
+
+## Kimlik ve beyanlar
+
+- Uygulama kimliği `com.mustafaakalin.yamavakti`; ilk yayından sonra değişmez. İki dilde aynı uygulamadır, yalnızca görünen ad değişir.
+- Kategori: Araçlar (Google Play), Utilities (App Store)
+- Gizlilik: https://yamavakti.mustafaakalin123.workers.dev/privacy (İngilizcesi `/privacy-en`)
+- Veri beyanı Namaz Vakti 1.4.1 ile aynıdır: yalnızca Expo güncelleme denetiminin teknik bilgileri
+- İzin: bildirim (isteğe bağlı)
+- Simge `kaynak/yama.svg`; bütün boylar `python3 kaynak/simge.py`. Telegram resmi: `magaza/telegram.png`

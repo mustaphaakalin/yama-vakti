@@ -2,7 +2,7 @@ import { useFonts } from 'expo-font';
 import { useLocales } from 'expo-localization';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
-import { BackHandler, useColorScheme, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Platform, useColorScheme, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { STRINGS } from './src/i18n';
 import { Kayit } from './src/Kayit';
@@ -50,6 +50,12 @@ function Main() {
     const acik = settings.uyari !== 'kapali';
     uyariKur(acik, t.channel).then((izin) => setUyariRed(acik && !izin), () => {});
   }, [ready, settings.uyari, t]);
+  // Sekme başlığı ve ekran okuyucunun dili, seçilen dile uyar.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    document.title = t.app;
+    document.documentElement.lang = store.lang;
+  }, [t, store.lang]);
   useEffect(() => bildirimDinle(onAc), []);
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
