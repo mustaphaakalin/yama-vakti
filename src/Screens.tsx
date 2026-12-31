@@ -205,8 +205,9 @@ export function Home({ store, akis, durum, yenile, w, sec, setSec, git, onAc }: 
               </T>
             ) : null}
           </View>
-          <View style={{ marginTop: 6 }}>
-            <SureCizgisi w={w} gunler={gunler} bugun={t.today} c={c} />
+          {/* Geniş ekranda çizgi de içerik sütununda kalır; yoksa altındaki yazılardan kopar. */}
+          <View style={[orta, { marginTop: 6 }]}>
+            <SureCizgisi w={Math.min(w, d.en)} gunler={gunler} bugun={t.today} c={c} />
           </View>
           <View style={[s.row, orta, { paddingHorizontal: 20, paddingBottom: 14 }]}>
             <T size={14} color={c.bandSoft}>
