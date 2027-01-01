@@ -59,6 +59,9 @@ LinkedIn'den gelen öneriler (01.01.2027):
 - [x] Sürüm 1.0.0 (3) kapalı testte yayında (01.01.2027)
 - [x] Sürüm 1.0.0 (4) kapalı testte yayında, 32 mağaza görseli yenilendi; testçilere haber verildi (01.01.2027)
 - [ ] Android'de bildirim denemesi (testçilerden)
+- [ ] Bildirim denemesi geçince mağaza açıklamasına satır ekle ("BENİ ETKİLİYOR MU?" / "DOES IT AFFECT YOU?"), üretim başvurusundan önce:
+  - TR: "Bildirimleri aç, izlediğin ürünlerde yeni bir açık çıkınca telefonuna haber gelsin"
+  - EN: "Turn on notifications to hear about new flaws in the products you watch"
 - [x] Herkese açık API v1 (LinkedIn'den gelen öneri): özet, acil, bütün liste, tek CVE, "etkileniyor muyum" sorgusu; iki dilde anlatım; Wazuh betiği, Grafana ve Zabbix tarifleri (01.01.2027)
 - [ ] API: Wazuh tarifini gerçek bir Wazuh 4.x sunucusunda dene; Grafana ve Zabbix tarifleri de denenmedi
 - [x] Debian (DSA, DLA) ve Ubuntu (USN) yamaları: uygulama, CVE sayfaları ve API (`distribution_fixes`), koşullar (01.01.2027)
