@@ -1,7 +1,7 @@
 """Mağaza ekran görüntüleri ve tanıtım görseli: npm run topla && npm run site && python3 kaynak/magaza_gorselleri.py
 "tablet" eklenirse yalnızca tablet görselleri üretilir, telefonunkilere dokunulmaz. Google Play'de aynı takım 7 ve 10 inç için kullanılır.
 Görüntüler dist/ içindeki gerçek uygulamadan ve gerçek veriden alınır; Namaz Vakti ile aynı düzendedir."""
-import base64, io, json, os, re, shutil, subprocess, sys, time
+import base64, datetime, io, json, os, re, shutil, subprocess, sys, time
 from PIL import Image
 from playwright.sync_api import sync_playwright
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
@@ -13,6 +13,9 @@ os.makedirs(H, exist_ok=True)
 srv = subprocess.Popen(['python3', '-m', 'http.server', '8097', '-d', R + 'dist'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 # Durum çubuğundaki saat, ekrandaki "Güncellendi" saatinden az sonradır.
 SAAT = time.strftime('%H:%M', time.gmtime(time.mktime(time.strptime(json.load(open(R + 'dist/veri/akis.json'))['uretim'][:16], '%Y-%m-%dT%H:%M')) - time.timezone + 3 * 3600 + 180))
+# Saat verinin üretildiği ana sabitlenir; yoksa bekleyen veride "Veri eski olabilir" uyarısı görüntüye girer.
+AN = time.strptime(json.load(open(R + 'dist/veri/akis.json'))['uretim'][:16], '%Y-%m-%dT%H:%M')
+AN = datetime.datetime(*AN[:5], tzinfo=datetime.timezone.utc) + datetime.timedelta(minutes=3)
 UST = 56 if TABLET else 150
 KAYIT = 'CVE-2026-149566'; IZLE = {'openssh': '10.6', 'fortios': '7.2.4', 'postgresql': '14.2'}
 T = {'tr': dict(ayar='İzlediklerim', bil='Bildirimler', paket='Paketler', oz='Haftalık özet', ara='Ürün, CVE veya satıcı ara', ne='Ne yapmalı?'),
@@ -28,6 +31,7 @@ with sync_playwright() as p:
         s = {'rol': 'hepsi', 'izlenen': ['OpenSSH', 'FortiOS', 'PostgreSQL'] if izle else [], 'surumler': IZLE if izle else {}, 'settings': {'uyari': 'kapali', 'theme': tema, 'lang': dil}}
         c = b.new_context(viewport={'width': 820, 'height': 1440} if TABLET else {'width': 390, 'height': 790}, device_scale_factor=2 if TABLET else 3, color_scheme='light', timezone_id='Europe/Istanbul')
         c.add_init_script(f"localStorage.setItem('yamavakti.v1',{json.dumps(json.dumps(s))})")
+        c.clock.set_fixed_time(AN)
         q = c.new_page(); q.on('pageerror', lambda e: print('HATA', e)); q.goto('http://localhost:8097'); q.get_by_test_id('satir').first.wait_for(); q.wait_for_timeout(900)
         return q
     def cek(q, ad):
@@ -43,7 +47,7 @@ with sync_playwright() as p:
         q = ac(d); kaydir(q, 'Dün' if d == 'tr' else 'Yesterday', 24); cek(q, d + '1')
         q = ac(d); kayda(q, d); cek(q, d + '2')
         q = ac(d); kayda(q, d); kaydir(q, t['ne'], 24); cek(q, d + '3')
-        q = ac(d, izle=True); tus(q, t['ayar']); q.wait_for_timeout(900); kaydir(q, 'Sürümüne göre' if d == 'tr' else 'For your versions', 2 if TABLET else 24, False); cek(q, d + '4')
+        q = ac(d, izle=True); tus(q, t['ayar']); q.wait_for_timeout(900); kaydir(q, 'Sürümüne göre' if d == 'tr' else 'For your versions', 2 if TABLET else 3, False); cek(q, d + '4')
         q = ac(d); tus(q, t['oz']); cek(q, d + '5')
         q = ac(d); tus(q, t['bil']); q.get_by_text(t['paket'], exact=True).click(); q.wait_for_timeout(700); q.locator('input').first.fill('baileys'); cek(q, d + '6')
         cek(ac(d, tema='dark'), d + '7')
