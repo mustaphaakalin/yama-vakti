@@ -653,7 +653,7 @@ export function IzleScreen({ store, akis, onBack, onAc, onTara }: { store: Store
     const g = dagitimAdi(x.dagitim);
     const y = paketSatirlari(tablo.paket, x.ad, x.dagitim)?.[0];
     if (!y) return [{ ad: x.ad, yazi: t.pkgNone(izlemeAdi(x), g), renk: c.hafta }];
-    const r = paketBak(x.surum!, y[0], x.dagitim);
+    const r = paketBak(x.surum!, y[0], x.dagitim, x.ad);
     return [r === 'yamali' ? { ad: x.ad, yazi: t.pkgOk(izlemeAdi(x), g, y[0], y[1]), renk: c.planla } : r === 'guncelle' ? { ad: x.ad, yazi: t.pkgOld(izlemeAdi(x), g, y[0], y[1], !!y[3]), renk: c.hemen } : { ad: x.ad, yazi: t.pkgUnknown(izlemeAdi(x), g, y[0]), renk: c.hafta }];
   });
   // Birebir ad aranır: "react" izleyen kişiye "react-xyz" paketi için uyarı çıkmaz.

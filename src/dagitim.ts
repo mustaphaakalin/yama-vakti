@@ -72,9 +72,24 @@ const ekBasi = (r: string) => r.replace(/(?:[~+]?(?:ubuntu|deb\d|esm|build)).*$/
 /** Sürümün içinde yazan dağıtım sürümleri. */
 const izler = (d: string, v: string) => [...v.matchAll(d === 'debian' ? /deb(\d+)u/g : /[~+.](\d\d\.(?:04|10))(?!\d)/g)].map((m) => m[1]);
 
+/** İmzalı çekirdeğin kaynak paketi ayrı adla görünür, duyurular asıl paketi yazar: linux-signed-aws → linux-aws, Debian'da linux-signed-amd64 → linux. */
+export const kaynakAd = (p: string) => p.trim().toLowerCase().replace(/^linux-signed(?:-(?:amd64|arm64|i386)$)?/, 'linux');
 export type PaketDurum = 'yamali' | 'guncelle' | 'belirsiz';
-export function paketBak(kurulu: string, duzeltilen: string, dagitim: string): PaketDurum {
-  const v = kurulu.trim().replace(/\+b\d+$/, '');
+/**
+ * Yanlış paketin sürümü mü: "linux" adına yazılmış linux-aws (ABI 1000 ve üstü) ya da hwe çekirdeği, "php8.1" adına yazılmış 8.3.
+ * Sürümü büyük göründüğü için yoksa "yamalı" çıkardı.
+ */
+function baskaPaket(paket: string, [u1, r1]: [string, string], [u2, r2]: [string, string]): boolean {
+  const basla = (u: string, e: string) => u.startsWith(e) && !/^\d/.test(u.slice(e.length));
+  const ek = /\d+(?:\.\d+)*$/.exec(paket)?.[0];
+  if (ek && basla(u2, ek) && !basla(u1, ek)) return true;
+  if (!/^linux(-|$)/.test(paket)) return false;
+  const dal = (u: string) => u.split('.').slice(0, 2).join('.');
+  return dal(u1) !== dal(u2) || parseInt(r1, 10) >= 1000 !== parseInt(r2, 10) >= 1000;
+}
+export function paketBak(kurulu: string, duzeltilen: string, dagitim: string, paket: string): PaketDurum {
+  // Debian'ın imzalı çekirdeğinde 6.1.176-1, "6.1.176+1" diye görünür.
+  const v = kurulu.trim().replace(/\+b\d+$/, '').replace(/\+(?=\d+$)/, /^linux-signed/i.test(paket.trim()) && dagitim.startsWith('debian') ? '-' : '+');
   if (!debMi(v) || !debMi(duzeltilen)) return 'belirsiz';
   const k = debKiyas(v, duzeltilen);
   if (k === 0) return 'yamali';
@@ -84,7 +99,7 @@ export function paketBak(kurulu: string, duzeltilen: string, dagitim: string): P
   const [e2, u2, r2] = debAyir(duzeltilen);
   const iz = izler(ad, r1 || u1);
   // Başka sürümün paketi; dönemi ya da eki eksik yazılmış sürüm de kesin konuşmaya yetmez.
-  if ((iz.length && !iz.includes(no)) || e1 !== e2 || (r2 && !r1)) return 'belirsiz';
+  if ((iz.length && !iz.includes(no)) || e1 !== e2 || (r2 && !r1) || baskaPaket(kaynakAd(paket), [u1, r1], [u2, r2])) return 'belirsiz';
   if (k < 0) return 'guncelle';
   if (iz.includes(no)) return 'yamali';
   // Yalnız dağıtımda yapılan paketlerde (dpkg, snapd) üretici sürümü ayrı yazmaz.
@@ -105,7 +120,7 @@ export function ureticiSurumu(v: string): string | null {
 const TAKMA: Record<string, string[]> = { apache2: ['apache http server', 'http server'], bind9: ['bind', 'bind 9'], 'mysql-8.0': ['mysql server', 'mysql'], tiff: ['libtiff'], exim4: ['exim'], squid3: ['squid'], glibc: ['gnu c library'] };
 /** Paketin CVE kayıtlarında geçebileceği adlar: postgresql-16 → postgresql, php8.3 → php, linux-aws → linux. */
 export function paketAdlari(p: string): string[] {
-  const a = p.trim().toLowerCase();
+  const a = kaynakAd(p);
   const kok = a.startsWith('linux-') ? 'linux' : a.replace(/-?\d+(\.\d+)*$/, '');
   return [...new Set([a, ...(kok.length > 1 ? [kok] : []), ...(TAKMA[a] ?? []), ...(TAKMA[kok] ?? [])])];
 }
@@ -144,7 +159,7 @@ export function paketOzeti(t: PaketTablo, var_: Set<string>): PaketTablo {
   return Object.fromEntries(Object.entries(t).map(([p, x]) => [p, Object.fromEntries(Object.entries(x).map(([d, l]) => [d, l.map((s, i): [PaketSatir, number] => [[s[0], s[1], s[2], s[3], s[4].filter((c) => var_.has(c))], i]).filter(([s, i]) => !i || s[4].length).map(([s]) => s)]))]));
 }
 export const paketSatirlari = (t: PaketTablo | null | undefined, paket: string, dagitim: string): PaketSatir[] | undefined => {
-  const p = paket.trim().toLowerCase();
+  const p = kaynakAd(paket);
   return t && Object.hasOwn(t, p) && Object.hasOwn(t[p], dagitim) ? t[p][dagitim] : undefined;
 };
 export const dagitimlar = (t: PaketTablo) => [...new Set(Object.values(t).flatMap((x) => Object.keys(x)))].sort((a, b) => a.split('-')[0].localeCompare(b.split('-')[0]) || Number(b.split('-')[1]) - Number(a.split('-')[1]));

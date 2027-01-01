@@ -2,7 +2,7 @@
  * Herkese açık API'nin biçimi (/api/v1). Alan adları İngilizcedir ve sözdür: v1 içinde alan eklenebilir,
  * var olan alan silinmez ve anlamı değişmez. Uygulamanın kendi dosyaları (/veri) bu söze dahil değildir.
  */
-import { dagitimAdi, dagitimlar, paketAdlari, paketBak, ureticiSurumu, type PaketSatir, type PaketTablo } from '../src/dagitim';
+import { dagitimAdi, dagitimlar, kaynakAd, paketAdlari, paketBak, ureticiSurumu, type PaketSatir, type PaketTablo } from '../src/dagitim';
 import { destekBak, type DestekUrun } from '../src/destek';
 import { enYuksek } from '../src/oncelik';
 import { SITE } from '../src/suz';
@@ -112,7 +112,7 @@ type DagitimBilgi = { id: string; name: string; package: string; package_version
 
 /** Paket dizini: "ubuntu-24.04|openssh" → satırlar. d: Debian ve Ubuntu'nun kendi destek tarihleri, g: bilinen dağıtımlar. */
 export type PaketKova = { uretim: string; g: string[]; d: DestekUrun[]; u: Record<string, PaketSatir[]> };
-export const paketYeri = (paket: string, dagitim: string) => `${dagitim}|${paket.trim().toLowerCase()}`;
+export const paketYeri = (paket: string, dagitim: string) => `${dagitim}|${kaynakAd(paket)}`;
 export function paketKovalari(t: PaketTablo, uretim: string, destek: DestekUrun[] = []): PaketKova[] {
   const g = dagitimlar(t);
   const d = destek.filter((x) => x.no === 'debian' || x.no === 'ubuntu');
@@ -136,7 +136,7 @@ export function sorgulaPaket(paket: string, surum: string, dagitim: string, p: P
   const kutu = { yamali: { n: 0, yeni: [] as Duyurulu[], eski: [] as Duyurulu[] }, guncelle: { n: 0, yeni: [] as Duyurulu[], eski: [] as Duyurulu[] }, belirsiz: { n: 0, yeni: [] as Duyurulu[], eski: [] as Duyurulu[] } };
   const duyurulu = new Set<string>();
   for (const [s, no, t, pro, cve] of satirlar) {
-    const k = kutu[paketBak(surum, s, dagitim)];
+    const k = kutu[paketBak(surum, s, dagitim, paket)];
     k.n += cve.length;
     const f = { fixed_package_version: s, requires_ubuntu_pro: !!pro, advisory: no, advisory_url: duyuruAdres(no) };
     for (const id of cve) {
@@ -156,7 +156,7 @@ export function sorgulaPaket(paket: string, surum: string, dagitim: string, p: P
   const ilk = satirlar[0];
   const bilgi: DagitimBilgi = {
     id: dagitim, name: dagitimAdi(dagitim), package: paket, package_version: surum, package_found: satirlar.length > 0,
-    latest_security_update: ilk ? { version: ilk[0], advisory: ilk[1], url: duyuruAdres(ilk[1]), date: ilk[2], requires_ubuntu_pro: !!ilk[3], status: ({ yamali: 'installed', guncelle: 'update_available', belirsiz: 'unknown' } as const)[paketBak(surum, ilk[0], dagitim)] } : null,
+    latest_security_update: ilk ? { version: ilk[0], advisory: ilk[1], url: duyuruAdres(ilk[1]), date: ilk[2], requires_ubuntu_pro: !!ilk[3], status: ({ yamali: 'installed', guncelle: 'update_available', belirsiz: 'unknown' } as const)[paketBak(surum, ilk[0], dagitim, paket)] } : null,
     source: ubuntu ? 'ubuntu' : 'debian', license: ubuntu ? 'CC-BY-SA-4.0' : 'CC-BY-4.0',
   };
   return {

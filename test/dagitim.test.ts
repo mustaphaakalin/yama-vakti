@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dagitimAdi, dagitimAnahtar, dagitimOku, debKiyas, debMi, paketAdlari, paketBak, paketOzeti, paketTablosu, ureticiSurumu } from '../src/dagitim';
+import { dagitimAdi, dagitimAnahtar, dagitimOku, debKiyas, debMi, kaynakAd, paketAdlari, paketBak, paketOzeti, paketTablosu, ureticiSurumu } from '../src/dagitim';
 
 test('dpkg sırası (dpkg --compare-versions ile aynı)', () => {
   // Her satır küçükten büyüğe.
@@ -15,7 +15,7 @@ test('dpkg sırası (dpkg --compare-versions ile aynı)', () => {
   assert.equal(debKiyas('1.00-1', '1.0-1'), 0);
 });
 test('Yamalı yalnızca dağıtımın kendi paketinde denir', () => {
-  const b = (v: string, f: string, d = 'ubuntu-24.04') => paketBak(v, f, d);
+  const b = (v: string, f: string, d = 'ubuntu-24.04', p = 'x') => paketBak(v, f, d, p);
   assert.equal(b('1:9.6p1-3ubuntu13.5', '1:9.6p1-3ubuntu13.5'), 'yamali');
   assert.equal(b('1:9.6p1-3ubuntu13.20', '1:9.6p1-3ubuntu13.5'), 'yamali');
   assert.equal(b('1:9.6p1-3ubuntu13', '1:9.6p1-3ubuntu13.5'), 'guncelle');
@@ -25,6 +25,16 @@ test('Yamalı yalnızca dağıtımın kendi paketinde denir', () => {
   assert.equal(b('1:9.2p1-2+deb12u7+b1', '1:9.2p1-2+deb12u7', 'debian-12'), 'yamali');
   assert.equal(b('140.6.0esr-1~deb12u1', '140.5.0esr-1~deb12u1', 'debian-12'), 'yamali');
   assert.equal(b('6.1.180-1', '6.1.176-1', 'debian-12'), 'yamali');
+  // Adı ile sürümü başka paketlerden: büyük sürüm yamalı sayılmaz.
+  assert.equal(b('5.15.0-1080.87', '5.15.0-217.227', 'ubuntu-22.04', 'linux'), 'belirsiz');
+  assert.equal(b('6.8.0-60.63~22.04.1', '5.15.0-217.227', 'ubuntu-22.04', 'linux'), 'belirsiz');
+  assert.equal(b('5.15.0-217.227', '5.15.0-1127.134', 'ubuntu-22.04', 'linux-aws'), 'belirsiz');
+  assert.equal(b('5.15.0-1128.135', '5.15.0-1127.134', 'ubuntu-22.04', 'linux-aws'), 'yamali');
+  assert.equal(b('8.3.6-0ubuntu0.22.04.1', '8.1.2-1ubuntu2.26', 'ubuntu-22.04', 'php8.1'), 'belirsiz');
+  assert.equal(b('141.0+build1-0ubuntu0.22.04.1', '140.0+build1-0ubuntu0.22.04.1', 'ubuntu-22.04', 'firefox'), 'yamali');
+  assert.equal(b('6.1.180+1', '6.1.176-1', 'debian-12', 'linux-signed-amd64'), 'yamali');
+  assert.equal(b('6.1.170+1', '6.1.176-1', 'debian-12', 'linux-signed-amd64'), 'guncelle');
+  assert.equal(b('5.15.0-1080.87', '5.15.0-1127.134', 'ubuntu-22.04', 'linux-signed-aws'), 'guncelle');
   // Sürümü büyük ama başka yerden gelen, eksik yazılan ya da başka dağıtım sürümünün paketi.
   for (const [v, f, d] of [
     ['1.27.0-1~noble', '1.24.0-2ubuntu7.5'], ['1.24.0-3', '1.24.0-2ubuntu7.5'], ['16.12-1.pgdg24.04+1', '16.10-0ubuntu0.24.04.1'], ['8.1.34-1+ubuntu22.04.1+deb.sury.org+1', '8.1.2-1ubuntu2.26', 'ubuntu-22.04'],
@@ -39,6 +49,7 @@ test('Dağıtım adları, paket adları ve üretici sürümü', () => {
   for (const [a, b] of [['Ubuntu 24.04 LTS', 'ubuntu-24.04'], ['debian:12', 'debian-12'], ['debian-12.9', 'debian-12'], ['ubuntu', null], ['ubuntu-24', null], ['rhel-9', null]]) assert.equal(dagitimOku(a!), b);
   assert.ok(paketAdlari('postgresql-16').includes('postgresql') && paketAdlari('linux-aws-6.8').includes('linux') && paketAdlari('php8.1').includes('php') && paketAdlari('apache2').includes('apache http server'));
   assert.deepEqual(['2:4.17.12+dfsg-0+deb12u5', '1:9.6p1-3ubuntu13.5', '140.5.0esr-1~deb12u1'].map(ureticiSurumu), ['4.17.12', '9.6p1', '140.5.0']);
+  assert.deepEqual(['linux-signed-aws', 'linux-signed', 'linux-signed-amd64', 'linux-signed-hwe-6.8', 'openssh'].map(kaynakAd), ['linux-aws', 'linux', 'linux', 'linux-hwe-6.8', 'openssh']);
   assert.ok(!debMi('1.0; rm') && !debMi('a1') && debMi('2.0.13'));
 });
 test('Tablo: aynı açık için yüksek sürüm, eşitlikte Pro olmayan; özet küçülür ama en yeni güncelleme kalır', () => {

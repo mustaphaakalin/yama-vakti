@@ -19,7 +19,7 @@ function paketSonuc(x: Izleme, id: string, t: Tablolar): Sonuc {
   if (!t.paket) return { durum: 'belirsiz' };
   const s = paketSatiri(x, id, t.paket);
   if (s) {
-    const r = paketBak(x.surum!, s[0], x.dagitim!);
+    const r = paketBak(x.surum!, s[0], x.dagitim!, x.ad);
     if (r === 'yamali') return { durum: 'etkilenmiyor', duyuru: s[1] };
     return r === 'guncelle' ? { durum: 'etkileniyor', duzeltilen: s[0], duyuru: s[1], ...(s[3] ? { pro: true } : {}) } : { durum: 'belirsiz' };
   }
