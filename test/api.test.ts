@@ -43,6 +43,17 @@ test('api: sürüm sorgusu ürün adının yazılışına takılmaz, emin olmad�
   const y = sorgula('constructor', '1.0', JSON.parse(JSON.stringify(k[kova('constructor')])));
   assert.equal(y.product_found, false); assert.match(y.note, /does not mean you are safe/);
 });
+test('api: destek bitiş tarihi, açık kaydı olmayan üründe de gelir', () => {
+  const g = kovalar(akis.kayitlar, tablo, akis.uretim, [{ ad: 'PostgreSQL', no: 'postgresql', t: ['postgres'], l: [['14', '2026-11-12', 1, '14.5'], ['18', '2030-11-14', 0, ''], ['9', '', 1, ''], ['20', '', 0, '']] }]);
+  const bak = (ad: string, s: string) => sorgula(ad, s, JSON.parse(JSON.stringify(g[kova(yaz(ad))])), Date.parse('2027-01-01T00:00:00Z'));
+  for (const ad of ['postgresql', 'POSTGRES']) assert.deepEqual(bak(ad, '14.5').support, { branch: '14', end_date: '2026-11-12', ended: true, source: 'endoflife.date', url: 'https://endoflife.date/postgresql' });
+  assert.equal(bak('postgres', '14.5').product_found, false);
+  assert.equal(bak('postgres', '18.1').support!.ended, false);
+  assert.deepEqual([bak('postgres', '9.6').support!.end_date, bak('postgres', '9.6').support!.ended], [null, true]);
+  for (const s of ['20.1', '13.1']) assert.equal(bak('postgres', s).support, null);
+  assert.equal(sorgula('FortiOS', '7.2.4', k[kova('fortios')]).support, null);
+  const { d: _, ...eski } = k[kova('fortios')]; assert.equal(sorgula('FortiOS', '7.2.4', eski).support, null);
+});
 test('api: cve adresi', async () => {
   for (const y of ['/api/v1/cve/CVE-2026-1000', '/api/v1/cve/cve-2026-1000.json']) {
     const { r, v } = await al(y);

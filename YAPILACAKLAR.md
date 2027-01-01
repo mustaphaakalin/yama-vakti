@@ -26,7 +26,7 @@
 
 LinkedIn'den gelen öneriler (01.01.2027):
 
-- [ ] Destek bitiş tarihi: uygulamada İzlediklerim'de var; API'nin sürüm sorgusuna ve sitedeki deneme kutusuna da ekle
+- [x] Destek bitiş tarihi: uygulamada İzlediklerim'de vardı; API'nin sürüm sorgusuna (`support`) ve sitedeki deneme kutusuna da eklendi
 - [ ] Sürüm sorgusunda geçmiş ve iki tarama arasında karşılaştırma (kayıt yalnızca kullanıcının cihazında durmalı)
 - [ ] Yazılım kütüphaneleri (npm, PyPI vb.) için ayrı alan; şimdi "Yazılım" alanının içinde
 - [ ] İzlenen ürünü "internete açık" diye işaretleyip önceliğe katma

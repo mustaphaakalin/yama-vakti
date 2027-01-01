@@ -2,6 +2,7 @@
  * Herkese açık API'nin biçimi (/api/v1). Alan adları İngilizcedir ve sözdür: v1 içinde alan eklenebilir,
  * var olan alan silinmez ve anlamı değişmez. Uygulamanın kendi dosyaları (/veri) bu söze dahil değildir.
  */
+import { destekBak, type DestekUrun } from '../src/destek';
 import { enYuksek } from '../src/oncelik';
 import { SITE } from '../src/suz';
 import { surumSonuc, urunAdlari, yaz, type Surumler, type UrunAralik } from '../src/surum';
@@ -52,10 +53,12 @@ export function ayrinti(k: Kayit, uretim: string) {
 /** Sürüm sorgusu için dizin: ürün adı → o adla geçen kayıtlar. Her istek yalnızca bir kovayı okur. */
 export const KOVA = 256;
 export const kova = (ad: string) => { let h = 0; for (const c of ad) h = (h * 31 + c.codePointAt(0)!) >>> 0; return h % KOVA; };
-export type Kova = { uretim: string; u: Record<string, { k: Satir; a: UrunAralik[] }[]> };
-export function kovalar(l: Ozet[], t: Surumler, uretim: string): Kova[] {
+/** d: adı bu kovaya düşen ürünlerin destek tarihleri; eski kovalarda yoktur. */
+export type Kova = { uretim: string; u: Record<string, { k: Satir; a: UrunAralik[] }[]>; d?: DestekUrun[] };
+export function kovalar(l: Ozet[], t: Surumler, uretim: string, destek: DestekUrun[] = []): Kova[] {
   // Ad kullanıcıdan gelir: "constructor" gibi adlar nesnenin kendi özelliklerine denk gelmesin.
-  const o: Kova[] = Array.from({ length: KOVA }, () => ({ uretim, u: Object.create(null) }));
+  const o: Kova[] = Array.from({ length: KOVA }, () => ({ uretim, u: Object.create(null), d: [] }));
+  for (const x of destek) for (const i of new Set([x.ad, x.no, ...x.t].map((ad) => kova(yaz(ad))))) o[i].d!.push(x);
   for (const k of l) {
     const m = new Map<string, UrunAralik[]>();
     for (const a of t[k.id] ?? []) for (const ad of urunAdlari(a)) if (ad.length > 1) m.set(ad, [...(m.get(ad) ?? []), a]);
@@ -65,7 +68,13 @@ export function kovalar(l: Ozet[], t: Surumler, uretim: string): Kova[] {
 }
 const AGIRLIK: Record<string, number> = { now: 0, this_week: 1, plan: 2, not_urgent: 3 };
 export const SONUC_SINIRI = 200;
-export function sorgula(urun: string, surum: string, v: Kova) {
+/** Üretici desteği; ürün veya sürüm dalı bilinmiyorsa null. */
+function destekBilgi(urun: string, surum: string, l: DestekUrun[], simdi: number) {
+  const x = destekBak(urun, surum, l, simdi);
+  if (!x) return null;
+  return { branch: x.dal, end_date: x.tarih || null, ended: x.bitti, source: 'endoflife.date', url: `https://endoflife.date/${x.no}` };
+}
+export function sorgula(urun: string, surum: string, v: Kova, simdi = Date.now()) {
   const ad = yaz(urun);
   const l = Object.hasOwn(v.u, ad) ? v.u[ad] : [];
   const s = l.map((x) => ({ x, r: surumSonuc(surum, x.a) })).sort((p, q) => AGIRLIK[p.x.k.priority] - AGIRLIK[q.x.k.priority] || (q.x.k.cvss ?? 0) - (p.x.k.cvss ?? 0) || (p.x.k.id < q.x.k.id ? -1 : 1));
@@ -73,6 +82,7 @@ export function sorgula(urun: string, surum: string, v: Kova) {
   const [e, b, h] = [al('etkileniyor'), al('belirsiz'), al('etkilenmiyor')];
   return {
     updated: v.uretim, product: urun, version: surum, product_found: l.length > 0,
+    support: destekBilgi(urun, surum, v.d ?? [], simdi),
     counts: { affected: e.length, unknown: b.length, not_affected: h.length },
     affected: e.slice(0, SONUC_SINIRI).map(({ x, r }) => ({ ...x.k, first_unaffected_version: r.duzeltilen ?? null })),
     unknown: b.slice(0, SONUC_SINIRI).map(({ x }) => x.k),

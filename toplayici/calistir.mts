@@ -204,7 +204,7 @@ const api = `${kok}/api/v1`;
 rmSync(api, { recursive: true, force: true });
 mkdirSync(`${api}/products`, { recursive: true });
 for (const [ad, v] of Object.entries(dosyalar(akis))) writeFileSync(`${api}/${ad}`, JSON.stringify(v));
-kovalar(dizin.map((x) => B.ozet(h.get(x[0])!)), surumler, simdi).forEach((v, i) => writeFileSync(`${api}/products/${i}.json`, JSON.stringify(v)));
+kovalar(dizin.map((x) => B.ozet(h.get(x[0])!)), surumler, simdi, d.destek?.l).forEach((v, i) => writeFileSync(`${api}/products/${i}.json`, JSON.stringify(v)));
 yaz('zararli.json', d.zararli?.l ?? []);
 yaz('destek.json', d.destek?.l ?? []);
 const kutu: Record<string, Kayit>[] = Array.from({ length: DILIM_SAYISI }, () => ({}));

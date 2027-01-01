@@ -2,7 +2,7 @@ import { parcala } from './surum';
 
 /** [sürüm dalı, desteğin bittiği gün veya '', bitti mi (1/0, -1 bilinmiyor), daldaki son sürüm veya ''] */
 export type DestekUrun = { ad: string; no: string; t: string[]; l: [string, string, 1 | 0 | -1, string][] };
-export type Destek = { dal: string; tarih: string; bitti: boolean };
+export type Destek = { no: string; dal: string; tarih: string; bitti: boolean };
 const yaz = (s: string) => s.toLocaleLowerCase('en').replace(/ı/g, 'i').replace(/[\s_\-]+/g, ' ').trim();
 
 /**
@@ -19,7 +19,7 @@ export function destekBak(ad: string, surum: string, l: DestekUrun[] | null, sim
     .filter(({ p }) => p && p.length <= v.length && p.every((y, i) => v[i] === y))
     .sort((p, q) => q.p!.length - p.p!.length)[0]?.x;
   if (!dal) return null;
-  const [no, tarih, bitti] = dal;
-  if (tarih) return { dal: no, tarih, bitti: Date.parse(`${tarih}T23:59:59Z`) < simdi };
-  return bitti === 1 ? { dal: no, tarih: '', bitti: true } : null;
+  const [dalAdi, tarih, bitti] = dal;
+  if (tarih) return { no: u.no, dal: dalAdi, tarih, bitti: Date.parse(`${tarih}T23:59:59Z`) < simdi };
+  return bitti === 1 ? { no: u.no, dal: dalAdi, tarih: '', bitti: true } : null;
 }

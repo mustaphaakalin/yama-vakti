@@ -69,12 +69,13 @@ TR = f'''<p>Yama Vakti’nin verisini kendi aracında kullanman için. Ücretsiz
  [bag('/api/v1/urgent.json'), '“Hemen” ve “Bu hafta” kayıtları. Çoğu iş için bu yeter.'],
  [bag('/api/v1/vulnerabilities.json'), 'Listedeki bütün kayıtlar (yaklaşık 2 MB).'],
  [c('/api/v1/cve/{id}'), 'Tek kaydın tamamı: etkilenen ve düzeltilen sürümler, çözüm, geçici önlem, duyurular.'],
- [c('/api/v1/check?product=…&version=…'), 'Bu sürüm etkileniyor mu?'],
+ [c('/api/v1/check?product=…&version=…'), 'Bu sürüm etkileniyor mu, üretici desteği ne zaman bitiyor?'],
  [bag('/api/v1/index.json'), 'Adresler ve kaynakların durumu.']])}
 <h2 id="check">Etkileniyor muyum?</h2>
 {dene('Ürün', 'Sürüm', 'Dene')}
 {pre(f'curl "{U}/check?product=OpenSSH&version=10.6"')}
 <p>Ürün adı CVE kaydında geçtiği gibi yazılır; büyük-küçük harf fark etmez. Üç sonuç vardır: {c('affected')} (etkileniyor), {c('unknown')} (belirlenemedi) ve {c('not_affected')} (etkilenmiyor; yalnızca sayısı verilir). Etkilenen kayıttaki {c('first_unaffected_version')}, etkilenmeyen ilk sürümdür. En fazla 200 kayıt listelenir, sayılar tamdır; liste kesildiyse {c('truncated')} {c('true')} olur.</p>
+<p>{c('support')}, sürümün üretici desteğidir: {c('end_date')} bittiği veya biteceği gün, {c('ended')} bitip bitmediği. Örneğin PostgreSQL 14.5 ile dene. Tarihler <a href="https://endoflife.date">endoflife.date</a>’ten gelir; ücretli uzatılmış destek hesaba katılmaz. Ürün veya sürüm orada yoksa {c('null')} olur.</p>
 <div class="uyari"><strong>Boş sonuç “güvendesin” demek değildir.</strong> Yalnızca son 14 günün kayıtlarına ve son 45 günde saldırılarda kullanılanlara bakılır. Dağıtımların (Red Hat, Debian, Ubuntu) eski sürüme taşıdığı yamalar hesaba katılmaz. Bütün sistemini taramak için bir zafiyet tarayıcısı kullan.</div>
 <h2>Bir kayıt</h2>
 {pre(ORNEK)}
@@ -116,12 +117,13 @@ EN = f'''<p>Use the data of Patch Time (Yama Vakti in Turkish) in your own tools
  [bag('/api/v1/urgent.json'), 'The “Now” and “This week” records. Enough for most uses.'],
  [bag('/api/v1/vulnerabilities.json'), 'Every record on the list (about 2 MB).'],
  [c('/api/v1/cve/{id}'), 'One full record: affected and fixed versions, solution, workaround, advisories.'],
- [c('/api/v1/check?product=…&version=…'), 'Is this version affected?'],
+ [c('/api/v1/check?product=…&version=…'), 'Is this version affected, and when does vendor support end?'],
  [bag('/api/v1/index.json'), 'The addresses and the state of the sources.']])}
 <h2 id="check">Am I affected?</h2>
 {dene('Product', 'Version', 'Try it')}
 {pre(f'curl "{U}/check?product=OpenSSH&version=10.6"')}
 <p>Write the product name as it appears in CVE records; upper and lower case do not matter. There are three results: {c('affected')}, {c('unknown')} and {c('not_affected')} (count only). On an affected record, {c('first_unaffected_version')} is the first version without the flaw. At most 200 records are listed while the counts are complete; {c('truncated')} is {c('true')} when the list is cut.</p>
+<p>{c('support')} is the vendor support of that version: {c('end_date')} is the day it ends or ended, {c('ended')} whether it is over. Try PostgreSQL 14.5, for example. Dates come from <a href="https://endoflife.date">endoflife.date</a>; paid extended support is not considered. It is {c('null')} when the product or version is not listed there.</p>
 <div class="uyari"><strong>An empty result does not mean you are safe.</strong> Only records from the last 14 days, and flaws exploited in the last 45 days, are checked. Fixes that distributions (Red Hat, Debian, Ubuntu) backport to older versions are not taken into account. Use a vulnerability scanner to check your whole system.</div>
 <h2>A record</h2>
 {pre(ORNEK)}

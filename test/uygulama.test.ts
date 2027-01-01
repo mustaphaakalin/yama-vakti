@@ -71,7 +71,7 @@ test('Destek: yalnızca ad birebir ve dal kesinse konuşur', () => {
     { ad: 'FortiOS', no: 'fortios', t: [], l: [['7.2', '2026-09-30', 1, ''], ['7', '2030-01-01', 0, ''], ['7.6', '2030-01-25', 0, '']] },
     { ad: 'Microsoft Windows', no: 'windows', t: [], l: [['11-24h2-e', '2027-10-12', 0, '']] },
   ];
-  assert.deepEqual(destekBak('fortios', '7.2.4', l, simdi), { dal: '7.2', tarih: '2026-09-30', bitti: true });
+  assert.deepEqual(destekBak('fortios', '7.2.4', l, simdi), { no: 'fortios', dal: '7.2', tarih: '2026-09-30', bitti: true });
   assert.equal(destekBak('FortiOS', '7.6.1', l, simdi)!.bitti, false);
   assert.equal(destekBak('FortiOS', '7.20.1', l, simdi)!.dal, '7');
   assert.equal(destekBak('Forti', '7.2.4', l, simdi), null);
