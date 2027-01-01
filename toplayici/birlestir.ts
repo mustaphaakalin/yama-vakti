@@ -144,7 +144,7 @@ export function surumTablosu(h: Havuz, idler: string[]): Surumler {
   }
   return o;
 }
-const ozet = (k: Kayit): Ozet => ({
+export const ozet = (k: Kayit): Ozet => ({
   id: k.id, baslik: k.baslik, urun: urunAdi(k), tarih: olayTarihi(k), oncelik: k.oncelik, nedenler: k.nedenler, roller: k.roller, kaynaklar: k.kaynaklar,
   ...(k.cvss.length ? { cvss: enYuksek(k)!.puan } : {}),
   ...(k.epss ? { epss: k.epss.olasilik } : {}),

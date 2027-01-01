@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Patch Time API</title><meta name="description" content="Use the vulnerability data in your own tools: a free JSON API with Wazuh, Grafana and Zabbix examples."><link rel="canonical" href="https://yamavakti.com/api-en"><link rel="alternate" hreflang="tr" href="https://yamavakti.com/api"><link rel="alternate" hreflang="en" href="https://yamavakti.com/api-en"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/simge.svg"><link rel="apple-touch-icon" href="/simge-180.png"><style>body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:0 auto;padding:24px 18px 64px;line-height:1.6;color:#0F2A2E;background:#fff}h1{font-size:1.7rem;line-height:1.2;margin-bottom:4px}h2{font-size:1.25rem;margin-top:40px;color:#0B5C66}h3{font-size:1.02rem;margin:26px 0 4px}a{color:#0B5C66}.meta{color:#526A6E;font-size:.9rem}pre{background:#E8F1F2;border-radius:12px;padding:14px;overflow-x:auto;font-size:.84rem;line-height:1.5}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}pre code{font-size:1em;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid #D5E2E3}.kay{overflow-x:auto}.alan td:first-child code,.genis code{overflow-wrap:normal;white-space:nowrap}.adres td:first-child{width:46%}.genis table{min-width:640px}.genis td:last-child code{white-space:normal}.uyari{background:#FBEFE6;border-radius:12px;padding:12px 16px}</style></head><body><h1>Patch Time API</h1><p class="meta"><a href="/api" lang="tr">Türkçe</a> · <a href="/">yamavakti.com</a></p>
+<p>Use the data of Patch Time (Yama Vakti in Turkish) in your own tools. Free, with no account or key. Responses are JSON and the data is refreshed every 15 minutes.</p>
+<pre tabindex="0"><code>curl https://yamavakti.com/api/v1/summary.json</code></pre>
+<h2>Addresses</h2>
+<div class="kay adres"><table><tr><th>Address</th><th>What it returns</th></tr><tr><td><a href="/api/v1/summary.json"><code>/api/v1/summary.json</code></a></td><td>Counts: how many flaws are urgent, how many deadlines fall within seven days. For monitoring tools.</td></tr><tr><td><a href="/api/v1/urgent.json"><code>/api/v1/urgent.json</code></a></td><td>The “Now” and “This week” records. Enough for most uses.</td></tr><tr><td><a href="/api/v1/vulnerabilities.json"><code>/api/v1/vulnerabilities.json</code></a></td><td>Every record on the list (about 2 MB).</td></tr><tr><td><code>/api/v1/cve/{id}</code></td><td>One full record: affected and fixed versions, solution, workaround, advisories.</td></tr><tr><td><code>/api/v1/check?product=…&amp;version=…</code></td><td>Is this version affected?</td></tr><tr><td><a href="/api/v1/index.json"><code>/api/v1/index.json</code></a></td><td>The addresses and the state of the sources.</td></tr></table></div>
+<h2>Am I affected?</h2>
+<pre tabindex="0"><code>curl "https://yamavakti.com/api/v1/check?product=OpenSSH&amp;version=10.6"</code></pre>
+<p>Write the product name as it appears in CVE records; upper and lower case do not matter. There are three results: <code>affected</code>, <code>unknown</code> and <code>not_affected</code> (count only). On an affected record, <code>first_unaffected_version</code> is the first version without the flaw.</p>
+<div class="uyari"><strong>An empty result does not mean you are safe.</strong> Only records from the last 14 days, and flaws exploited in the last 45 days, are checked. Fixes that distributions (Red Hat, Debian, Ubuntu) backport to older versions are not taken into account. Use a vulnerability scanner to check your whole system.</div>
+<h2>A record</h2>
+<pre tabindex="0"><code>{
+  "id": "CVE-2026-149566",
+  "title": "VMware vCenter sendmail authenticated command-injection vulnerability",
+  "product": "VMware vCenter",
+  "date": "2026-12-30",
+  "priority": "now",
+  "reasons": ["cisa_kev", "euvd_exploited", "cisa_ssvc_active", "cvss_7"],
+  "exploited": true,
+  "ransomware": false,
+  "cvss": 7.2,
+  "severity": "high",
+  "epss": 0.022,
+  "cisa_due_date": "2027-01-02",
+  "fields": ["system"],
+  "sources": ["cisa_kev", "euvd", "cve.org", "nvd", "epss"],
+  "url": "https://yamavakti.com/#CVE-2026-149566"
+}</code></pre>
+<div class="kay alan"><table><tr><th>Field</th><th>Meaning</th></tr><tr><td><code>priority</code></td><td><code>now</code>, <code>this_week</code>, <code>plan</code>, <code>not_urgent</code></td></tr><tr><td><code>reasons</code></td><td>Why it has that priority. Used in attacks: <code>cisa_kev</code>, <code>euvd_exploited</code>, <code>cisa_ssvc_active</code>. Used by ransomware: <code>ransomware</code>. Reported by Türkiye’s Cyber Security Presidency: <code>sgb_bulletin</code>. Thresholds: <code>epss_50</code>, <code>epss_10</code>, <code>critical_poc</code>, <code>poc_automatable</code>, <code>critical_automatable</code>, <code>cvss_7</code>. Others: <code>not_scored</code>, <code>below_thresholds</code>.</td></tr><tr><td><code>date</code></td><td>The day the flaw became news: publication or entry into the CISA catalog</td></tr><tr><td><code>epss</code></td><td>Chance of exploitation within 30 days, from 0 to 1</td></tr><tr><td><code>cisa_due_date</code></td><td>CISA’s patch deadline; binding for US federal agencies</td></tr><tr><td><code>fields</code></td><td><code>system</code>, <code>software</code>, <code>network</code>, <code>hardware</code></td></tr><tr><td><code>null</code></td><td>Not known</td></tr></table></div>
+<h2>Wazuh</h2>
+<p>Raises a Wazuh alert when a new urgent flaw appears. For Wazuh 4.x; version 5.x uses a different rule format.</p>
+<h3>1. Download the script to the manager</h3>
+<pre tabindex="0"><code>curl -o /var/ossec/wodles/yamavakti-wazuh.py https://yamavakti.com/ornek/yamavakti-wazuh.py
+chown root:wazuh /var/ossec/wodles/yamavakti-wazuh.py
+chmod 750 /var/ossec/wodles/yamavakti-wazuh.py</code></pre>
+<p><a href="/ornek/yamavakti-wazuh.py">Read it</a> before you run it; it is one short file.</p>
+<h3>2. Add this to <code>/var/ossec/etc/ossec.conf</code></h3>
+<pre tabindex="0"><code>&lt;wodle name="command"&gt;
+  &lt;disabled&gt;no&lt;/disabled&gt;
+  &lt;tag&gt;yamavakti&lt;/tag&gt;
+  &lt;command&gt;/var/ossec/framework/python/bin/python3 /var/ossec/wodles/yamavakti-wazuh.py --products "linux,openssh,fortios"&lt;/command&gt;
+  &lt;interval&gt;1h&lt;/interval&gt;
+  &lt;ignore_output&gt;no&lt;/ignore_output&gt;
+  &lt;run_on_start&gt;yes&lt;/run_on_start&gt;
+  &lt;timeout&gt;60&lt;/timeout&gt;
+&lt;/wodle&gt;</code></pre>
+<p>Put your own products in <code>--products</code>. Without it, every urgent record is sent.</p>
+<h3>3. Create <code>/var/ossec/etc/rules/yamavakti_rules.xml</code></h3>
+<pre tabindex="0"><code>&lt;group name="yamavakti,"&gt;
+  &lt;rule id="100900" level="3"&gt;
+    &lt;decoded_as&gt;json&lt;/decoded_as&gt;
+    &lt;field name="yamavakti.id"&gt;\.+&lt;/field&gt;
+    &lt;description&gt;Yama Vakti: $(yamavakti.id) $(yamavakti.product)&lt;/description&gt;
+  &lt;/rule&gt;
+  &lt;rule id="100901" level="7"&gt;
+    &lt;if_sid&gt;100900&lt;/if_sid&gt;
+    &lt;field name="yamavakti.priority"&gt;^this_week$&lt;/field&gt;
+    &lt;description&gt;Yama Vakti, this week: $(yamavakti.id) $(yamavakti.product)&lt;/description&gt;
+  &lt;/rule&gt;
+  &lt;rule id="100902" level="12"&gt;
+    &lt;if_sid&gt;100900&lt;/if_sid&gt;
+    &lt;field name="yamavakti.priority"&gt;^now$&lt;/field&gt;
+    &lt;description&gt;Yama Vakti, now: $(yamavakti.id) $(yamavakti.product)&lt;/description&gt;
+  &lt;/rule&gt;
+&lt;/group&gt;</code></pre>
+<p>Change the rule numbers if you already use them, then restart with <code>systemctl restart wazuh-manager</code>.</p>
+<h2>Grafana</h2>
+<p>Install Grafana’s <a href="https://grafana.com/grafana/plugins/yesoreyeram-infinity-datasource/">Infinity</a> data source. In a new panel choose Type: JSON, Parser: Frontend, Source: URL.</p>
+<div class="kay genis"><table><tr><th>Panel</th><th>URL</th><th>Rows/Root</th><th>Columns</th></tr><tr><td>Urgent flaws table</td><td><code>https://yamavakti.com/api/v1/urgent.json</code></td><td><code>items</code></td><td><code>id</code>, <code>product</code>, <code>priority</code>, <code>cvss</code>, <code>cisa_due_date</code></td></tr><tr><td>Number</td><td><code>https://yamavakti.com/api/v1/summary.json</code></td><td>empty</td><td><code>now</code>, <code>this_week</code>, <code>cisa_due_7_days</code></td></tr></table></div>
+<h2>Zabbix</h2>
+<p>Create an item of type “HTTP agent”: URL <code>https://yamavakti.com/api/v1/summary.json</code>, interval <code>15m</code>, type “Text”. For each number add a dependent item with a JSONPath preprocessing step: <code>$.now</code>, <code>$.new_now_24h</code> or <code>$.cisa_due_7_days</code>. For example, trigger when <code>$.new_now_24h</code> is above 0.</p>
+<h2>Rules</h2>
+<ul><li><strong>Frequency:</strong> do not ask more often than every 15 minutes; the data does not change faster. <code>/cve/</code> and <code>/check</code> share 100,000 requests a day across all users and return an error after that. To check many products, download <code>vulnerabilities.json</code>.</li><li><strong>Stability:</strong> new fields may be added to v1; existing fields are not removed and keep their meaning.</li><li><strong>Attribution:</strong> if you publish the data, link to yamavakti.com and to the sources in the record’s <code>sources</code> field. The sources’ own terms apply.</li><li><strong>Privacy:</strong> we do not record the product and version you ask about. <a href="/privacy-en">Privacy policy</a></li><li><strong>No warranty:</strong> information is compiled automatically; check the original source before you decide. <a href="/terms-en">Terms of use</a></li></ul>
+<p>Our address for questions and suggestions is in the <a href="/privacy-en">privacy policy</a>.</p>
+</body></html>

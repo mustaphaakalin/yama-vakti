@@ -12,7 +12,17 @@ export type Sonuc = { durum: 'etkileniyor' | 'etkilenmiyor' | 'belirsiz'; duzelt
 const ON = /^(alpha|beta|rc|pre|preview|dev|snapshot|canary|nightly)$/;
 const temiz = (s: string) => s.trim().toLowerCase().replace(/^(v|version|ver)\.?\s*(?=\d)/, '');
 /** "7.4.3", "v1.2-rc1", "8.0 U3n", "10.0.19045.1" okunur; "tüm sürümler" gibi sözler okunmaz (null). */
-export function parcala(s: string): (number | string)[] | null {
+export function parcala(s: string): readonly (number | string)[] | null {
+  const e = okunan.get(s);
+  if (e !== undefined) return e;
+  // Aynı sınırlar yüzlerce kayıtta geçer; API'de istek başına işlemci süresi kısıtlıdır.
+  if (okunan.size > 20000) okunan.clear();
+  const r = coz(s);
+  okunan.set(s, r);
+  return r;
+}
+const okunan = new Map<string, readonly (number | string)[] | null>();
+function coz(s: string): (number | string)[] | null {
   const t = temiz(s).replace(/\+.*$/, '');
   if (!/^\d[\da-z._ \-]*$/.test(t) || t.length > 40) return null;
   // "1.0b2" beta, "1.1.1b" ise OpenSSL'deki gibi sonraki yamadır: harfin ardından sayı gelmesine bakılır.
@@ -20,13 +30,13 @@ export function parcala(s: string): (number | string)[] | null {
   // Çok uzun kelime (ör. "7 before") sürüm değil, cümledir.
   return p.some((x) => typeof x === 'string' && x.length > 8) || p.some((x) => typeof x === 'string' && /^(before|and|to|or|all|prior|through|up|x)$/.test(x)) ? null : p;
 }
-export function kiyas(a: (number | string)[], b: (number | string)[]): number {
+/** Eksik sayı sıfırdır (1.2 = 1.2.0); ön sürüm eki küçük (1.2-rc1 < 1.2), öbür ekler büyüktür (8.0 U3 > 8.0). */
+const d = (z: number | string | undefined) => (typeof z === 'number' ? 1 : z === undefined ? 0 : ON.test(z) ? -1 : 0.5);
+export function kiyas(a: readonly (number | string)[], b: readonly (number | string)[]): number {
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
     const x = a[i];
     const y = b[i];
     if (x === y) continue;
-    // Eksik sayı sıfırdır (1.2 = 1.2.0); ön sürüm eki küçük (1.2-rc1 < 1.2), öbür ekler büyüktür (8.0 U3 > 8.0).
-    const d = (z: number | string | undefined) => (typeof z === 'number' ? 1 : z === undefined ? 0 : ON.test(z) ? -1 : 0.5);
     if (typeof x === 'number' && typeof y === 'number') return x - y;
     if (typeof x === 'string' && typeof y === 'string') return d(x) !== d(y) ? d(x) - d(y) : x < y ? -1 : 1;
     if (x === undefined && y === 0) continue;
@@ -88,49 +98,58 @@ export function araliklar(a: any): UrunAralik {
   if (!v.length || (!o.a.length && v.some((x: any) => x.versionType === 'git'))) o.eksik = 1;
   return o;
 }
-const onek = (v: (number | string)[], s: string) => {
+const onek = (v: readonly (number | string)[], s: string) => {
   const p = parcala(s.replace(/\.\*$/, ''));
   return !!p && p.every((x, i) => (v[i] ?? 0) === x);
 };
-function icinde(v: (number | string)[], [, bas, ust, ustD]: Aralik): boolean {
+function icinde(v: readonly (number | string)[], [, bas, ust, ustD]: Aralik): boolean {
   if (bas && kiyas(v, parcala(bas)!) < 0) return false;
   if (ust && ust !== '*') return ust.endsWith('.*') ? kiyas(v, parcala(ust.slice(0, -2))!) < 0 : kiyas(v, parcala(ust)!) < 0;
   if (ustD && ustD !== '*') return ustD.endsWith('.*') ? onek(v, ustD) || (!!bas && kiyas(v, parcala(ustD.slice(0, -2))!) < 0) : kiyas(v, parcala(ustD)!) <= 0;
   return true;
 }
-const yaz = (s: string) => s.toLocaleLowerCase('en').replace(/ı/g, 'i').replace(/[\s_\-]+/g, ' ').trim();
+export const yaz = (s: string) => s.toLocaleLowerCase('en').replace(/ı/g, 'i').replace(/[\s_\-]+/g, ' ').trim();
 /** Ürün adı birebir aranır: "react" yazan kişiye "React Router" açığı için etkileniyorsun denmez. */
 export function urunMu(ad: string, x: UrunAralik): boolean {
   const a = yaz(ad);
+  return a.length > 1 && urunAdlari(x).includes(a);
+}
+/** Bir ürünün sorulabileceği adlar: "FortiOS", "Fortinet FortiOS". API dizini de bu adlarla kurulur. */
+export function urunAdlari(x: Pick<UrunAralik, 's' | 'u'>): string[] {
   const s = yaz(x.s);
   const u = yaz(x.u);
   const kisa = s && u.startsWith(`${s} `) ? u.slice(s.length + 1) : u;
-  const adlar = [u, kisa, `${s} ${u}`.trim(), ...u.split(/ ?[,/] ?/).flatMap((p) => [p, `${s} ${p}`.trim()])];
-  return a.length > 1 && adlar.includes(a);
+  return [...new Set([u, kisa, `${s} ${u}`.trim(), ...u.split(/ ?[,/] ?/).flatMap((p) => [p, `${s} ${p}`.trim()])])];
 }
-function tekUrun(v: (number | string)[], x: UrunAralik): Sonuc {
+function tekUrun(v: readonly (number | string)[], x: UrunAralik): Sonuc {
   const e = x.a.filter((r) => r[0] === 1);
   const uyan = e.filter((r) => icinde(v, r));
   // Üst sınır "*" değilse, etkilenmeyen ilk sürümdür.
   const sinir = e.map((r) => r[2]).filter((s) => s && !s.includes('*'));
-  const dahaYeni = sinir.filter((s) => kiyas(parcala(s)!, v) > 0).sort((p, q) => kiyas(parcala(p)!, parcala(q)!))[0];
-  const duzeltilen = dahaYeni ?? x.a.filter((r) => r[0] === 0 && r[1] && kiyas(parcala(r[1])!, v) > 0).map((r) => r[1]).sort((p, q) => kiyas(parcala(p)!, parcala(q)!))[0];
+  const enKucuk = (l: string[]) => l.reduce<string | undefined>((m, s) => (kiyas(parcala(s)!, v) > 0 && (!m || kiyas(parcala(s)!, parcala(m)!) < 0) ? s : m), undefined);
+  const sonuc = (): Sonuc => {
+    const duzeltilen = enKucuk(sinir) ?? enKucuk(x.a.filter((r) => r[0] === 0 && r[1]).map((r) => r[1]));
+    return { durum: 'etkileniyor', ...(duzeltilen ? { duzeltilen } : {}) };
+  };
   if (x.a.some((r) => r[0] === 0 && icinde(v, r))) return { durum: uyan.length ? 'belirsiz' : 'etkilenmiyor' };
   if (uyan.length) {
     // Bazı kayıtlar her dalı "0'dan" başlatır (< 26.0.8 ve < 25.0.15). Kendi dalının düzeltmesini almış sürüm için kesin konuşulmaz.
     const dal = sinir.some((s) => { const p = parcala(s)!; return p.length > 1 && kiyas(v, p) >= 0 && p.slice(0, -1).every((y, i) => (v[i] ?? 0) === y); });
-    return dal ? { durum: 'belirsiz' } : { durum: 'etkileniyor', ...(duzeltilen ? { duzeltilen } : {}) };
+    return dal ? { durum: 'belirsiz' } : sonuc();
   }
   if (x.eksik) return { durum: 'belirsiz' };
-  if (x.v === 'e') return { durum: 'etkileniyor', ...(duzeltilen ? { duzeltilen } : {}) };
+  if (x.v === 'e') return sonuc();
   if (x.v === 'h') return { durum: 'etkilenmiyor' };
   // Kayıt aralık dışını tanımlamıyorsa yalnızca bütün üst sınırları geçmiş sürüm temiz sayılır.
   const gecti = e.length > 0 && e.every((r) => (r[2] || r[3]) && !`${r[2]}${r[3]}`.includes('*') && !(r[1] && r[1] === r[3]) && kiyas(v, parcala(r[2] || r[3])!) >= 0);
   return { durum: gecti ? 'etkilenmiyor' : 'belirsiz' };
 }
 export function surumBak(ad: string, surum: string, l: UrunAralik[] | undefined): Sonuc {
+  return surumSonuc(surum, (l ?? []).filter((x) => urunMu(ad, x)));
+}
+/** Ürünü önceden eşlenmiş girdiler için. */
+export function surumSonuc(surum: string, u: UrunAralik[]): Sonuc {
   const v = parcala(surum);
-  const u = (l ?? []).filter((x) => urunMu(ad, x));
   if (!v || !u.length) return { durum: 'belirsiz' };
   const s = u.map((x) => tekUrun(v, x));
   return s.find((x) => x.durum === 'etkileniyor') ?? s.find((x) => x.durum === 'belirsiz') ?? s[0];

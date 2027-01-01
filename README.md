@@ -36,6 +36,15 @@ Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme c
 
 Microsoft, Cisco ve Fortinet'in kendi beslemeleri kullanılmaz: koşulları yeniden yayına izin vermiyor. Çözüm metni ve duyuru bağlantısı, üreticinin CVE kaydına yazdığından alınır.
 
+## API
+
+Herkese açık, anahtarsız: `/api/v1`. Anlatım `web/api.html` ve `web/api-en.html` (`python3 kaynak/api_sayfasi.py` üretir).
+
+- `sunucu/bicim.ts`: biçim ve alan adları. v1'den alan silinmez, anlamı değişmez; `/veri` bu söze dahil değildir.
+- `summary.json`, `urgent.json`, `vulnerabilities.json`: durağan dosya, toplayıcı yazar.
+- `sunucu/api.ts`: sitenin tek sunucu kodu; yalnızca `/api/v1/cve/*` ve `/api/v1/check` yollarında çalışır (ücretsiz planda günde 100.000 istek, istek başına 10 ms işlemci).
+- `products/*.json`: sürüm sorgusunun ürün dizini, 256 kova.
+
 ## Veriyi doğrulamak
 
 Yayımlanan her veri dosyası, bu depodaki iş akışından çıktığını gösteren bir GitHub imzası (Sigstore) taşır. Doğrulamak için:

@@ -51,9 +51,7 @@
 - [ ] Kapalı test: en az 12 kişi katılınca 14 gün sayılır; sonra üretim başvurusu
 - [x] Sürüm 1.0.0 (3) kapalı testte yayında (01.01.2027)
 - [ ] Android'de bildirim denemesi (testçilerden)
-- [ ] Herkese açık API (LinkedIn'den gelen öneri, 01.01.2027): adresleri sabitle (/api/v1), alanları anlatan sayfa (iki dilde), kullanım koşulları, kaynakların yeniden kullanım şartları, istek sınırı ve önbellek
-  - [ ] "Etkileniyor muyum": ürün ve sürüm gönderilince sonuç (src/surum.ts hazır; istek başına çalışan Worker gerekir)
-  - [ ] Dağıtım yaması: Red Hat var; Debian ve Ubuntu eklenebilir mi, koşulları neler
-  - [ ] Kesin çözüm ve geçici çözüm ayrı alanlarda
-  - [ ] Zabbix, Grafana ve Wazuh için hazır örnek ve kısa kurulum anlatımı
+- [x] Herkese açık API v1 (LinkedIn'den gelen öneri): özet, acil, bütün liste, tek CVE, "etkileniyor muyum" sorgusu; iki dilde anlatım; Wazuh betiği, Grafana ve Zabbix tarifleri (01.01.2027)
+- [ ] API: Wazuh tarifini gerçek bir Wazuh 4.x sunucusunda dene; Grafana ve Zabbix tarifleri de denenmedi
+- [ ] API: Debian ve Ubuntu dağıtım yamaları (Red Hat var), önce koşullarına bak
 - [ ] Reklam eklenirse: yeni sürüm, reklam ve veri güvenliği beyanı, gizlilik metni, izin ekranı, kaynakların ticari kullanım koşulları

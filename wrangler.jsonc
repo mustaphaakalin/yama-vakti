@@ -1,10 +1,12 @@
 {
-  // Yalnızca statik dosya: çalışan sunucu kodu yok. dist/ klasörünü "npm run site" üretir.
+  // Durağan site. Tek sunucu kodu API'nin iki sorgusudur (sunucu/api.ts); yalnızca aşağıdaki yollarda çalışır ve günde 100.000 istek ücretsizdir.
+  // Kota dolarsa yalnızca o iki yol 429 verir. dist/ klasörünü "npm run site" üretir.
   // yamavakti.com ve www, Cloudflare panelinden bağlıdır (Workers > yamavakti > Domains).
   // workers.dev adresi açık kalır: eski bağlantılar ve güncellenmemiş uygulamalar oradan okur.
   "name": "yamavakti",
+  "main": "./sunucu/api.ts",
   "workers_dev": true,
   "preview_urls": true,
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/v1/cve/*", "/api/v1/check", "/api/v1/check/"] }
 }

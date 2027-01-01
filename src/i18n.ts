@@ -251,6 +251,8 @@ const tr = {
   hideDone: 'Tamamlananları gizle',
   // RSS
   rssUrl: 'https://yamavakti.com/rss.xml',
+  apiUrl: 'https://yamavakti.com/api',
+  apiHelp: 'Veriyi Wazuh, Grafana, Zabbix veya kendi aracında kullanmak için API:',
   rssHelp: 'RSS okuyucusu veya güvenlik ekibinin aracı için akış adresi. “Hemen” ve “Bu hafta” kayıtlarıyla SGB bildirimlerini içerir.',
   rssDesc: 'Öncelikli güvenlik açıkları ve SGB bildirimleri. Bilgiler otomatik derlenir; karar vermeden kaynağın aslını incele.',
   // Uyarı metinleri
@@ -491,6 +493,8 @@ const en: Strings = {
   showDone: (n) => `Show done (${n})`,
   hideDone: 'Hide done',
   rssUrl: 'https://yamavakti.com/rss-en.xml',
+  apiUrl: 'https://yamavakti.com/api-en',
+  apiHelp: 'API for using the data in Wazuh, Grafana, Zabbix or your own tools:',
   rssHelp: 'Feed address for an RSS reader or your security team’s tools. It carries the “Now” and “This week” records.',
   rssDesc: 'Priority security flaws. Compiled automatically; check the original source before you decide.',
   channel: 'Vulnerability alerts',

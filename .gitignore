@@ -49,3 +49,5 @@ xcode.log
 /web/cve
 /web/sitemap.xml
 /imza
+/web/api/
+/.wrangler/

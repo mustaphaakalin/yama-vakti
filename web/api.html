@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Yama Vakti API</title><meta name="description" content="Güvenlik açığı verisini kendi aracında kullan: ücretsiz JSON API, Wazuh, Grafana ve Zabbix örnekleri."><link rel="canonical" href="https://yamavakti.com/api"><link rel="alternate" hreflang="tr" href="https://yamavakti.com/api"><link rel="alternate" hreflang="en" href="https://yamavakti.com/api-en"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/simge.svg"><link rel="apple-touch-icon" href="/simge-180.png"><style>body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:0 auto;padding:24px 18px 64px;line-height:1.6;color:#0F2A2E;background:#fff}h1{font-size:1.7rem;line-height:1.2;margin-bottom:4px}h2{font-size:1.25rem;margin-top:40px;color:#0B5C66}h3{font-size:1.02rem;margin:26px 0 4px}a{color:#0B5C66}.meta{color:#526A6E;font-size:.9rem}pre{background:#E8F1F2;border-radius:12px;padding:14px;overflow-x:auto;font-size:.84rem;line-height:1.5}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}pre code{font-size:1em;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid #D5E2E3}.kay{overflow-x:auto}.alan td:first-child code,.genis code{overflow-wrap:normal;white-space:nowrap}.adres td:first-child{width:46%}.genis table{min-width:640px}.genis td:last-child code{white-space:normal}.uyari{background:#FBEFE6;border-radius:12px;padding:12px 16px}</style></head><body><h1>Yama Vakti API</h1><p class="meta"><a href="/api-en" lang="en">English</a> · <a href="/">yamavakti.com</a></p>
+<p>Yama Vakti’nin verisini kendi aracında kullanman için. Ücretsizdir; üyelik ve anahtar gerekmez. Cevaplar JSON’dur, veri 15 dakikada bir yenilenir.</p>
+<pre tabindex="0"><code>curl https://yamavakti.com/api/v1/summary.json</code></pre>
+<h2>Adresler</h2>
+<div class="kay adres"><table><tr><th>Adres</th><th>Ne verir</th></tr><tr><td><a href="/api/v1/summary.json"><code>/api/v1/summary.json</code></a></td><td>Sayılar: kaç acil açık var, yedi gün içinde son tarihi dolan kaç açık var. İzleme araçları için.</td></tr><tr><td><a href="/api/v1/urgent.json"><code>/api/v1/urgent.json</code></a></td><td>“Hemen” ve “Bu hafta” kayıtları. Çoğu iş için bu yeter.</td></tr><tr><td><a href="/api/v1/vulnerabilities.json"><code>/api/v1/vulnerabilities.json</code></a></td><td>Listedeki bütün kayıtlar (yaklaşık 2 MB).</td></tr><tr><td><code>/api/v1/cve/{id}</code></td><td>Tek kaydın tamamı: etkilenen ve düzeltilen sürümler, çözüm, geçici önlem, duyurular.</td></tr><tr><td><code>/api/v1/check?product=…&amp;version=…</code></td><td>Bu sürüm etkileniyor mu?</td></tr><tr><td><a href="/api/v1/index.json"><code>/api/v1/index.json</code></a></td><td>Adresler ve kaynakların durumu.</td></tr></table></div>
+<h2>Etkileniyor muyum?</h2>
+<pre tabindex="0"><code>curl "https://yamavakti.com/api/v1/check?product=OpenSSH&amp;version=10.6"</code></pre>
+<p>Ürün adı CVE kaydında geçtiği gibi yazılır; büyük-küçük harf fark etmez. Üç sonuç vardır: <code>affected</code> (etkileniyor), <code>unknown</code> (belirlenemedi) ve <code>not_affected</code> (etkilenmiyor; yalnızca sayısı verilir). Etkilenen kayıttaki <code>first_unaffected_version</code>, etkilenmeyen ilk sürümdür.</p>
+<div class="uyari"><strong>Boş sonuç “güvendesin” demek değildir.</strong> Yalnızca son 14 günün kayıtlarına ve son 45 günde saldırılarda kullanılanlara bakılır. Dağıtımların (Red Hat, Debian, Ubuntu) eski sürüme taşıdığı yamalar hesaba katılmaz. Bütün sistemini taramak için bir zafiyet tarayıcısı kullan.</div>
+<h2>Bir kayıt</h2>
+<pre tabindex="0"><code>{
+  "id": "CVE-2026-149566",
+  "title": "VMware vCenter sendmail authenticated command-injection vulnerability",
+  "product": "VMware vCenter",
+  "date": "2026-12-30",
+  "priority": "now",
+  "reasons": ["cisa_kev", "euvd_exploited", "cisa_ssvc_active", "cvss_7"],
+  "exploited": true,
+  "ransomware": false,
+  "cvss": 7.2,
+  "severity": "high",
+  "epss": 0.022,
+  "cisa_due_date": "2027-01-02",
+  "fields": ["system"],
+  "sources": ["cisa_kev", "euvd", "cve.org", "nvd", "epss"],
+  "url": "https://yamavakti.com/#CVE-2026-149566"
+}</code></pre>
+<div class="kay alan"><table><tr><th>Alan</th><th>Anlamı</th></tr><tr><td><code>priority</code></td><td><code>now</code> hemen, <code>this_week</code> bu hafta, <code>plan</code> planla, <code>not_urgent</code> acil değil</td></tr><tr><td><code>reasons</code></td><td>Önceliğin gerekçeleri. Saldırılarda kullanılıyor: <code>cisa_kev</code>, <code>euvd_exploited</code>, <code>cisa_ssvc_active</code>. Fidye yazılımında kullanıldı: <code>ransomware</code>. Siber Güvenlik Başkanlığı bildirdi: <code>sgb_bulletin</code>. Eşikler: <code>epss_50</code>, <code>epss_10</code>, <code>critical_poc</code>, <code>poc_automatable</code>, <code>critical_automatable</code>, <code>cvss_7</code>. Öbürleri: <code>not_scored</code>, <code>below_thresholds</code>.</td></tr><tr><td><code>date</code></td><td>Açığın gündeme geldiği gün: yayımlanma veya CISA kataloğuna giriş</td></tr><tr><td><code>epss</code></td><td>30 günde istismar ihtimali, 0 ile 1 arası</td></tr><tr><td><code>cisa_due_date</code></td><td>CISA’nın yama son tarihi; ABD federal kurumlarını bağlar</td></tr><tr><td><code>fields</code></td><td><code>system</code>, <code>software</code>, <code>network</code>, <code>hardware</code></td></tr><tr><td><code>null</code></td><td>Bilinmiyor</td></tr></table></div>
+<h2>Wazuh</h2>
+<p>Yeni bir acil açık çıkınca Wazuh’ta uyarı oluşur. Wazuh 4.x içindir; 5.x’in kural biçimi farklıdır.</p>
+<h3>1. Betiği yönetici sunucuya indir</h3>
+<pre tabindex="0"><code>curl -o /var/ossec/wodles/yamavakti-wazuh.py https://yamavakti.com/ornek/yamavakti-wazuh.py
+chown root:wazuh /var/ossec/wodles/yamavakti-wazuh.py
+chmod 750 /var/ossec/wodles/yamavakti-wazuh.py</code></pre>
+<p>Çalıştırmadan önce <a href="/ornek/yamavakti-wazuh.py">içine bak</a>; kısa, tek dosyadır.</p>
+<h3>2. <code>/var/ossec/etc/ossec.conf</code> içine ekle</h3>
+<pre tabindex="0"><code>&lt;wodle name="command"&gt;
+  &lt;disabled&gt;no&lt;/disabled&gt;
+  &lt;tag&gt;yamavakti&lt;/tag&gt;
+  &lt;command&gt;/var/ossec/framework/python/bin/python3 /var/ossec/wodles/yamavakti-wazuh.py --products "linux,openssh,fortios"&lt;/command&gt;
+  &lt;interval&gt;1h&lt;/interval&gt;
+  &lt;ignore_output&gt;no&lt;/ignore_output&gt;
+  &lt;run_on_start&gt;yes&lt;/run_on_start&gt;
+  &lt;timeout&gt;60&lt;/timeout&gt;
+&lt;/wodle&gt;</code></pre>
+<p><code>--products</code> kısmına kendi ürünlerini yaz. Silersen bütün acil kayıtlar gelir.</p>
+<h3>3. <code>/var/ossec/etc/rules/yamavakti_rules.xml</code> dosyasını oluştur</h3>
+<pre tabindex="0"><code>&lt;group name="yamavakti,"&gt;
+  &lt;rule id="100900" level="3"&gt;
+    &lt;decoded_as&gt;json&lt;/decoded_as&gt;
+    &lt;field name="yamavakti.id"&gt;\.+&lt;/field&gt;
+    &lt;description&gt;Yama Vakti: $(yamavakti.id) $(yamavakti.product)&lt;/description&gt;
+  &lt;/rule&gt;
+  &lt;rule id="100901" level="7"&gt;
+    &lt;if_sid&gt;100900&lt;/if_sid&gt;
+    &lt;field name="yamavakti.priority"&gt;^this_week$&lt;/field&gt;
+    &lt;description&gt;Yama Vakti, bu hafta: $(yamavakti.id) $(yamavakti.product)&lt;/description&gt;
+  &lt;/rule&gt;
+  &lt;rule id="100902" level="12"&gt;
+    &lt;if_sid&gt;100900&lt;/if_sid&gt;
+    &lt;field name="yamavakti.priority"&gt;^now$&lt;/field&gt;
+    &lt;description&gt;Yama Vakti, hemen: $(yamavakti.id) $(yamavakti.product)&lt;/description&gt;
+  &lt;/rule&gt;
+&lt;/group&gt;</code></pre>
+<p>Bu kural numaralarını zaten kullanıyorsan değiştir, sonra <code>systemctl restart wazuh-manager</code> ile yeniden başlat.</p>
+<h2>Grafana</h2>
+<p>Grafana’nın <a href="https://grafana.com/grafana/plugins/yesoreyeram-infinity-datasource/">Infinity</a> veri kaynağını kur. Yeni panelde Type: JSON, Parser: Frontend, Source: URL seç.</p>
+<div class="kay genis"><table><tr><th>Panel</th><th>URL</th><th>Rows/Root</th><th>Sütunlar</th></tr><tr><td>Acil açık tablosu</td><td><code>https://yamavakti.com/api/v1/urgent.json</code></td><td><code>items</code></td><td><code>id</code>, <code>product</code>, <code>priority</code>, <code>cvss</code>, <code>cisa_due_date</code></td></tr><tr><td>Sayı kutusu</td><td><code>https://yamavakti.com/api/v1/summary.json</code></td><td>boş</td><td><code>now</code>, <code>this_week</code>, <code>cisa_due_7_days</code></td></tr></table></div>
+<h2>Zabbix</h2>
+<p>“HTTP agent” türünde bir öğe oluştur: URL <code>https://yamavakti.com/api/v1/summary.json</code>, aralık <code>15m</code>, tür “Text”. Her sayı için ona bağlı (dependent) bir öğe aç ve ön işlemeye JSONPath ekle: <code>$.now</code>, <code>$.new_now_24h</code> veya <code>$.cisa_due_7_days</code>. Örneğin <code>$.new_now_24h</code> 0’dan büyük olunca tetikleyici çalışsın.</p>
+<h2>Kurallar</h2>
+<ul><li><strong>Sıklık:</strong> 15 dakikada birden sık isteme, veri daha sık değişmez. <code>/cve/</code> ve <code>/check</code> bütün kullanıcılar için günde toplam 100.000 istekle sınırlıdır; dolunca hata döner. Çok sayıda ürün soracaksan <code>vulnerabilities.json</code> dosyasını indir.</li><li><strong>Değişmezlik:</strong> v1’e yeni alan eklenebilir; var olan alan silinmez ve anlamı değişmez.</li><li><strong>Kaynak göster:</strong> veriyi yayımlarsan yamavakti.com’a ve kaydın <code>sources</code> alanındaki kaynaklara bağlantı ver. Kaynakların kendi koşulları geçerlidir.</li><li><strong>Gizlilik:</strong> sorguladığın ürün ve sürümü kaydetmeyiz. <a href="/privacy">Gizlilik politikası</a></li><li><strong>Garanti yok:</strong> bilgi otomatik derlenir; karar vermeden kaynağın aslına bak. <a href="/terms">Kullanım koşulları</a></li></ul>
+<p>Soru ve öneri için adresimiz <a href="/privacy">gizlilik politikasında</a>.</p>
+</body></html>

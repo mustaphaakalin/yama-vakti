@@ -120,5 +120,5 @@ export const bulunamadi = () => sayfa('Sayfa bulunamadı | Yama Vakti', 'Bu güv
 export const haritaXml = (l: Sayfa[]) => {
   const son = l.reduce((x, s) => (s.degisti > x ? s.degisti : x), '');
   const u = (yol: string, g?: string) => `<url><loc>${SITE}${yol}</loc>${g ? `<lastmod>${g}</lastmod>` : ''}</url>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[u('/'), u('/cve/', son), ...[...l].sort((x, y) => x.id.localeCompare(y.id)).map((s) => u(`/cve/${s.id}`, s.degisti))].join('\n')}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[u('/'), u('/cve/', son), u('/api'), u('/api-en'), ...[...l].sort((x, y) => x.id.localeCompare(y.id)).map((s) => u(`/cve/${s.id}`, s.degisti))].join('\n')}\n</urlset>\n`;
 };

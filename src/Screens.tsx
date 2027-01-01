@@ -843,6 +843,12 @@ export function SettingsScreen({ store, akis, uyariRed, onBack, onRol, onKaynak,
         <T size={16} w="medium" selectable accessibilityRole="link" onPress={() => ac(t.rssUrl)} style={{ paddingVertical: 10 }}>
           {t.rssUrl.replace('https://', '')}
         </T>
+        <T size={14} color={c.soft} style={{ marginTop: 8 }}>
+          {t.apiHelp}
+        </T>
+        <T size={16} w="medium" selectable accessibilityRole="link" onPress={() => ac(t.apiUrl)} style={{ paddingVertical: 10 }}>
+          {t.apiUrl.replace('https://', '')}
+        </T>
       </View>
       {secim('lang', t.language, [['auto', t.auto], ['tr', 'Türkçe'], ['en', 'English']])}
       {secim('theme', t.theme, [['auto', t.auto], ['light', t.light], ['dark', t.dark]])}
