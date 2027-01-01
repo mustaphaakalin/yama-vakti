@@ -57,6 +57,7 @@ LinkedIn'den gelen öneriler (01.01.2027):
 - [x] Kapalı test onaylandı ve yayında; 20 testçiye davet gönderildi (31.12.2026)
 - [ ] Kapalı test: en az 12 kişi katılınca 14 gün sayılır; sonra üretim başvurusu
 - [x] Sürüm 1.0.0 (3) kapalı testte yayında (01.01.2027)
+- [ ] Sürüm 1.0.0 (4) ve yenilenen 32 mağaza görseli incelemeye gönderildi (01.01.2027); onayı bekleniyor
 - [ ] Android'de bildirim denemesi (testçilerden)
 - [x] Herkese açık API v1 (LinkedIn'den gelen öneri): özet, acil, bütün liste, tek CVE, "etkileniyor muyum" sorgusu; iki dilde anlatım; Wazuh betiği, Grafana ve Zabbix tarifleri (01.01.2027)
 - [ ] API: Wazuh tarifini gerçek bir Wazuh 4.x sunucusunda dene; Grafana ve Zabbix tarifleri de denenmedi
