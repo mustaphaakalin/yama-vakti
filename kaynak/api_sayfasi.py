@@ -71,7 +71,7 @@ TR = f'''<p>Yama Vakti’nin verisini kendi aracında kullanman için. Ücretsiz
  [bag('/api/v1/index.json'), 'Adresler ve kaynakların durumu.']])}
 <h2>Etkileniyor muyum?</h2>
 {pre(f'curl "{U}/check?product=OpenSSH&version=10.6"')}
-<p>Ürün adı CVE kaydında geçtiği gibi yazılır; büyük-küçük harf fark etmez. Üç sonuç vardır: {c('affected')} (etkileniyor), {c('unknown')} (belirlenemedi) ve {c('not_affected')} (etkilenmiyor; yalnızca sayısı verilir). Etkilenen kayıttaki {c('first_unaffected_version')}, etkilenmeyen ilk sürümdür.</p>
+<p>Ürün adı CVE kaydında geçtiği gibi yazılır; büyük-küçük harf fark etmez. Üç sonuç vardır: {c('affected')} (etkileniyor), {c('unknown')} (belirlenemedi) ve {c('not_affected')} (etkilenmiyor; yalnızca sayısı verilir). Etkilenen kayıttaki {c('first_unaffected_version')}, etkilenmeyen ilk sürümdür. En fazla 200 kayıt listelenir, sayılar tamdır; liste kesildiyse {c('truncated')} {c('true')} olur.</p>
 <div class="uyari"><strong>Boş sonuç “güvendesin” demek değildir.</strong> Yalnızca son 14 günün kayıtlarına ve son 45 günde saldırılarda kullanılanlara bakılır. Dağıtımların (Red Hat, Debian, Ubuntu) eski sürüme taşıdığı yamalar hesaba katılmaz. Bütün sistemini taramak için bir zafiyet tarayıcısı kullan.</div>
 <h2>Bir kayıt</h2>
 {pre(ORNEK)}
@@ -117,7 +117,7 @@ EN = f'''<p>Use the data of Patch Time (Yama Vakti in Turkish) in your own tools
  [bag('/api/v1/index.json'), 'The addresses and the state of the sources.']])}
 <h2>Am I affected?</h2>
 {pre(f'curl "{U}/check?product=OpenSSH&version=10.6"')}
-<p>Write the product name as it appears in CVE records; upper and lower case do not matter. There are three results: {c('affected')}, {c('unknown')} and {c('not_affected')} (count only). On an affected record, {c('first_unaffected_version')} is the first version without the flaw.</p>
+<p>Write the product name as it appears in CVE records; upper and lower case do not matter. There are three results: {c('affected')}, {c('unknown')} and {c('not_affected')} (count only). On an affected record, {c('first_unaffected_version')} is the first version without the flaw. At most 200 records are listed while the counts are complete; {c('truncated')} is {c('true')} when the list is cut.</p>
 <div class="uyari"><strong>An empty result does not mean you are safe.</strong> Only records from the last 14 days, and flaws exploited in the last 45 days, are checked. Fixes that distributions (Red Hat, Debian, Ubuntu) backport to older versions are not taken into account. Use a vulnerability scanner to check your whole system.</div>
 <h2>A record</h2>
 {pre(ORNEK)}
