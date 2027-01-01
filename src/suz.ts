@@ -19,9 +19,9 @@ export const ara = (l: Ozet[], q: string) => {
   });
 };
 /** Akışta olmayan, yalnızca dizinde duran eşleşmeler. */
-export const dizinAra = (d: Dizin, akis: Ozet[], uyar: (yazi: string) => boolean) => {
+export const dizinAra = (d: Dizin, akis: Ozet[], uyar: (id: string, yazi: string) => boolean) => {
   const var_ = new Set(akis.map((k) => k.id));
-  return d.filter((x) => !var_.has(x[0]) && uyar(`${x[0]} ${x[1]}`));
+  return d.filter((x) => !var_.has(x[0]) && uyar(x[0], `${x[0]} ${x[1]}`));
 };
 export const izlenenler = (l: Ozet[], adlar: string[]) => l.filter((k) => adlar.some((a) => eslesir(a, `${k.urun} | ${k.baslik}`)));
 

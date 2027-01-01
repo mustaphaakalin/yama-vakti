@@ -3,7 +3,10 @@ import { test } from 'node:test';
 import { kisaTarih, yuzde } from '../src/bicim';
 import { destekBak, type DestekUrun } from '../src/destek';
 import { epostaBaglantisi } from '../src/eposta';
-import { haberAyir } from '../src/hukum';
+import { acikSeviye, haberAyir, hukumBul, type Izleme } from '../src/hukum';
+import { paketTablosu } from '../src/dagitim';
+import { izlemeler } from '../src/store';
+import { taramaEkle, taramaYap } from '../src/gecmis';
 import { bitenHafta, haftaOzeti } from '../src/ozet';
 import { STRINGS } from '../src/i18n';
 import { rehberBul } from '../src/rehber';
@@ -82,7 +85,7 @@ test('Destek: yalnızca ad birebir ve dal kesinse konuşur', () => {
 test('Bildirim ancak kesin etkilenmeyen sürümde susar', () => {
   const y = [o({ id: 'CVE-2026-1', urun: 'Fortinet FortiOS' })];
   const tablo = { 'CVE-2026-1': [{ s: 'Fortinet', u: 'FortiOS', v: 'h' as const, a: [[1, '7.4.0', '7.4.5', ''] as [1, string, string, string]] }] };
-  const n = (iz: string[], s: Record<string, string>, t: any = tablo) => haberAyir(y, iz, s, t).haber.length;
+  const n = (iz: string[], s: Record<string, string>, t: any = tablo) => haberAyir(y, izlemeler({ izlenen: iz, surumler: s, dagitimlar: {}, acik: {} }), { surum: t, paket: null }).haber.length;
   assert.equal(n(['FortiOS'], { fortios: '7.4.6' }), 0);
   assert.equal(n(['FortiOS'], { fortios: '7.4.1' }), 1);
   // Sürümsüz ikinci izleme, belirsiz sonuç ve alınamayan tablo susturmaz.
@@ -105,4 +108,61 @@ test('Öneri e-postası: iki dilde de konu "Yama Vakti" içerir, Türkçe harfle
   assert.equal(u.pathname, 'mustafaakalin123@gmail.com');
   assert.equal(u.searchParams.get('subject'), 'Yama Vakti: İstek');
   assert.equal(u.searchParams.get('body'), 'Şu & bu?\n\n---\nYama Vakti 1.0.0');
+});
+
+const duyuru = [
+  { no: 'USN-1-1', t: '2026-12-20', c: ['CVE-2026-1', 'CVE-2026-2'], f: [['Ubuntu 24.04 LTS', 'openssh', '1:9.6p1-3ubuntu13.5'], ['Ubuntu 20.04 LTS (Pro)', 'openssh', '1:8.2p1-4ubuntu0.13+esm1']] as [string, string, string][] },
+  { no: 'USN-2-1', t: '2026-12-28', c: ['CVE-2026-2', 'CVE-2026-3'], f: [['Ubuntu 24.04 LTS', 'openssh', '1:9.6p1-3ubuntu13.7']] as [string, string, string][] },
+];
+const paket = paketTablosu(duyuru);
+const ssh = (surum: string, x: Partial<Izleme> = {}): Izleme => ({ ad: 'openssh', surum, dagitim: 'ubuntu-24.04', ...x });
+test('Dağıtım paketi: duyuru varsa yamalı ya da şu sürüme güncelle, yoksa belirlenemedi', () => {
+  const surum = { 'CVE-2026-9': [{ s: 'OpenBSD', u: 'OpenSSH', v: '?' as const, a: [[1, '', '9.9', '']] as [1, string, string, string][] }], 'CVE-2026-8': [{ s: 'OpenBSD', u: 'OpenSSH', v: 'h' as const, a: [[1, '9.8', '9.9', '']] as [1, string, string, string][] }] };
+  const b = (id: string, v: string, x?: Partial<Izleme>) => hukumBul(id, 'OpenBSD OpenSSH', [ssh(v, x)], { surum, paket })?.sonuc;
+  assert.deepEqual(b('CVE-2026-1', '1:9.6p1-3ubuntu13.5'), { durum: 'etkilenmiyor', duyuru: 'USN-1-1' });
+  // İkinci duyuru aynı açığı yeniden düzeltti; ilk düzeltme yetmez.
+  assert.deepEqual(b('CVE-2026-2', '1:9.6p1-3ubuntu13.5'), { durum: 'etkileniyor', duzeltilen: '1:9.6p1-3ubuntu13.7', duyuru: 'USN-2-1' });
+  assert.equal(b('CVE-2026-1', '1:8.2p1-4ubuntu0.13', { dagitim: 'ubuntu-20.04' })!.pro, true);
+  // Duyurusu olmayan açık: üretici sürümü etkileniyor dese de kesin konuşulmaz; etkilenmiyorsa söylenir.
+  assert.equal(b('CVE-2026-9', '1:9.6p1-3ubuntu13.7')!.durum, 'belirsiz');
+  assert.equal(b('CVE-2026-8', '1:9.6p1-3ubuntu13.7')!.durum, 'etkilenmiyor');
+  assert.equal(hukumBul('CVE-2026-1', 'OpenSSH', [ssh('1:9.6p1-3ubuntu13.5')], { surum, paket: null }), undefined);
+  // Adı geçmese de dağıtımın duyurusu kaydı yakalar. Tablo yoksa bildirim susmaz.
+  const y = [o({ id: 'CVE-2026-1', urun: 'baska' })];
+  assert.equal(haberAyir(y, [ssh('1:9.6p1-3ubuntu13.1')], { surum, paket }).haber.length, 1);
+  assert.equal(haberAyir(y, [ssh('1:9.6p1-3ubuntu13.5')], { surum, paket }).susan.length, 1);
+  assert.equal(haberAyir([o({ id: 'CVE-2026-1', urun: 'OpenSSH' })], [ssh('1:9.6p1-3ubuntu13.5')], { surum, paket: null }).haber.length, 1);
+});
+test('İnternete açık ürün bir basamak yükselir; "hemen" yalnızca doğrulanmış saldırıdır', () => {
+  const t = { surum: {}, paket };
+  const s = (x: Partial<Ozet>, iz: Izleme[] = [{ ad: 'nginx', acik: true }]) => acikSeviye(o({ id: 'CVE-2026-1', urun: 'nginx', ...x }), 'nginx', iz, t);
+  assert.deepEqual(s({ oncelik: 'izle' }), { acik: true, seviye: 'planla' });
+  assert.equal(s({ oncelik: 'planla' }).seviye, 'hafta');
+  assert.equal(s({ oncelik: 'hafta' }).seviye, 'hafta');
+  assert.equal(s({ oncelik: 'planla', yerel: 1 }).seviye, 'planla');
+  assert.deepEqual(s({ oncelik: 'planla' }, [{ ad: 'nginx' }]), { acik: false, seviye: 'planla' });
+  assert.equal(acikSeviye(o({ id: 'CVE-2026-1', oncelik: 'planla' }), 'openssh', [ssh('1:9.6p1-3ubuntu13.5', { acik: true })], t).acik, false);
+  const h = haberAyir([o({ id: 'a', urun: 'cisco' }), o({ id: 'b', urun: 'nginx' })], [{ ad: 'cisco' }, { ad: 'nginx', acik: true }], t).haber;
+  assert.deepEqual(h.map((x) => x.id), ['b', 'a']);
+});
+test('Tarama: öncekiyle fark ve nedeni; listeden düşen kayıt "kapandı" sayılmaz', () => {
+  const akis = ['1', '2', '3'].map((n) => o({ id: `CVE-2026-${n}`, urun: 'OpenSSH', oncelik: 'planla' }));
+  const yap = (v: string, x: any = {}) => taramaYap({ akis, dizin: [], uretim: 'v1', izleme: [ssh(v)], isler: {}, tablo: { surum: {}, paket }, simdi: 't', ...x });
+  const a = yap('1:9.6p1-3ubuntu13.1');
+  assert.deepEqual([a.e.map((z) => z[0]), a.y, a.k, a.h], [['CVE-2026-3', 'CVE-2026-2', 'CVE-2026-1'], null, [], 0]);
+  const n = (t: ReturnType<typeof yap>) => Object.fromEntries(t.k.map((z) => [z[0].slice(-1), z[2]]));
+  const b = yap('1:9.6p1-3ubuntu13.5', { onceki: a, isler: { 'CVE-2026-3': { is: 'yapildi', tarih: '' } } });
+  assert.deepEqual([b.e.length, b.y, n(b)], [1, [], { 1: 'sonuc', 3: 'isaret' }]);
+  assert.deepEqual(n(yap('1:9.6p1-3ubuntu13.1', { onceki: a, akis: akis.slice(1) })), { 1: 'liste' });
+  assert.deepEqual(n(yap('1:9.6p1-1ppa1', { onceki: a })), { 1: 'belirsiz', 2: 'belirsiz', 3: 'belirsiz' });
+  assert.deepEqual(n(yap('1', { onceki: a, izleme: [{ ad: 'nginx', surum: '1.2' }] })), { 1: 'izleme', 2: 'izleme', 3: 'izleme' });
+  assert.deepEqual(yap('1:9.6p1-3ubuntu13.1', { onceki: b }).y, ['CVE-2026-3', 'CVE-2026-1']);
+  // Değişmeyen sonuç geçmişi doldurmaz, son farkı da silmez.
+  const c = yap('1:9.6p1-3ubuntu13.5', { onceki: b, isler: { 'CVE-2026-3': { is: 'yapildi', tarih: '' } } });
+  const l = taramaEkle([b, a], c);
+  assert.deepEqual([l.length, l[0].k.length], [2, 2]);
+  const cok = { ...a, e: Array.from({ length: 900 }, (_, i): [string, string, 'izle'] => [`x${i}`, 'u', 'izle']), n: 900, y: ['x899'] };
+  const ks = taramaEkle([cok], yap('1:9.6p1-3ubuntu13.1', { onceki: a, uretim: 'v2', isler: { 'CVE-2026-3': { is: 'yapildi', tarih: '' } } }))[1];
+  assert.deepEqual([ks.n, ks.e.length, ks.e.at(-1)![0]], [900, 201, 'x899']);
+  assert.equal(taramaEkle([b, a], yap('1:9.6p1-3ubuntu13.1', { onceki: b })).length, 3);
 });

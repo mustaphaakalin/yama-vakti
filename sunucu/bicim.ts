@@ -2,6 +2,7 @@
  * Herkese açık API'nin biçimi (/api/v1). Alan adları İngilizcedir ve sözdür: v1 içinde alan eklenebilir,
  * var olan alan silinmez ve anlamı değişmez. Uygulamanın kendi dosyaları (/veri) bu söze dahil değildir.
  */
+import { dagitimAdi, dagitimlar, paketAdlari, paketBak, ureticiSurumu, type PaketSatir, type PaketTablo } from '../src/dagitim';
 import { destekBak, type DestekUrun } from '../src/destek';
 import { enYuksek } from '../src/oncelik';
 import { SITE } from '../src/suz';
@@ -13,7 +14,7 @@ export const NEDEN: Record<Neden, string> = {
   kev: 'cisa_kev', euvd: 'euvd_exploited', ssvc: 'cisa_ssvc_active', fidye: 'ransomware', epss50: 'epss_50', pocOtomatik: 'poc_automatable',
   kritikPoc: 'critical_poc', kritikOtomatik: 'critical_automatable', epss10: 'epss_10', cvss7: 'cvss_7', sgb: 'sgb_bulletin', puanYok: 'not_scored', dusuk: 'below_thresholds',
 };
-export const ALAN: Record<Rol, string> = { sistem: 'system', yazilim: 'software', ag: 'network', donanim: 'hardware' };
+export const ALAN: Record<Rol, string> = { sistem: 'system', yazilim: 'software', ag: 'network', donanim: 'hardware', kutuphane: 'library' };
 export const KAYNAK: Record<KaynakId, string> = { cve: 'cve.org', kev: 'cisa_kev', sgb: 'sgb', nvd: 'nvd', epss: 'epss', euvd: 'euvd', ghsa: 'github', ics: 'cisa_ics', rhsa: 'redhat', debian: 'debian', ubuntu: 'ubuntu' };
 const KAYNAK_ADRES: Record<KaynakId, string> = {
   cve: 'https://www.cve.org', kev: 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog', sgb: 'https://siberguvenlik.gov.tr', nvd: 'https://nvd.nist.gov', epss: 'https://www.first.org/epss',
@@ -79,27 +80,99 @@ function destekBilgi(urun: string, surum: string, l: DestekUrun[], simdi: number
   if (!x) return null;
   return { branch: x.dal, end_date: x.tarih || null, ended: x.bitti, source: 'endoflife.date', url: `https://endoflife.date/${x.no}` };
 }
+/** Aranan adların kaydı; aynı kayıt iki adla bulunursa bir kez sayılır. */
+function kayitlar(adlar: string[], v: Kova[]) {
+  const m = new Map<string, { k: Satir; a: UrunAralik[] }>();
+  for (const ad of adlar) for (const b of v) if (Object.hasOwn(b.u, ad)) for (const x of b.u[ad]) if (!m.has(x.k.id)) m.set(x.k.id, x);
+  return [...m.values()];
+}
+const sira = (a: Satir, b: Satir) => (AGIRLIK[a.priority ?? ''] ?? 9) - (AGIRLIK[b.priority ?? ''] ?? 9) || (b.cvss ?? 0) - (a.cvss ?? 0) || (a.date === b.date ? (a.id < b.id ? -1 : 1) : b.date.localeCompare(a.date));
+/** Dağıtım sorgusunda dolan alanlar; öbür sorguda null durur ki yollar kırılmasın. */
+const BOS = { fixed_package_version: null as string | null, requires_ubuntu_pro: null as boolean | null, advisory: null as string | null, advisory_url: null as string | null };
+
 export function sorgula(urun: string, surum: string, v: Kova, simdi = Date.now()) {
-  const ad = yaz(urun);
-  const l = Object.hasOwn(v.u, ad) ? v.u[ad] : [];
-  const s = l.map((x) => ({ x, r: surumSonuc(surum, x.a) })).sort((p, q) => AGIRLIK[p.x.k.priority] - AGIRLIK[q.x.k.priority] || (q.x.k.cvss ?? 0) - (p.x.k.cvss ?? 0) || (p.x.k.id < q.x.k.id ? -1 : 1));
+  const l = kayitlar([yaz(urun)], [v]);
+  const s = l.map((x) => ({ x, r: surumSonuc(surum, x.a) })).sort((p, q) => sira(p.x.k, q.x.k));
   const al = (d: string) => s.filter((y) => y.r.durum === d);
   const [e, b, h] = [al('etkileniyor'), al('belirsiz'), al('etkilenmiyor')];
   return {
-    updated: v.uretim, product: urun, version: surum, product_found: l.length > 0,
+    updated: v.uretim, product: urun, version: surum, product_found: l.length > 0, distribution: null as null | DagitimBilgi,
     support: destekBilgi(urun, surum, v.d ?? [], simdi),
-    counts: { affected: e.length, unknown: b.length, not_affected: h.length },
-    affected: e.slice(0, SONUC_SINIRI).map(({ x, r }) => ({ ...x.k, first_unaffected_version: r.duzeltilen ?? null })),
+    counts: { affected: e.length, unknown: b.length, not_affected: h.length, patched: 0 },
+    affected: e.slice(0, SONUC_SINIRI).map(({ x, r }) => ({ ...x.k, first_unaffected_version: r.duzeltilen ?? null, ...BOS })),
     unknown: b.slice(0, SONUC_SINIRI).map(({ x }) => x.k),
+    patched: [] as (Satir & typeof BOS)[],
     truncated: e.length > SONUC_SINIRI || b.length > SONUC_SINIRI,
     note: l.length
-      ? 'Only flaws from the last 14 days, plus exploited ones from the last 45 days, are checked. Backported distribution patches are not taken into account. An empty list does not mean you are safe.'
+      ? 'Only flaws from the last 14 days, plus exploited ones from the last 45 days, are checked. Patches backported by distributions are not taken into account here; for Debian and Ubuntu packages add the distro parameter. An empty list does not mean you are safe.'
       : 'No recent record uses this exact product name. Use the product name as written in CVE records (e.g. "OpenSSH", "Linux"). This does not mean you are safe.',
+  };
+}
+type DagitimBilgi = { id: string; name: string; package: string; package_version: string; package_found: boolean; latest_security_update: { version: string; advisory: string; url: string; date: string; requires_ubuntu_pro: boolean; status: 'installed' | 'update_available' | 'unknown' } | null; source: string; license: string };
+
+/** Paket dizini: "ubuntu-24.04|openssh" → satırlar. d: Debian ve Ubuntu'nun kendi destek tarihleri, g: bilinen dağıtımlar. */
+export type PaketKova = { uretim: string; g: string[]; d: DestekUrun[]; u: Record<string, PaketSatir[]> };
+export const paketYeri = (paket: string, dagitim: string) => `${dagitim}|${paket.trim().toLowerCase()}`;
+export function paketKovalari(t: PaketTablo, uretim: string, destek: DestekUrun[] = []): PaketKova[] {
+  const g = dagitimlar(t);
+  const d = destek.filter((x) => x.no === 'debian' || x.no === 'ubuntu');
+  const o: PaketKova[] = Array.from({ length: KOVA }, () => ({ uretim, g, d, u: Object.create(null) }));
+  for (const [p, x] of Object.entries(t)) for (const [k, l] of Object.entries(x)) { const y = paketYeri(p, k); o[kova(y)].u[y] = l; }
+  return o;
+}
+const duyuruAdres = (no: string) => (no.startsWith('USN') ? `https://ubuntu.com/security/notices/${no}` : `https://security-tracker.debian.org/tracker/${no}`);
+/**
+ * Debian ve Ubuntu paketi. Duyurusu olan açıkta dağıtımın sürümü esastır. Duyurusu olmayan açık, üretici sürümü
+ * etkilenen aralıkta olsa bile "unknown" kalır: dağıtım yamayı geriye taşımış, ya da henüz yamalamamış olabilir.
+ */
+export function sorgulaPaket(paket: string, surum: string, dagitim: string, p: PaketKova, v: Kova[], simdi = Date.now()) {
+  const yer = paketYeri(paket, dagitim);
+  const satirlar = Object.hasOwn(p.u, yer) ? p.u[yer] : [];
+  const l = kayitlar(paketAdlari(paket), v);
+  const bilinen = new Map(l.map((x) => [x.k.id, x]));
+  const ubuntu = dagitim.startsWith('ubuntu');
+  type Duyurulu = Satir & typeof BOS;
+  // Çekirdekte binlerce eski açık vardır; işlemci süresi kısıtlı olduğundan yalnızca listelenecek kadarının satırı kurulur.
+  const kutu = { yamali: { n: 0, yeni: [] as Duyurulu[], eski: [] as Duyurulu[] }, guncelle: { n: 0, yeni: [] as Duyurulu[], eski: [] as Duyurulu[] }, belirsiz: { n: 0, yeni: [] as Duyurulu[], eski: [] as Duyurulu[] } };
+  const duyurulu = new Set<string>();
+  for (const [s, no, t, pro, cve] of satirlar) {
+    const k = kutu[paketBak(surum, s, dagitim)];
+    k.n += cve.length;
+    const f = { fixed_package_version: s, requires_ubuntu_pro: !!pro, advisory: no, advisory_url: duyuruAdres(no) };
+    for (const id of cve) {
+      const x = bilinen.get(id);
+      if (x) { duyurulu.add(id); k.yeni.push({ ...x.k, ...f }); }
+      // Listemizden eski açığın yalnızca numarası ve duyurusu elimizdedir; gerisi null kalır. Satırlar yeni duyurudan eskiye gelir.
+      else if (k.eski.length < SONUC_SINIRI) k.eski.push({ ...({ id, title: null, product: paket, date: t, priority: null, reasons: [], exploited: null, ransomware: null, cvss: null, severity: null, epss: null, cisa_due_date: null, fields: [], sources: [ubuntu ? 'ubuntu' : 'debian'], url: `https://www.cve.org/CVERecord?id=${id}` } as unknown as Satir), ...f });
+    }
+  }
+  const liste = (k: (typeof kutu)['yamali']) => [...k.yeni.sort(sira), ...k.eski].slice(0, SONUC_SINIRI);
+  const u = ureticiSurumu(surum);
+  let h = 0;
+  const b = kutu.belirsiz.yeni.map(({ fixed_package_version: _s, requires_ubuntu_pro: _p, advisory: _n, advisory_url: _u, ...k }): Satir => k);
+  let bn = kutu.belirsiz.n;
+  for (const x of l) if (!duyurulu.has(x.k.id)) { if (u && surumSonuc(u, x.a).durum === 'etkilenmiyor') h++; else { b.push(x.k); bn++; } }
+  const bEski = kutu.belirsiz.eski.map(({ fixed_package_version: _s, requires_ubuntu_pro: _p, advisory: _n, advisory_url: _u, ...k }): Satir => k);
+  const ilk = satirlar[0];
+  const bilgi: DagitimBilgi = {
+    id: dagitim, name: dagitimAdi(dagitim), package: paket, package_version: surum, package_found: satirlar.length > 0,
+    latest_security_update: ilk ? { version: ilk[0], advisory: ilk[1], url: duyuruAdres(ilk[1]), date: ilk[2], requires_ubuntu_pro: !!ilk[3], status: ({ yamali: 'installed', guncelle: 'update_available', belirsiz: 'unknown' } as const)[paketBak(surum, ilk[0], dagitim)] } : null,
+    source: ubuntu ? 'ubuntu' : 'debian', license: ubuntu ? 'CC-BY-SA-4.0' : 'CC-BY-4.0',
+  };
+  return {
+    updated: p.uretim, product: paket, version: surum, product_found: satirlar.length > 0 || l.length > 0, distribution: bilgi,
+    support: destekBilgi(dagitim.split('-')[0], dagitim.split('-')[1], p.d, simdi),
+    counts: { affected: kutu.guncelle.n, unknown: bn, not_affected: h, patched: kutu.yamali.n },
+    affected: liste(kutu.guncelle).map((k) => ({ ...k, first_unaffected_version: null })), unknown: [...b.sort(sira), ...bEski].slice(0, SONUC_SINIRI), patched: liste(kutu.yamali),
+    truncated: [kutu.guncelle.n, bn, kutu.yamali.n].some((n) => n > SONUC_SINIRI),
+    note: satirlar.length
+      ? 'Based on recent Debian (DSA, DLA) and Ubuntu (USN) notices for this source package. "unknown" means we hold no notice for the flaw in this release, or the version does not look like a package from the distribution archive. Older notices are not kept. A running service uses the new package only after a restart. This is not proof that you are safe.'
+      : 'We hold no notice for this package in this release, so nothing can be confirmed as patched. Use the source package name and version: dpkg-query -W -f=\'${source:Package} ${source:Version}\\n\' openssh-server. This does not mean you are safe.',
   };
 }
 
 /** Sunucu kodu çalışmadan verilen dosyalar: ad → içerik. */
-export function dosyalar(akis: Akis) {
+export function dosyalar(akis: Akis, dagitim: string[] = []) {
   const hepsi = akis.kayitlar.map(satir);
   const acil = hepsi.filter((k) => k.priority === 'now' || k.priority === 'this_week');
   const gun = (n: number) => new Date(Date.parse(akis.uretim) + n * 864e5).toISOString().slice(0, 10);
@@ -108,7 +181,8 @@ export function dosyalar(akis: Akis) {
   return {
     'index.json': {
       name: 'Yama Vakti API', version: 1, updated: akis.uretim, documentation: { tr: `${SITE}/api`, en: `${SITE}/api-en` }, terms: `${SITE}/terms-en`,
-      endpoints: { summary: `${SITE}/api/v1/summary.json`, urgent: `${SITE}/api/v1/urgent.json`, vulnerabilities: `${SITE}/api/v1/vulnerabilities.json`, cve: `${SITE}/api/v1/cve/{id}`, check: `${SITE}/api/v1/check?product={product}&version={version}` },
+      endpoints: { summary: `${SITE}/api/v1/summary.json`, urgent: `${SITE}/api/v1/urgent.json`, vulnerabilities: `${SITE}/api/v1/vulnerabilities.json`, cve: `${SITE}/api/v1/cve/{id}`, check: `${SITE}/api/v1/check?product={product}&version={version}`, check_package: `${SITE}/api/v1/check?product={source_package}&version={package_version}&distro={distro}` },
+      distributions: dagitim.map((id) => ({ id, name: dagitimAdi(id) })),
       notice: 'Compiled automatically; may be incomplete, late or wrong. Check the original source before acting. This product uses the NVD API but is not endorsed or certified by the NVD. Ubuntu data: Canonical Ltd., CC BY-SA 4.0; Debian data: via OSV.dev, CC BY 4.0.',
       sources: akis.kaynaklar.map((k) => ({ id: KAYNAK[k.id], url: KAYNAK_ADRES[k.id], ok: k.durum === 'tamam', last_success: k.son })),
     },

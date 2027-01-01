@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { istek } from '../sunucu/api';
-import { NEDEN, ONCELIK, ayrinti, dosyalar, kova, kovalar, satir, sorgula } from '../sunucu/bicim';
+import { NEDEN, ONCELIK, ayrinti, dosyalar, kova, kovalar, paketKovalari, satir, sorgula } from '../sunucu/bicim';
 import { yaz, type Surumler } from '../src/surum';
+import { paketTablosu } from '../src/dagitim';
 import { dilim, type Akis, type Kayit, type Ozet } from '../src/tur';
 
 const oz = (x: Partial<Ozet> = {}): Ozet => ({ id: 'CVE-2026-1000', baslik: 'FortiOS flaw', urun: 'Fortinet FortiOS', tarih: '2026-12-30', oncelik: 'hemen', nedenler: ['kev', 'fidye'], roller: ['ag'], kaynaklar: ['cve', 'kev'], cvss: 9.8, epss: 0.4, son: '2027-01-03', ...x });
@@ -13,9 +14,10 @@ const tablo: Surumler = {
 };
 const kayit = { id: 'CVE-2026-1000', baslik: 'b', aciklama: 'a', yayin: '2026-12-30T00:00:00.000Z', guncel: '2026-12-30T00:00:00.000Z', urunler: [{ satici: 'Fortinet', urun: 'FortiOS', etkilenen: ['7.2.0 – < 7.2.9'], duzeltilen: ['7.2.9'] }], paketler: [], cvss: [{ puan: 9.8, surum: '3.1', vektor: 'v', kaynak: 'nvd' }], cwe: ['CWE-78'], bildirimler: [], baglantilar: [], kaynaklar: ['cve'], roller: ['ag'], oncelik: 'hemen', nedenler: ['kev'], cozum: 'Upgrade' } as Kayit;
 const k = kovalar(akis.kayitlar, tablo, akis.uretim);
+const pk = paketKovalari(paketTablosu([{ no: 'USN-7-1', t: '2026-12-20', c: ['CVE-2026-1000', 'CVE-2026-55555'], f: [['Ubuntu 24.04 LTS', 'fortios', '7.2.4-1ubuntu0.2']] }]), akis.uretim, [{ ad: 'Ubuntu', no: 'ubuntu', t: [], l: [['24.04', '2029-05-31', 0, '']] }]);
 const env = { ASSETS: { fetch: async (r: any) => {
   const y = new URL(r.url).pathname;
-  const v = y === '/api/v1/summary.json' ? { updated: akis.uretim } : y === `/veri/ayrinti/${dilim(kayit.id)}.json` ? { [kayit.id]: kayit } : y.startsWith('/veri/ayrinti/') ? {} : /products\/(\d+)/.test(y) ? k[Number(/(\d+)\.json/.exec(y)![1])] : null;
+  const v = y === '/api/v1/summary.json' ? { updated: akis.uretim } : y === `/veri/ayrinti/${dilim(kayit.id)}.json` ? { [kayit.id]: kayit } : y.startsWith('/veri/ayrinti/') ? {} : /products\/(\d+)/.test(y) ? k[Number(/(\d+)\.json/.exec(y)![1])]  : /packages\/(\d+)/.test(y) ? pk[Number(/(\d+)\.json/.exec(y)![1])] : null;
   return v ? Response.json(v) : new Response('', { status: 404 });
 } } };
 const al = async (yol: string, o?: RequestInit) => { const r = await istek(new Request(`https://yamavakti.com${yol}`, o), env); return { r, v: r.status === 204 ? null : await r.json() as any }; };
@@ -36,7 +38,7 @@ test('api: özet sayıları ve acil listesi', () => {
 test('api: sürüm sorgusu ürün adının yazılışına takılmaz, emin olmadığını söyler', () => {
   for (const ad of ['FortiOS', 'fortinet  fortios', 'FORTINET_FORTIOS']) {
     const s = sorgula(ad, '7.2.4', k[kova(yaz(ad))]);
-    assert.deepEqual(s.counts, { affected: 1, unknown: 1, not_affected: 0 });
+    assert.deepEqual(s.counts, { affected: 1, unknown: 1, not_affected: 0, patched: 0 });
     assert.equal(s.affected[0].first_unaffected_version, '7.2.9');
   }
   assert.equal(sorgula('FortiOS', '7.2.9', k[kova('fortios')]).counts.not_affected, 1);
@@ -77,3 +79,18 @@ test('api: dağıtım yamaları ve lisansı', () => {
   assert.deepEqual(ayrinti(kayit, akis.uretim).distribution_fixes, []);
 });
 test('api: ayrıntı alanları', () => assert.equal(ayrinti(kayit, akis.uretim).updated, akis.uretim));
+test('api: Debian/Ubuntu paketi sorgusu', async () => {
+  const c = (v: string, d = 'ubuntu-24.04', p = 'fortios') => al(`/api/v1/check?product=${p}&version=${encodeURIComponent(v)}&distro=${d}`);
+  const a = (await c('7.2.4-1ubuntu0.1')).v;
+  assert.deepEqual(a.counts, { affected: 2, unknown: 1, not_affected: 0, patched: 0 });
+  assert.deepEqual([a.affected[0].id, a.affected[0].title, a.affected[0].fixed_package_version, a.affected[0].advisory_url], ['CVE-2026-1000', 'FortiOS flaw', '7.2.4-1ubuntu0.2', 'https://ubuntu.com/security/notices/USN-7-1']);
+  assert.deepEqual([a.affected[1].title, a.affected[1].priority], [null, null]);
+  assert.deepEqual(Object.keys(a.affected[1]).sort(), Object.keys((await al('/api/v1/check?product=FortiOS&version=7.2.4')).v.affected[0]).sort());
+  assert.equal(a.distribution.latest_security_update.status, 'update_available'); assert.equal(a.support.end_date, '2029-05-31');
+  const b = (await c('7.2.4-1ubuntu0.2', 'Ubuntu%2024.04')).v;
+  assert.deepEqual(b.counts, { affected: 0, unknown: 1, not_affected: 0, patched: 2 }); assert.equal(b.distribution.latest_security_update.status, 'installed');
+  const y = (await c('1.0-1', 'ubuntu-24.04', 'yokpaket')).v;
+  assert.deepEqual([y.product_found, y.distribution.package_found, y.distribution.latest_security_update], [false, false, null]); assert.match(y.note, /source package/);
+  assert.equal((await c('7.2.4-1', 'ubuntu-12.04')).r.status, 400); assert.equal((await c('7.2.4-1', 'rhel-9')).v.error.code, 'invalid_distro'); assert.equal((await c('en yeni')).v.error.code, 'invalid_version');
+  assert.deepEqual(Object.keys(a), Object.keys((await al('/api/v1/check?product=FortiOS&version=7.2.4')).v));
+});

@@ -1,14 +1,14 @@
 """API anlatım sayfalarını iki dilde yazar: python3 kaynak/api_sayfasi.py → web/api.html, web/api-en.html"""
 import html, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/web/'
-CSS = 'body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:0 auto;padding:24px 18px 64px;line-height:1.6;color:#0F2A2E;background:#fff}h1{font-size:1.7rem;line-height:1.2;margin-bottom:4px}h2{font-size:1.25rem;margin-top:40px;color:#0B5C66}h3{font-size:1.02rem;margin:26px 0 4px}a{color:#0B5C66}.meta{color:#526A6E;font-size:.9rem}pre{background:#E8F1F2;border-radius:12px;padding:14px;overflow-x:auto;font-size:.84rem;line-height:1.5}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}pre code{font-size:1em;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid #D5E2E3}.kay{overflow-x:auto}.alan td:first-child code,.genis code{overflow-wrap:normal;white-space:nowrap}.adres td:first-child{width:46%}.genis table{min-width:640px}.genis td:last-child code{white-space:normal}#dene{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}#dene[hidden]{display:none}#dene label{flex:1 1 150px;font-size:.9rem;color:#526A6E}#dene input{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:11px 12px;font:inherit;font-size:16px;color:#0F2A2E;background:#fff;border:1px solid #6E8A8E;border-radius:10px}#dene button{font:inherit;font-size:16px;font-weight:600;color:#fff;background:#0B5C66;border:0;border-radius:22px;padding:12px 26px;cursor:pointer}#dene :focus-visible{outline:3px solid #7FB9BF;outline-offset:2px}#sonuc:not(:empty){background:#E8F1F2;border-radius:12px;padding:2px 16px;margin:14px 0}#sonuc ul{padding-left:18px}#sonuc li{margin:10px 0;overflow-wrap:anywhere}.uyari{background:#FBEFE6;border-radius:12px;padding:12px 16px}'
+CSS = 'body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:0 auto;padding:24px 18px 64px;line-height:1.6;color:#0F2A2E;background:#fff}h1{font-size:1.7rem;line-height:1.2;margin-bottom:4px}h2{font-size:1.25rem;margin-top:40px;color:#0B5C66}h3{font-size:1.02rem;margin:26px 0 4px}a{color:#0B5C66}.meta{color:#526A6E;font-size:.9rem}pre{background:#E8F1F2;border-radius:12px;padding:14px;overflow-x:auto;font-size:.84rem;line-height:1.5}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}pre code{font-size:1em;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid #D5E2E3}.kay{overflow-x:auto}.alan td:first-child code,.genis code{overflow-wrap:normal;white-space:nowrap}.adres td:first-child{width:46%}.genis table{min-width:640px}.genis td:last-child code{white-space:normal}#dene{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}#dene[hidden]{display:none}#dene label{flex:1 1 150px;font-size:.9rem;color:#526A6E}#dene input,#dene select{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:11px 12px;font:inherit;font-size:16px;color:#0F2A2E;background:#fff;border:1px solid #6E8A8E;border-radius:10px}#dene button{font:inherit;font-size:16px;font-weight:600;color:#fff;background:#0B5C66;border:0;border-radius:22px;padding:12px 26px;cursor:pointer}#dene :focus-visible{outline:3px solid #7FB9BF;outline-offset:2px}#sonuc:not(:empty){background:#E8F1F2;border-radius:12px;padding:2px 16px;margin:14px 0}#sonuc ul{padding-left:18px}#sonuc li{margin:10px 0;overflow-wrap:anywhere}.uyari{background:#FBEFE6;border-radius:12px;padding:12px 16px}'
 U = 'https://yamavakti.com/api/v1'
 c = lambda s: f'<code>{html.escape(s, quote=False)}</code>'
 cl = lambda *l: ', '.join(map(c, l))
 pre = lambda s: '<pre tabindex="0"><code>' + html.escape(s.strip('\n'), quote=False) + '</code></pre>'
 bag = lambda s: f'<a href="{s}">{c(s)}</a>'
-def dene(urun, surum, dugme):
-    return f'<form id="dene" hidden><label>{urun}<input name="product" required minlength="2" maxlength="120" value="OpenSSH" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>{surum}<input name="version" required maxlength="60" value="10.6" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button>{dugme}</button></form><div id="sonuc" role="status"></div>'
+def dene(urun, surum, dugme, nereden, uretici):
+    return f'<form id="dene" hidden><label>{urun}<input name="product" required minlength="2" maxlength="120" value="OpenSSH" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>{surum}<input name="version" required maxlength="80" value="10.6" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>{nereden}<select name="distro"><option value="">{uretici}</option></select></label><button>{dugme}</button></form><div id="sonuc" role="status"></div>'
 def tab(bas, l):
     return f'<div class="kay {"genis" if len(bas) > 2 else "adres" if bas[0][:2] in ("Ad",) else "alan"}">' + '<table><tr>' + ''.join(f'<th>{b}</th>' for b in bas) + '</tr>' + ''.join('<tr>' + ''.join(f'<td>{x}</td>' for x in r) + '</tr>' for r in l) + '</table></div>'
 
@@ -71,6 +71,8 @@ KUR = '''curl -o /var/ossec/wodles/yamavakti-wazuh.py https://yamavakti.com/orne
 chown root:wazuh /var/ossec/wodles/yamavakti-wazuh.py
 chmod 750 /var/ossec/wodles/yamavakti-wazuh.py'''
 GEREKCE = ('epss_50', 'epss_10', 'critical_poc', 'poc_automatable', 'critical_automatable', 'cvss_7')
+ALAN_NOT = (f'. {c("library")}, npm ve PyPI gibi depolardan projeye eklenen paketlerdir; bu kayıtlarda {c("software")} da bulunur', f'. {c("library")} marks packages added to a project from registries such as npm and PyPI; these records also carry {c("software")}')
+KOMUT = "dpkg-query -W -f='${source:Package} ${source:Version}\\n' openssh-server"
 INFINITY = 'https://grafana.com/grafana/plugins/yesoreyeram-infinity-datasource/'
 
 TR = f'''<p>Yama Vakti’nin verisini kendi aracında kullanman için. Ücretsizdir; üyelik ve anahtar gerekmez. Cevaplar JSON’dur, veri 15 dakikada bir yenilenir.</p>
@@ -82,13 +84,25 @@ TR = f'''<p>Yama Vakti’nin verisini kendi aracında kullanman için. Ücretsiz
  [bag('/api/v1/vulnerabilities.json'), 'Listedeki bütün kayıtlar (yaklaşık 2 MB).'],
  [c('/api/v1/cve/{id}'), 'Tek kaydın tamamı: etkilenen ve düzeltilen sürümler, çözüm, geçici önlem, Debian ve Ubuntu paketleri, duyurular.'],
  [c('/api/v1/check?product=…&version=…'), 'Bu sürüm etkileniyor mu, üretici desteği ne zaman bitiyor?'],
+ [c('/api/v1/check?product=…&version=…&distro=…'), 'Debian veya Ubuntu paketim yamalı mı, hangi sürüme güncellemeliyim?'],
  [bag('/api/v1/index.json'), 'Adresler ve kaynakların durumu.']])}
 <h2 id="check">Etkileniyor muyum?</h2>
-{dene('Ürün', 'Sürüm', 'Dene')}
+{dene('Ürün', 'Sürüm', 'Dene', 'Nereden kurdun?', 'Üreticiden')}
 {pre(f'curl "{U}/check?product=OpenSSH&version=10.6"')}
 <p>Ürün adı CVE kaydında geçtiği gibi yazılır; büyük-küçük harf fark etmez. Üç sonuç vardır: {c('affected')} (etkileniyor), {c('unknown')} (belirlenemedi) ve {c('not_affected')} (etkilenmiyor; yalnızca sayısı verilir). Etkilenen kayıttaki {c('first_unaffected_version')}, etkilenmeyen ilk sürümdür. En fazla 200 kayıt listelenir, sayılar tamdır; liste kesildiyse {c('truncated')} {c('true')} olur.</p>
 <p>{c('support')}, sürümün üretici desteğidir: {c('end_date')} bittiği veya biteceği gün, {c('ended')} bitip bitmediği. Örneğin PostgreSQL 14.5 ile dene. Tarihler <a href="https://endoflife.date">endoflife.date</a>’ten gelir; ücretli uzatılmış destek hesaba katılmaz. Ürün veya sürüm orada yoksa {c('null')} olur.</p>
-<div class="uyari"><strong>Boş sonuç “güvendesin” demek değildir.</strong> Yalnızca son 14 günün kayıtlarına ve son 45 günde saldırılarda kullanılanlara bakılır. Dağıtımların (Red Hat, Debian, Ubuntu) eski sürüme taşıdığı yamalar hesaba katılmaz. Bütün sistemini taramak için bir zafiyet tarayıcısı kullan.</div>
+<div class="uyari"><strong>Boş sonuç “güvendesin” demek değildir.</strong> Yalnızca son 14 günün kayıtlarına ve son 45 günde saldırılarda kullanılanlara bakılır. Eski sürüme taşınan yamalar yalnızca {c('distro')} ile sorulan Debian ve Ubuntu paketlerinde hesaba katılır; Red Hat ve öbür dağıtımlarda katılmaz. Bütün sistemini taramak için bir zafiyet tarayıcısı kullan.</div>
+<h3 id="distro">Debian ve Ubuntu paketi</h3>
+<p>Debian ve Ubuntu yamayı eski sürüme taşır: üreticiye göre açık görünen bir sürüm sende yamalı olabilir. {c('distro')} eklersen dağıtımın kendi duyurularına (DSA, DLA, USN) bakılır. {c('product')} kaynak paketin adı, {c('version')} tam sürümüdür. İkisini şu komut yazar:</p>
+{pre(KOMUT)}
+{pre(f'curl "{U}/check?product=openssh&version=1:9.6p1-3ubuntu13.5&distro=ubuntu-24.04"')}
+{tab(['Alan', 'Anlamı'], [
+ [c('affected'), f'Güncellemen gereken açıklar. Gereken sürüm {c("fixed_package_version")}, duyuru {c("advisory")} içindedir; {c("requires_ubuntu_pro")} {c("true")} ise yama Ubuntu Pro aboneliği ister.'],
+ [c('patched'), 'Dağıtımın duyurusuna göre sende yamalı olan açıklar'],
+ [c('unknown'), 'Elimizde bu sürüm için duyuru yok. Dağıtım henüz yamalamamış, eskiden yamalamış ya da etkilenmiyor olabilir; tahmin etmeyiz.'],
+ [c('distribution'), f'Paketin bulunup bulunmadığı ve bildiğimiz en yeni güvenlik güncellemesi: {cl("installed", "update_available", "unknown")}'],
+ [c('support'), 'Bu sorguda dağıtım sürümünün destek bitişi']])}
+<p>Sorulabilen sürümler {bag('/api/v1/index.json')} içinde {c('distributions')} alanındadır. Yakın tarihli duyurular tutulur. PPA, backports veya üreticinin kendi deposundan gelen paketin sürümü karşılaştırılmaz, {c('unknown')} döner. Paket güncellense de servis (çekirdekse makine) yeniden başlayana kadar eski sürüm çalışır. Listemizden eski kayıtlarda yalnızca numara ve duyuru dolu, öbür alanlar {c('null')} olur.</p>
 <h2>Bir kayıt</h2>
 {pre(ORNEK)}
 {tab(['Alan', 'Anlamı'], [
@@ -97,7 +111,7 @@ TR = f'''<p>Yama Vakti’nin verisini kendi aracında kullanman için. Ücretsiz
  [c('date'), 'Açığın gündeme geldiği gün: yayımlanma veya CISA kataloğuna giriş'],
  [c('epss'), '30 günde istismar ihtimali, 0 ile 1 arası'],
  [c('cisa_due_date'), 'CISA’nın yama son tarihi; ABD federal kurumlarını bağlar'],
- [c('fields'), cl('system', 'software', 'network', 'hardware')],
+ [c('fields'), cl('system', 'software', 'library', 'network', 'hardware') + ALAN_NOT[0]],
  [c('null'), 'Bilinmiyor']])}
 <p>Tek kayıtta ({c('/cve/{id}')}) ayrıca {c('distribution_fixes')} vardır: açığın hangi Debian ve Ubuntu sürümünde, hangi pakette kapandığı. {c('requires_ubuntu_pro')} {c('true')} ise yama Ubuntu Pro aboneliği ister. Yalnızca yakın tarihli duyurular ve başlıca paketler yazar; liste boşsa etkilenmediği anlamına gelmez.</p>
 {pre(DAGITIM)}
@@ -120,7 +134,7 @@ TR = f'''<p>Yama Vakti’nin verisini kendi aracında kullanman için. Ücretsiz
 <h2>Zabbix</h2>
 <p>“HTTP agent” türünde bir öğe oluştur: URL {c(U + '/summary.json')}, aralık {c('15m')}, tür “Text”. Her sayı için ona bağlı (dependent) bir öğe aç ve ön işlemeye JSONPath ekle: {c('$.now')}, {c('$.new_now_24h')} veya {c('$.cisa_due_7_days')}. Örneğin {c('$.new_now_24h')} 0’dan büyük olunca tetikleyici çalışsın.</p>
 <h2>Kurallar</h2>
-<ul><li><strong>Sıklık:</strong> 15 dakikada birden sık isteme, veri daha sık değişmez. {c('/cve/')} ve {c('/check')} bütün kullanıcılar için günde toplam 100.000 istekle sınırlıdır; dolunca hata döner. Çok sayıda ürün soracaksan {c('vulnerabilities.json')} dosyasını indir.</li><li><strong>Değişmezlik:</strong> v1’e yeni alan eklenebilir; var olan alan silinmez ve anlamı değişmez.</li><li><strong>Kaynak göster:</strong> veriyi yayımlarsan yamavakti.com’a ve kaydın {c('sources')} alanındaki kaynaklara bağlantı ver. Kaynakların kendi koşulları geçerlidir. Ubuntu’dan gelen {c('distribution_fixes')} satırları CC BY-SA 4.0 lisanslıdır: yeniden yayımlarsan aynı lisansı kullan.</li><li><strong>Gizlilik:</strong> sorguladığın ürün ve sürümü kaydetmeyiz. <a href="/privacy">Gizlilik politikası</a></li><li><strong>Garanti yok:</strong> bilgi otomatik derlenir; karar vermeden kaynağın aslına bak. <a href="/terms">Kullanım koşulları</a></li></ul>
+<ul><li><strong>Sıklık:</strong> 15 dakikada birden sık isteme, veri daha sık değişmez. {c('/cve/')} ve {c('/check')} bütün kullanıcılar için günde toplam 100.000 istekle sınırlıdır; dolunca hata döner. Çok sayıda ürün soracaksan {c('vulnerabilities.json')} dosyasını indir.</li><li><strong>Değişmezlik:</strong> v1’e yeni alan eklenebilir; var olan alan silinmez ve anlamı değişmez.</li><li><strong>Kaynak göster:</strong> veriyi yayımlarsan yamavakti.com’a ve kaydın {c('sources')} alanındaki kaynaklara bağlantı ver. Kaynakların kendi koşulları geçerlidir. Ubuntu’dan gelen {c('distribution_fixes')} satırları ve {c('distro=ubuntu-…')} sorgusunun paket sürümü ile duyuru alanları CC BY-SA 4.0 lisanslıdır: yeniden yayımlarsan aynı lisansı kullan.</li><li><strong>Gizlilik:</strong> sorguladığın ürünü, sürümü ve dağıtımı kaydetmeyiz. <a href="/privacy">Gizlilik politikası</a></li><li><strong>Garanti yok:</strong> bilgi otomatik derlenir; karar vermeden kaynağın aslına bak. <a href="/terms">Kullanım koşulları</a></li></ul>
 <p>Soru ve öneri için adresimiz <a href="/privacy">gizlilik politikasında</a>.</p>'''
 
 EN = f'''<p>Use the data of Patch Time (Yama Vakti in Turkish) in your own tools. Free, with no account or key. Responses are JSON and the data is refreshed every 15 minutes.</p>
@@ -132,13 +146,25 @@ EN = f'''<p>Use the data of Patch Time (Yama Vakti in Turkish) in your own tools
  [bag('/api/v1/vulnerabilities.json'), 'Every record on the list (about 2 MB).'],
  [c('/api/v1/cve/{id}'), 'One full record: affected and fixed versions, solution, workaround, Debian and Ubuntu packages, advisories.'],
  [c('/api/v1/check?product=…&version=…'), 'Is this version affected, and when does vendor support end?'],
+ [c('/api/v1/check?product=…&version=…&distro=…'), 'Is my Debian or Ubuntu package patched, and which version should I update to?'],
  [bag('/api/v1/index.json'), 'The addresses and the state of the sources.']])}
 <h2 id="check">Am I affected?</h2>
-{dene('Product', 'Version', 'Try it')}
+{dene('Product', 'Version', 'Try it', 'Where did you get it?', 'From the vendor')}
 {pre(f'curl "{U}/check?product=OpenSSH&version=10.6"')}
 <p>Write the product name as it appears in CVE records; upper and lower case do not matter. There are three results: {c('affected')}, {c('unknown')} and {c('not_affected')} (count only). On an affected record, {c('first_unaffected_version')} is the first version without the flaw. At most 200 records are listed while the counts are complete; {c('truncated')} is {c('true')} when the list is cut.</p>
 <p>{c('support')} is the vendor support of that version: {c('end_date')} is the day it ends or ended, {c('ended')} whether it is over. Try PostgreSQL 14.5, for example. Dates come from <a href="https://endoflife.date">endoflife.date</a>; paid extended support is not considered. It is {c('null')} when the product or version is not listed there.</p>
-<div class="uyari"><strong>An empty result does not mean you are safe.</strong> Only records from the last 14 days, and flaws exploited in the last 45 days, are checked. Fixes that distributions (Red Hat, Debian, Ubuntu) backport to older versions are not taken into account. Use a vulnerability scanner to check your whole system.</div>
+<div class="uyari"><strong>An empty result does not mean you are safe.</strong> Only records from the last 14 days, and flaws exploited in the last 45 days, are checked. Fixes backported to older versions are taken into account only for Debian and Ubuntu packages queried with {c('distro')}, not for Red Hat or other distributions. Use a vulnerability scanner to check your whole system.</div>
+<h3 id="distro">Debian and Ubuntu packages</h3>
+<p>Debian and Ubuntu carry patches back to older versions: a version that looks vulnerable by the vendor’s numbering may be patched on yours. With {c('distro')}, the distribution’s own notices (DSA, DLA, USN) are used. {c('product')} is the source package name and {c('version')} its full version. This command prints both:</p>
+{pre(KOMUT)}
+{pre(f'curl "{U}/check?product=openssh&version=1:9.6p1-3ubuntu13.5&distro=ubuntu-24.04"')}
+{tab(['Field', 'Meaning'], [
+ [c('affected'), f'Flaws you need to update for. The version you need is in {c("fixed_package_version")} and the notice in {c("advisory")}; when {c("requires_ubuntu_pro")} is {c("true")}, the patch needs an Ubuntu Pro subscription.'],
+ [c('patched'), 'Flaws that are patched on yours according to the distribution’s notice'],
+ [c('unknown'), 'We hold no notice for this release. The distribution may not have patched it yet, may have patched it long ago, or may not be affected; we do not guess.'],
+ [c('distribution'), f'Whether we know the package, and its newest security update we know of: {cl("installed", "update_available", "unknown")}'],
+ [c('support'), 'In this query, the end of support of the distribution release']])}
+<p>The releases you can ask about are under {c('distributions')} in {bag('/api/v1/index.json')}. Only recent notices are kept. Packages from a PPA, backports or the vendor’s own repository are not compared and return {c('unknown')}. Even after an update, the old version keeps running until the service (or the machine, for a kernel) restarts. For records older than our list, only the number and the notice are filled; the other fields are {c('null')}.</p>
 <h2>A record</h2>
 {pre(ORNEK)}
 {tab(['Field', 'Meaning'], [
@@ -147,7 +173,7 @@ EN = f'''<p>Use the data of Patch Time (Yama Vakti in Turkish) in your own tools
  [c('date'), 'The day the flaw became news: publication or entry into the CISA catalog'],
  [c('epss'), 'Chance of exploitation within 30 days, from 0 to 1'],
  [c('cisa_due_date'), 'CISA’s patch deadline; binding for US federal agencies'],
- [c('fields'), cl('system', 'software', 'network', 'hardware')],
+ [c('fields'), cl('system', 'software', 'library', 'network', 'hardware') + ALAN_NOT[1]],
  [c('null'), 'Not known']])}
 <p>A single record ({c('/cve/{id}')}) also has {c('distribution_fixes')}: the Debian and Ubuntu releases and packages in which the flaw is fixed. When {c('requires_ubuntu_pro')} is {c('true')}, the patch needs an Ubuntu Pro subscription. Only recent notices and the main packages are listed; an empty list does not mean unaffected.</p>
 {pre(DAGITIM)}
@@ -170,7 +196,7 @@ EN = f'''<p>Use the data of Patch Time (Yama Vakti in Turkish) in your own tools
 <h2>Zabbix</h2>
 <p>Create an item of type “HTTP agent”: URL {c(U + '/summary.json')}, interval {c('15m')}, type “Text”. For each number add a dependent item with a JSONPath preprocessing step: {c('$.now')}, {c('$.new_now_24h')} or {c('$.cisa_due_7_days')}. For example, trigger when {c('$.new_now_24h')} is above 0.</p>
 <h2>Rules</h2>
-<ul><li><strong>Frequency:</strong> do not ask more often than every 15 minutes; the data does not change faster. {c('/cve/')} and {c('/check')} share 100,000 requests a day across all users and return an error after that. To check many products, download {c('vulnerabilities.json')}.</li><li><strong>Stability:</strong> new fields may be added to v1; existing fields are not removed and keep their meaning.</li><li><strong>Attribution:</strong> if you publish the data, link to yamavakti.com and to the sources in the record’s {c('sources')} field. The sources’ own terms apply. The {c('distribution_fixes')} rows from Ubuntu are licensed under CC BY-SA 4.0: use the same license if you republish them.</li><li><strong>Privacy:</strong> we do not record the product and version you ask about. <a href="/privacy-en">Privacy policy</a></li><li><strong>No warranty:</strong> information is compiled automatically; check the original source before you decide. <a href="/terms-en">Terms of use</a></li></ul>
+<ul><li><strong>Frequency:</strong> do not ask more often than every 15 minutes; the data does not change faster. {c('/cve/')} and {c('/check')} share 100,000 requests a day across all users and return an error after that. To check many products, download {c('vulnerabilities.json')}.</li><li><strong>Stability:</strong> new fields may be added to v1; existing fields are not removed and keep their meaning.</li><li><strong>Attribution:</strong> if you publish the data, link to yamavakti.com and to the sources in the record’s {c('sources')} field. The sources’ own terms apply. The {c('distribution_fixes')} rows from Ubuntu, and the package version and notice fields of {c('distro=ubuntu-…')} queries, are licensed under CC BY-SA 4.0: use the same license if you republish them.</li><li><strong>Privacy:</strong> we do not record the product, version and distribution you ask about. <a href="/privacy-en">Privacy policy</a></li><li><strong>No warranty:</strong> information is compiled automatically; check the original source before you decide. <a href="/terms-en">Terms of use</a></li></ul>
 <p>Our address for questions and suggestions is in the <a href="/privacy-en">privacy policy</a>.</p>'''
 
 def yaz(dil, yol, baslik, acik, oyol, obur, govde):

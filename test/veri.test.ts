@@ -162,13 +162,17 @@ test('Öncelik gerekçeden doğar', () => {
 test('Rol, kelime sınırıyla bulunur', () => {
   const r = (satici: string, urun: string) => rolBul(k({ urunler: [{ satici, urun, etkilenen: [], duzeltilen: [] }] }));
   assert.deepEqual(r('Cisco', 'IOS XE'), ['ag']);
-  assert.deepEqual(r('axios', 'axios'), []);
+  assert.deepEqual(r('axios', 'axios'), ['yazilim', 'kutuphane']);
   assert.deepEqual(r('Siemens', 'SIMATIC S7'), ['donanim']);
-  assert.deepEqual(rolBul(k({ paketler: [{ eko: 'npm', ad: 'x', aralik: '', duzeltilen: null }] })), ['yazilim']);
+  assert.deepEqual(rolBul(k({ paketler: [{ eko: 'npm', ad: 'x', aralik: '', duzeltilen: null }] })), ['yazilim', 'kutuphane']);
+  // Kütüphane dar bir alandır: eklenti ve web uygulaması girmez, kütüphane Yazılım'dan da eksilmez.
+  assert.deepEqual(r('OpenSSL', 'OpenSSL'), ['sistem', 'yazilim', 'kutuphane']);
+  assert.deepEqual(r('LibreNMS', 'LibreNMS').includes('kutuphane'), false);
+  assert.deepEqual(rolBul(k({ urunler: [{ satici: 'x', urun: 'Bilinmeyen', etkilenen: [], duzeltilen: [] }], baglantilar: ['https://pypi.org/project/x/'] })), ['yazilim', 'kutuphane']);
   // Ürün adı tanınmıyorsa öbür izler konuşur.
   const b = (x: Partial<Kayit>) => rolBul(k({ urunler: [{ satici: 'x', urun: 'Bilinmeyen', etkilenen: [], duzeltilen: [] }], ...x }));
   assert.deepEqual(b({ baslik: 'Bilinmeyen kaydi' }), []);
-  assert.deepEqual(b({ baslik: 'Cache::FileCache versions before 2.00 for Perl allow local users' }), ['yazilim']);
+  assert.deepEqual(b({ baslik: 'Cache::FileCache versions before 2.00 for Perl allow local users' }), ['yazilim', 'kutuphane']);
   assert.deepEqual(b({ baslik: 'Bilinmeyen wireless router command injection' }), ['ag']);
   assert.deepEqual(b({ cwe: ['CWE-89'] }), ['yazilim']);
   assert.deepEqual(b({ baglantilar: ['https://github.com/a/b/commit/1'] }), ['yazilim']);

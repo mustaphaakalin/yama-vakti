@@ -2,7 +2,7 @@
 
 Güncel güvenlik açıklarını on bir açık kaynaktan toplayıp CVE başına tek kayıtta gösterir: kime, ne kadar acil, neden ve hangi kaynağa göre.
 iPhone, Android ve web için tek kod (Expo SDK 58, React Native, TypeScript). Türkçe ve İngilizce. Düzeni Namaz Vakti ile aynıdır.
-Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme cihazda yapılır.
+Hesap yoktur. İzleme listesi, tarama geçmişi ve ayarlar yalnızca cihazda durur; eşleştirme cihazda yapılır.
 
 ## Nasıl çalışıyor
 
@@ -12,10 +12,12 @@ Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme c
 - `toplayici/birlestir.ts`: tekilleştirme. Anahtar CVE numarasıdır; CVE'si olmayan GitHub bildirimi kendi numarasıyla durur, CVE alınca birleşir.
 - `src/oncelik.ts`: öncelik kuralları (Hemen, Bu hafta, Planla, Acil değil). Gizli puan yoktur.
 - `toplayici/sayfa.ts`: Hemen, Bu hafta ve SGB kayıtlarına arama motorları için durağan sayfa (`/cve/`).
-- `src/rol.ts`: Sistem, Yazılım, Ağ, Donanım ayrımının sözlüğü. Alanı belirlenemeyen kayıt "Tümü"nde durur; saldırılarda kullanılıyorsa her alanda görünür.
+- `src/rol.ts`: Sistem, Yazılım, Kütüphaneler, Ağ, Donanım ayrımının sözlüğü. Kütüphaneler (npm, PyPI, Maven…) Yazılım'ın içindeki dar alandır; kayıt ikisinde de durur. Alanı belirlenemeyen kayıt "Tümü"nde durur; saldırılarda kullanılıyorsa her alanda görünür.
 - `src/surum.ts`: "FortiOS 7.4.3 etkileniyor mu?" karşılaştırması. Yapay zekâ yoktur; emin olunamayan durumda "belirlenemedi" der.
+- `src/dagitim.ts`: Debian ve Ubuntu paket sürümü. dpkg'nin karşılaştırma kuralı, duyurulardan paket tablosu ve "yamalı / şu sürüme güncelle / belirlenemedi" sonucu. Paket dağıtımın deposundan gelmiş görünmüyorsa "yamalı" denmez.
 - `src/destek.ts`: izlenen sürümün üretici desteği bitti mi. Ürün adı ve sürüm dalı kesin tutmuyorsa sessiz kalır.
-- `src/hukum.ts`: bildirimde susturma. Yalnızca sürümü kesin "etkilenmiyor" çıkan kayıt haber verilmez.
+- `src/hukum.ts`: bildirimde susturma. Yalnızca sürümü kesin "etkilenmiyor" çıkan kayıt haber verilmez. İnternete açık işaretli ürünün önceliğini de bir basamak yükseltir ("Hemen"e yükseltmez; yalnızca yerel açıkta ve etkilenmeyen üründe yükseltmez).
+- `src/gecmis.ts`, `src/Tarama.tsx`: İzlediklerim'in taranması, son 30 sonuç ve öncekiyle fark. Yalnızca cihazda durur.
 - `src/ozet.ts`: haftalık özet; uygulamada son 7 gün, Telegram'da pazartesi 09:00'dan sonra biten hafta.
 - `src/rehber.ts`: açık türüne göre genel öneriler (iki dilde). Kaynaklardan alınmaz.
 - `src/i18n.ts`: bütün metinler. Yeni metin iki dilde birlikte yazılmalı; eksik olursa derleme durur.
@@ -45,7 +47,8 @@ Herkese açık, anahtarsız: `/api/v1`. Anlatım `web/api.html` ve `web/api-en.h
 - `sunucu/bicim.ts`: biçim ve alan adları. v1'den alan silinmez, anlamı değişmez; `/veri` bu söze dahil değildir.
 - `summary.json`, `urgent.json`, `vulnerabilities.json`: durağan dosya, toplayıcı yazar.
 - `sunucu/api.ts`: sitenin tek sunucu kodu; yalnızca `/api/v1/cve/*` ve `/api/v1/check` yollarında çalışır (ücretsiz planda günde 100.000 istek, istek başına 10 ms işlemci).
-- `products/*.json`: sürüm sorgusunun ürün dizini, 256 kova.
+- `products/*.json`: sürüm sorgusunun ürün dizini, 256 kova. `packages/*.json`: Debian/Ubuntu paket dizini (`check?…&distro=`), 256 kova. İkisi de iç dosyadır, biçim sözüne dahil değildir.
+- Uygulama paket tablosunun küçüğünü okur: `/veri/paketler.json` (yalnızca paketli izleme varsa indirilir).
 
 ## Veriyi doğrulamak
 

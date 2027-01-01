@@ -5,11 +5,12 @@
  * Bir kaynağın düşmesi öbürlerini durdurmaz: son verisi kalır, durumu uygulamada "hata" görünür.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dagitimlar, paketOzeti, paketTablosu } from '../src/dagitim';
 import type { DestekUrun } from '../src/destek';
 import { dilim, DILIM_SAYISI, type Bildirim, type Kayit, type KaynakDurumu, type KaynakId, type Zararli } from '../src/tur';
 import { json, sirayla } from './ag';
 import * as B from './birlestir';
-import { dosyalar, kovalar } from '../sunucu/bicim';
+import { dosyalar, kovalar, paketKovalari } from '../sunucu/bicim';
 import { cveGetir, degisenler } from './kaynaklar/cve';
 import { dagitimGetir, SAKLAMA_BICIMI, type Dagitim, type Duyuru } from './kaynaklar/dagitim';
 import { destekGetir } from './kaynaklar/destek';
@@ -212,8 +213,12 @@ console.log(`sayfa    ${sayfalar.length}`);
 const api = `${kok}/api/v1`;
 rmSync(api, { recursive: true, force: true });
 mkdirSync(`${api}/products`, { recursive: true });
-for (const [ad, v] of Object.entries(dosyalar(akis))) writeFileSync(`${api}/${ad}`, JSON.stringify(v));
+const paketler = paketTablosu(Object.values(d.dagitim ?? {}).flat());
+for (const [ad, v] of Object.entries(dosyalar(akis, dagitimlar(paketler)))) writeFileSync(`${api}/${ad}`, JSON.stringify(v));
 kovalar(dizin.map((x) => B.ozet(h.get(x[0])!)), surumler, simdi, d.destek?.l).forEach((v, i) => writeFileSync(`${api}/products/${i}.json`, JSON.stringify(v)));
+mkdirSync(`${api}/packages`, { recursive: true });
+paketKovalari(paketler, simdi, d.destek?.l).forEach((v, i) => writeFileSync(`${api}/packages/${i}.json`, JSON.stringify(v)));
+yaz('paketler.json', paketOzeti(paketler, new Set(dizin.map((x) => x[0]))));
 yaz('zararli.json', d.zararli?.l ?? []);
 yaz('destek.json', d.destek?.l ?? []);
 const kutu: Record<string, Kayit>[] = Array.from({ length: DILIM_SAYISI }, () => ({}));

@@ -5,7 +5,8 @@
  */
 import { dilim, type Kayit } from '../src/tur';
 import { parcala, yaz } from '../src/surum';
-import { ayrinti, kova, sorgula, type Kova } from './bicim';
+import { dagitimOku, debMi, paketAdlari } from '../src/dagitim';
+import { ayrinti, kova, paketYeri, sorgula, sorgulaPaket, type Kova, type PaketKova } from './bicim';
 
 type Ortam = { ASSETS: { fetch: (r: Request | string) => Promise<Response> } };
 const BASLIK = {
@@ -37,7 +38,17 @@ export async function istek(r: Request, env: Ortam): Promise<Response> {
     const urun = (u.searchParams.get('product') ?? '').trim();
     const surum = (u.searchParams.get('version') ?? '').trim();
     if (yaz(urun).length < 2 || urun.length > 120) return hata(400, 'invalid_product', 'Give a product name, e.g. product=FortiOS');
-    if (!parcala(surum)) return hata(400, 'invalid_version', 'Give a version number, e.g. version=7.2.4');
+    const dagitim = (u.searchParams.get('distro') ?? '').trim();
+    if (dagitim) {
+      const g = dagitimOku(dagitim);
+      if (!g) return hata(400, 'invalid_distro', 'Give a release, e.g. distro=ubuntu-24.04 or distro=debian-12');
+      if (!debMi(surum)) return hata(400, 'invalid_version', 'Give the full package version, e.g. version=1:9.6p1-3ubuntu13.5 (write + as %2B)');
+      const kovalar = [...new Set(paketAdlari(urun).map(kova))];
+      const [p, ...v] = await Promise.all([oku<PaketKova>(`/api/v1/packages/${kova(paketYeri(urun, g))}.json`), ...kovalar.map((i) => oku<Kova>(`/api/v1/products/${i}.json`))]);
+      if (!p.g.includes(g)) return hata(400, 'invalid_distro', `No data for this release. Known releases: ${p.g.join(', ')}`);
+      return cevap(sorgulaPaket(urun, surum, g, p, v));
+    }
+    if (!parcala(surum)) return hata(400, 'invalid_version', 'Give a version number, e.g. version=7.2.4. For a Debian or Ubuntu package version add distro=ubuntu-24.04');
     return cevap(sorgula(urun, surum, await oku<Kova>(`/api/v1/products/${kova(yaz(urun))}.json`)));
   }
   return hata(404, 'not_found', 'Unknown address.');

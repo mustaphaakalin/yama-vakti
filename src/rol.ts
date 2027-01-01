@@ -1,7 +1,7 @@
-import type { Kayit, Rol } from './tur';
+import { ROLLER, type Kayit, type Rol } from './tur';
 
 /** Ürün ve satıcı adından role. Kelime sınırıyla aranır; "ios" "axios" içinde bulunmaz. */
-const SOZLUK: Record<Rol, string[]> = {
+const SOZLUK: Record<Exclude<Rol, 'kutuphane'>, string[]> = {
   sistem: [
     'windows', 'microsoft', 'exchange', 'sharepoint', 'active directory', 'linux', 'kernel', 'ubuntu', 'debian', 'red hat', 'suse', 'pardus', 'vmware', 'vcenter', 'esxi',
     'hyper-v', 'proxmox', 'citrix', 'docker', 'kubernetes', 'openshift', 'postgresql', 'mysql', 'mariadb', 'mongodb', 'redis', 'oracle', 'apache', 'nginx', 'iis', 'tomcat',
@@ -31,7 +31,7 @@ const SOZLUK: Record<Rol, string[]> = {
 const kacis = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const DESEN = Object.fromEntries(
   Object.entries(SOZLUK).map(([r, l]) => [r, new RegExp(`(?<![\\p{L}\\d])(?:${l.map(kacis).join('|')})(?![\\p{L}\\d])`, 'iu')]),
-) as Record<Rol, RegExp>;
+) as Record<Exclude<Rol, 'kutuphane'>, RegExp>;
 
 /** Yalnızca belirli türde ürün için CVE veren kurumlar. Puanın kaynağında adları yazar. */
 const EKLENTI = /^(patchstack|wordfence|wpscan|cpansec|joomla|drupal\.org)/i;
@@ -50,12 +50,31 @@ const KOD = /(?:github|gitlab|codeberg|bitbucket)\.[a-z]+\/[^/]+\/[^/]+\/(?:-\/)
 /** Web uygulamalarına özgü açık türleri: XSS, SQL, CSRF, yetki, dosya yükleme, SSRF. */
 const WEB = new Set(['CWE-79', 'CWE-80', 'CWE-89', 'CWE-352', 'CWE-434', 'CWE-639', 'CWE-862', 'CWE-918', 'CWE-1321', 'CWE-601', 'CWE-98', 'CWE-1336', 'CWE-943', 'CWE-564', 'CWE-425']);
 
+/** Paket depolarındaki sayfa bağlantısı, ürünün projeye eklenen bir paket olduğunu gösterir. */
+const DEPO = /(?:npmjs\.com\/package|pypi\.org\/project|metacpan\.org\/|rubygems\.org\/gems|crates\.io\/crates|packagist\.org\/packages|pkg\.go\.dev\/|nuget\.org\/packages|hex\.pm\/packages|mvnrepository\.com\/artifact|central\.sonatype\.com\/artifact)/i;
+const KUTUPHANE_AD = /(?<![\p{L}\d])(?:lib[a-z]{2,}\d*|openssl|boringssl|wolfssl|mbed ?tls|gnutls|log4j|netty|jackson(?:-\w+)?|zlib|expat|protobuf|grpc|hibernate|okhttp|axios|lodash|numpy|pillow|pyyaml|urllib3|aiohttp|nltk|sdk)(?![\p{L}\d])/iu;
+const KUTUPHANE_DEGIL = /libre|library (?:management|system)|librenms/i;
+const KUTUPHANE_BASLIK = /\b(?:npm|pip|pypi|composer|nuget|maven|cargo|gem) package\b|\bversions? .{0,60} for perl\b|\b(?:java|python|php|node(?:\.js)?|javascript|ruby|go|rust|c|c\+\+) library\b/i;
+/** npm, PyPI, Maven gibi depolardan projeye eklenen bileşen mi. WordPress eklentileri kütüphane sayılmaz. */
+function kutuphaneMi(k: Girdi): boolean {
+  if (k.cvss?.some((c) => EKLENTI.test(c.kaynak) && !/^cpansec/i.test(c.kaynak))) return false;
+  if (k.paketler.some((p) => p.eko !== 'actions') || k.cvss?.some((c) => /^cpansec/i.test(c.kaynak))) return true;
+  const ad = k.urunler.map((u) => u.urun).join(' \n ');
+  return (KUTUPHANE_AD.test(ad) && !KUTUPHANE_DEGIL.test(ad)) || KUTUPHANE_BASLIK.test(k.baslik) || !!k.baglantilar?.some((u) => DEPO.test(u));
+}
 /**
  * Önce ürün adına bakılır; o bir şey söylemiyorsa sırayla: CVE'yi veren kurum, başlık ve açıklamadaki sözler, düzeltmenin bağlantısı, açık türü.
  * Boş dönerse kayıt sınıflanamamıştır; "Tümü"nde görünür, alan listesine girmez (suz.ts, roleUyar).
  */
-export function rolBul(k: Pick<Kayit, 'urunler' | 'baslik' | 'bildirimler' | 'paketler'> & Partial<Pick<Kayit, 'aciklama' | 'cvss' | 'cwe' | 'baglantilar'>>): Rol[] {
-  const ara = (yazi: string) => (Object.keys(DESEN) as Rol[]).filter((r) => DESEN[r].test(yazi));
+export function rolBul(k: Girdi): Rol[] {
+  const r = alanBul(k);
+  if (!kutuphaneMi(k)) return r;
+  // Kütüphane, Yazılım'ın içindeki dar bir alandır: Yazılım'ı seçen kimse bir kayıt kaybetmez.
+  return ROLLER.filter((x) => x === 'kutuphane' || x === 'yazilim' || r.includes(x));
+}
+type Girdi = Pick<Kayit, 'urunler' | 'baslik' | 'bildirimler' | 'paketler'> & Partial<Pick<Kayit, 'aciklama' | 'cvss' | 'cwe' | 'baglantilar'>>;
+function alanBul(k: Girdi): Rol[] {
+  const ara = (yazi: string) => (Object.keys(DESEN) as Exclude<Rol, 'kutuphane'>[]).filter((r) => DESEN[r].test(yazi));
   // Eklenti ve modül kurumlarının kaydı hep yazılımdır; "Payment Gateway" adlı bir eklenti ağ ürünü değildir.
   if (k.cvss?.some((c) => EKLENTI.test(c.kaynak))) return ['yazilim'];
   const s = new Set<Rol>(ara(k.urunler.map((u) => `${u.satici} ${u.urun}`.replace(/(enterprise linux.*?) for .*/i, '$1').replace(/\bZTE (?=NX\d)/, 'telefon ').replace(/ for (android|ios|windows|macos|linux)\b/gi, '').replace(/\bNVIDIA (?=NeMo|Dynamo|Triton|TensorRT|Megatron)/i, 'llm ')).join(' \n ')));

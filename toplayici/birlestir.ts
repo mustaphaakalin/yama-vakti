@@ -162,11 +162,14 @@ export function surumTablosu(h: Havuz, idler: string[]): Surumler {
   }
   return o;
 }
+/** CVSS vektörüne göre ağdan kullanılabiliyor mu; tek bir "ağdan" puanı bile yeter. */
+const yerelMi = (k: Kayit) => { const v = k.cvss.map((c) => /\/AV:([NALP])/.exec(c.vektor)?.[1]).filter(Boolean); return v.length > 0 && !v.includes('N'); };
 export const ozet = (k: Kayit): Ozet => ({
   id: k.id, baslik: k.baslik, urun: urunAdi(k), tarih: olayTarihi(k), oncelik: k.oncelik, nedenler: k.nedenler, roller: k.roller, kaynaklar: k.kaynaklar,
   ...(k.cvss.length ? { cvss: enYuksek(k)!.puan } : {}),
   ...(k.epss ? { epss: k.epss.olasilik } : {}),
   ...(k.kev ? { son: k.kev.son } : {}),
+  ...(yerelMi(k) ? { yerel: 1 as const } : {}),
 });
 export const EN_COK = 7000;
 /** Akışa önceliği olan kayıtlar ve son 7 günün geri kalanı (orta, düşük, puan bekleyen) girer; daha eskisi dizinde durur ki arama ve izleme onları da bulsun. */
@@ -178,7 +181,7 @@ export function cikar(h: Havuz, kaynaklar: KaynakDurumu[], uretim: string, gun: 
   const secilen = pencerede.filter((k) => k.oncelik !== 'izle' || olayTarihi(k) >= once(7)).sort((a, b) => agirlik[a.oncelik] - agirlik[b.oncelik]).slice(0, EN_COK);
   return {
     akis: { surum: 1, uretim, kaynaklar, kayitlar: secilen.map(ozet) } as Akis,
-    dizin: pencerede.map((k) => [k.id, urunAdi(k), k.oncelik, olayTarihi(k)]),
+    dizin: pencerede.map((k) => [k.id, urunAdi(k), k.oncelik, olayTarihi(k), ...(yerelMi(k) ? [1 as const] : [])] as Dizin[number]),
     secilen,
   };
 }

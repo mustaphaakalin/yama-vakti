@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
+import type { PaketTablo } from './dagitim';
 import type { DestekUrun } from './destek';
+import type { Izleme, Tablolar } from './hukum';
 import type { Surumler } from './surum';
 import { dilim, type Akis, type Bildirim, type Dizin, type Kayit, type Zararli } from './tur';
 
@@ -33,6 +35,8 @@ export async function ayrintiGetir(id: string) {
 export const bildirimGetir = () => dosya<Bildirim[]>('bildirimler.json');
 /** Bütün aralıklar tek dosyadır: hangi ürünün sorulduğu indirilen dosyadan anlaşılmaz. */
 export const surumGetir = () => dosya<Surumler>('surumler.json');
+/** Debian ve Ubuntu paketlerinin düzeltilen sürümleri; o da tek dosyadır. */
+export const paketGetir = () => dosya<PaketTablo>('paketler.json');
 export const zararliGetir = () => dosya<Zararli>('zararli.json');
 export const destekGetir = () => dosya<DestekUrun[]>('destek.json');
 export const dizinGetir = () => dosya<Dizin>('dizin.json');
@@ -83,4 +87,12 @@ export function useDosya<T>(getir: () => Promise<T>, anahtar: string) {
     };
   }, [anahtar, n]);
   return { ...d, yeniden: () => setN((x) => x + 1) };
+}
+/** İzlenen ürünlere göre gereken tablolar; sürüm yazılmadıysa hiçbiri indirilmez. */
+export function useTablolar(l: Izleme[]): Tablolar {
+  const s = l.some((x) => x.surum);
+  const p = l.some((x) => x.dagitim);
+  const { veri: surum } = useDosya<Surumler | null>(() => (s ? surumGetir() : Promise.resolve(null)), `surum-${s}`);
+  const { veri: paket } = useDosya<PaketTablo | null>(() => (p ? paketGetir() : Promise.resolve(null)), `paket-${p}`);
+  return useMemo(() => ({ surum, paket }), [surum, paket]);
 }

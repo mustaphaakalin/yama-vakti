@@ -8,12 +8,13 @@ import { STRINGS } from './src/i18n';
 import { Kayit } from './src/Kayit';
 import { BildirimScreen, Home, ILK_SEC, IzleScreen, KaynakScreen, OzetScreen, RolScreen, SettingsScreen, SonScreen } from './src/Screens';
 import { Oneri } from './src/Oneri';
+import { TaramaScreen } from './src/Tarama';
 import { useStore } from './src/store';
 import { dark, duzen, light, Theme } from './src/ui';
 import { bildirimDinle, gorulduYaz, uyariKur } from './src/uyari';
 import { useAkis } from './src/veri';
 
-type Route = 'home' | 'kayit' | 'son' | 'bildirim' | 'izle' | 'rol' | 'settings' | 'kaynak' | 'ozet' | 'oneri';
+type Route = 'home' | 'kayit' | 'son' | 'bildirim' | 'izle' | 'rol' | 'settings' | 'kaynak' | 'ozet' | 'oneri' | 'tarama';
 type Yer = { r: Route; id?: string };
 /** Telegram'daki yamavakti.com/#CVE-... bağlantısı kaydı doğrudan açar. */
 const adresteki = () => (Platform.OS === 'web' ? (/^#((?:CVE-\d{4}-\d{4,}|GHSA-[\w-]{14}))$/i.exec(window.location.hash)?.[1] ?? null) : null);
@@ -110,7 +111,9 @@ function Main() {
         ) : r === 'bildirim' ? (
           <BildirimScreen akis={akis} dil={store.lang} onBack={geri} onAc={onAc} />
         ) : r === 'izle' ? (
-          <IzleScreen store={store} akis={akis} onBack={geri} onAc={onAc} />
+          <IzleScreen store={store} akis={akis} onBack={geri} onAc={onAc} onTara={() => git('tarama')} />
+        ) : r === 'tarama' ? (
+          <TaramaScreen store={store} akis={akis} onBack={geri} onAc={onAc} />
         ) : r === 'rol' ? (
           <RolScreen store={store} onBack={geri} onDone={geri} />
         ) : r === 'settings' ? (

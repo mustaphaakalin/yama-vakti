@@ -5,10 +5,10 @@ import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 import { haberAyir } from './hukum';
 import { STRINGS } from './i18n';
-import { durumOku } from './store';
+import { durumOku, izlemeler } from './store';
 import { roleUyar } from './suz';
 import type { Akis } from './tur';
-import { akisGetir, surumGetir } from './veri';
+import { akisGetir, paketGetir, surumGetir } from './veri';
 
 /**
  * Uyarılar telefonda üretilir: görev akışı indirir, izleme listesiyle burada karşılaştırır ve yerel bildirim gösterir.
@@ -40,8 +40,10 @@ export async function denetle(dilTelefon: 'tr' | 'en' = 'en') {
   let susan: string[] = [];
   if (s.settings.uyari === 'izlenen') {
     // Sürüm tablosu alınamazsa hiçbir şey susturulmaz.
-    const tablo = yeni.length && Object.keys(s.surumler).length ? await surumGetir().catch(() => null) : null;
-    const x = haberAyir(yeni, s.izlenen, s.surumler, tablo);
+    const iz = izlemeler(s);
+    const surum = yeni.length && iz.some((x) => x.surum) ? await surumGetir().catch(() => null) : null;
+    const paket = yeni.length && iz.some((x) => x.dagitim) ? await paketGetir().catch(() => null) : null;
+    const x = haberAyir(yeni, iz, { surum, paket });
     l = x.haber;
     susan = x.susan.map((k) => k.id);
   }

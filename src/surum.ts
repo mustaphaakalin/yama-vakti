@@ -7,7 +7,7 @@ export type Aralik = [0 | 1, string, string, string];
 /** varsayilan: listede olmayan sürümler için kaydın dediği. eksik: okunamayan veya sığmayan aralık var. */
 export type UrunAralik = { s: string; u: string; v: 'e' | 'h' | '?'; a: Aralik[]; eksik?: 1 };
 export type Surumler = Record<string, UrunAralik[]>;
-export type Sonuc = { durum: 'etkileniyor' | 'etkilenmiyor' | 'belirsiz'; duzeltilen?: string };
+export type Sonuc = { durum: 'etkileniyor' | 'etkilenmiyor' | 'belirsiz'; duzeltilen?: string; /** Dağıtım paketinde: kapatan duyuru ve Ubuntu Pro gerekip gerekmediği. */ duyuru?: string; pro?: boolean };
 
 const ON = /^(alpha|beta|rc|pre|preview|dev|snapshot|canary|nightly)$/;
 const temiz = (s: string) => s.trim().toLowerCase().replace(/^(v|version|ver)\.?\s*(?=\d)/, '');

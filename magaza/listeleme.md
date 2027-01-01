@@ -24,11 +24,13 @@ BENİ ETKİLİYOR MU?
 • Ürününü ve sürümünü yaz; CVE kaydına göre etkilenip etkilenmediğini gör
 • Etkilenmeyen ilk sürümü öğren
 • Emin olunamayan durumda uygulama bunu açıkça söyler
-• Debian ve Ubuntu'da hangi paketin yamalı olduğunu gör
+• Debian veya Ubuntu paketinin sürümünü yaz: yamalı mı, hangi sürüme güncellemelisin?
+• İnternete açık ürünlerini işaretle, açıkları öne çıksın
+• Tara, sonucu sakla ve öncekiyle karşılaştır
 • Sürümünün üretici desteği bittiyse haberin olur
 
 HERKES İÇİN
-• Sistem, yazılım, ağ ve donanım ekipleri için ayrı süzgeç ve öneri
+• Sistem, yazılım, kütüphane, ağ ve donanım için ayrı süzgeç ve öneri
 • Siber Güvenlik Başkanlığı bildirimleri Türkçe
 • Endüstriyel sistem ve tıbbi cihaz uyarıları
 • İçine zararlı kod konmuş yazılım paketleri
@@ -36,7 +38,7 @@ HERKES İÇİN
 
 GİZLİLİK
 • Hesap açman gerekmez
-• İzleme listen ve ayarların yalnızca telefonunda durur
+• İzleme listen, tarama geçmişin ve ayarların yalnızca telefonunda durur
 
 KAYNAKLAR
 • CISA KEV: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
@@ -76,11 +78,13 @@ DOES IT AFFECT YOU?
 • Enter your product and version to check it against the CVE record
 • See the first unaffected version
 • When the data is not clear enough, the app says so
-• See which Debian and Ubuntu package has the patch
+• Enter a Debian or Ubuntu package version: is it patched, and what should you update to?
+• Mark internet-facing products to move their flaws up
+• Scan, keep the result and compare it with the previous one
 • See when vendor support for your version ends
 
 FOR EVERY TEAM
-• Separate filters and advice for systems, software, network and hardware
+• Separate filters and advice for systems, software, libraries, network and hardware
 • Alerts for industrial systems and medical devices
 • Software packages found to contain malicious code
 • Weekly summary
@@ -88,7 +92,7 @@ FOR EVERY TEAM
 
 PRIVACY
 • No account needed
-• Your watchlist and settings stay on your phone
+• Your watchlist, scan history and settings stay on your phone
 
 SOURCES
 • CISA KEV: https://www.cisa.gov/known-exploited-vulnerabilities-catalog

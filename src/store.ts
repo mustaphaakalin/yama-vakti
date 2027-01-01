@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Izleme } from './hukum';
 import type { Lang } from './i18n';
 import type { Rol } from './tur';
 
@@ -12,10 +13,15 @@ export type Settings = {
 };
 export type Is = 'yapildi' | 'etkilemez';
 export type Isler = Record<string, { is: Is; tarih: string }>;
-export type State = { rol: Rol | 'hepsi' | null; izlenen: string[]; /** İzlenen ada göre kullanılan sürüm; anahtar küçük harflidir. */ surumler: Record<string, string>; /** Kullanıcının "yamaladım" veya "bizi etkilemiyor" dediği kayıtlar. */ isler: Isler; settings: Settings };
+export type State = { rol: Rol | 'hepsi' | null; izlenen: string[]; /** İzlenen ada göre kullanılan sürüm; anahtar küçük harflidir. */ surumler: Record<string, string>; /** Sürümü dağıtım paketinin sürümü olan izlemeler: ad → "ubuntu-24.04". */ dagitimlar: Record<string, string>; /** İnternete açık diye işaretlenenler. */ acik: Record<string, 1>; /** Kullanıcının "yamaladım" veya "bizi etkilemiyor" dediği kayıtlar. */ isler: Isler; settings: Settings };
 
 export const KEY = 'yamavakti.v1';
-export const initial: State = { rol: null, izlenen: [], surumler: {}, isler: {}, settings: { uyari: 'kapali', theme: 'auto', lang: 'auto' } };
+export const initial: State = { rol: null, izlenen: [], surumler: {}, dagitimlar: {}, acik: {}, isler: {}, settings: { uyari: 'kapali', theme: 'auto', lang: 'auto' } };
+export const anahtar = (ad: string) => ad.trim().toLocaleLowerCase('en');
+export const izlemeler = (s: Pick<State, 'izlenen' | 'surumler' | 'dagitimlar' | 'acik'>): Izleme[] => s.izlenen.map((ad) => {
+  const k = anahtar(ad);
+  return { ad, ...(s.surumler[k] ? { surum: s.surumler[k] } : {}), ...(s.surumler[k] && s.dagitimlar[k] ? { dagitim: s.dagitimlar[k] } : {}), ...(s.acik[k] ? { acik: true } : {}) };
+});
 /** Uygulama kapalıyken çalışan arka plan görevi de ayarları buradan okur. */
 export const durumOku = async (): Promise<State> => {
   const raw = await AsyncStorage.getItem(KEY);
@@ -41,18 +47,30 @@ export function useStore(deviceLang: Lang) {
   }, [state]);
 
   const setRol = useCallback((rol: Rol | 'hepsi') => setState((s) => ({ ...s, rol })), []);
-  const izle = useCallback((ad: string, on: boolean, surum?: string) => {
+  const izle = useCallback((ad: string, on: boolean, surum?: string, dagitim?: string) => {
     const a = ad.trim().slice(0, 60);
-    const ayni = (x: string) => x.toLocaleLowerCase('en') === a.toLocaleLowerCase('en');
+    const k = anahtar(a);
     if (a.length < 2) return;
     setState((s) => {
-      const surumler = { ...s.surumler };
-      const k = a.toLocaleLowerCase('en');
-      if (!on) delete surumler[k];
-      else if (surum?.trim()) surumler[k] = surum.trim().slice(0, 40);
-      return { ...s, surumler, izlenen: on ? (s.izlenen.some(ayni) ? s.izlenen : [...s.izlenen, a]) : s.izlenen.filter((x) => !ayni(x)) };
+      const [surumler, dagitimlar, acik] = [{ ...s.surumler }, { ...s.dagitimlar }, { ...s.acik }];
+      if (!on) {
+        delete surumler[k];
+        delete dagitimlar[k];
+        delete acik[k];
+      } else if (surum?.trim()) {
+        surumler[k] = surum.trim().slice(0, 80);
+        if (dagitim) dagitimlar[k] = dagitim;
+        else delete dagitimlar[k];
+      }
+      return { ...s, surumler, dagitimlar, acik, izlenen: on ? (s.izlenen.some((x) => anahtar(x) === k) ? s.izlenen : [...s.izlenen, a]) : s.izlenen.filter((x) => anahtar(x) !== k) };
     });
   }, []);
+  const acikYap = useCallback((ad: string, on: boolean) => setState((s) => {
+    const acik = { ...s.acik };
+    if (on) acik[anahtar(ad)] = 1;
+    else delete acik[anahtar(ad)];
+    return { ...s, acik };
+  }), []);
   /** Aynı işarete ikinci kez basmak kaldırır. Listeden çoktan düşmüş altı aylık işaretler temizlenir. */
   const isaretle = useCallback((id: string, is: Is) => setState((s) => {
     const sinir = new Date(Date.now() - 180 * 864e5).toISOString();
@@ -64,6 +82,6 @@ export function useStore(deviceLang: Lang) {
     setState((s) => ({ ...s, settings: { ...s.settings, [key]: value } }));
   }, []);
   const lang: Lang = state.settings.lang === 'auto' ? deviceLang : state.settings.lang;
-  return { state, ready, lang, setRol, izle, isaretle, setSetting };
+  return { state, ready, lang, setRol, izle, acikYap, isaretle, setSetting };
 }
 export type Store = ReturnType<typeof useStore>;

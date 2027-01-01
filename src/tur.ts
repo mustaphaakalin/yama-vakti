@@ -6,8 +6,9 @@ export const SEVIYELER: Seviye[] = ['hemen', 'hafta', 'planla', 'izle'];
 /** CVSS puanının sözlü karşılığı (FIRST ölçeği). */
 export type Siddet = 'kritik' | 'yuksek' | 'orta' | 'dusuk' | 'puansiz';
 export const SIDDETLER: Siddet[] = ['kritik', 'yuksek', 'orta', 'dusuk', 'puansiz'];
-export type Rol = 'sistem' | 'yazilim' | 'ag' | 'donanim';
-export const ROLLER: Rol[] = ['sistem', 'yazilim', 'ag', 'donanim'];
+/** kutuphane: npm, PyPI gibi depolardan projeye eklenen bileşenler. Her kütüphane kaydı yazilim alanında da durur. */
+export type Rol = 'sistem' | 'yazilim' | 'kutuphane' | 'ag' | 'donanim';
+export const ROLLER: Rol[] = ['sistem', 'yazilim', 'kutuphane', 'ag', 'donanim'];
 export type KaynakId = 'cve' | 'kev' | 'sgb' | 'nvd' | 'epss' | 'euvd' | 'ghsa' | 'ics' | 'rhsa' | 'debian' | 'ubuntu';
 
 /** Önceliğin gerekçesi; metni i18n.ts içindedir. */
@@ -64,6 +65,8 @@ export type Ozet = {
   cvss?: number;
   epss?: number;
   son?: string;
+  /** Puanlayanların hiçbiri açığın ağdan kullanılabileceğini söylemiyor. Puan yoksa boştur. */
+  yerel?: 1;
 };
 
 export type Bildirim = {
@@ -82,7 +85,7 @@ export type Akis = { surum: 1; uretim: string; kaynaklar: KaynakDurumu[]; kayitl
 /** GitHub'ın bildirdiği zararlı paketler: [GHSA no, ortam, ad, sürüm aralığı ('' hepsi), tarih] */
 export type Zararli = [string, string, string, string, string][];
 /** Penceredeki bütün CVE'ler, düşük öncelikliler dahil: [no, ürün, seviye, tarih]. İzleme listesi bununla eşleşir. */
-export type Dizin = [string, string, Seviye, string][];
+export type Dizin = [string, string, Seviye, string, 1?][];
 
 export const DILIM_SAYISI = 64;
 /** Ayrıntılar 64 dosyaya bölünür; hangi kaydın hangi dosyada olduğu numarasından bulunur. */

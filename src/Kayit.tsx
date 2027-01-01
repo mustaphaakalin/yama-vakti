@@ -1,14 +1,14 @@
 import React from 'react';
 import { ScrollView, Share, View } from 'react-native';
 import { kisaTarih, onda, yuzde } from './bicim';
-import type { Store } from './store';
-import { hukumBul } from './hukum';
+import { izlemeler, type Store } from './store';
+import { acikSeviye, hukumBul } from './hukum';
 import { ac, cveAdres, HukumYazi, ilkAd, Parca } from './Screens';
 import { SITE, sayfaliMi } from './suz';
 import { rehberBul, rolOnerisi } from './rehber';
 import { ROLLER, type KaynakId, type Kayit as Tam, type Neden, type Ozet } from './tur';
 import { Btn, Head, icerik, seviyeRengi, T, useTheme } from './ui';
-import { ayrintiGetir, surumGetir, useDosya } from './veri';
+import { ayrintiGetir, useDosya, useTablolar } from './veri';
 
 /** Kaydın her kaynaktaki sayfası; yalnızca gerçekten veri gelen kaynaklar gösterilir. */
 const adresler = (k: Tam): [KaynakId, string, string][] => {
@@ -28,10 +28,11 @@ export function Kayit({ o, store, onBack }: { o: Ozet; store: Store; onBack: () 
   const { c, t, d } = useTheme();
   const dil = store.lang;
   const { veri: k, hata, yeniden } = useDosya(() => ayrintiGetir(o.id), o.id);
-  const { izlenen, surumler } = store.state;
-  const surumlu = Object.keys(surumler).length > 0;
-  const { veri: tablo } = useDosya(() => (surumlu ? surumGetir() : Promise.resolve(null)), `surum-${surumlu}`);
-  const hukum = hukumBul(o.id, `${o.urun} | ${o.baslik}`, izlenen, surumler, tablo);
+  const izleme = izlemeler(store.state);
+  const tablo = useTablolar(izleme);
+  const yazi = `${o.urun} | ${o.baslik}`;
+  const hukum = hukumBul(o.id, yazi, izleme, tablo);
+  const acik = acikSeviye(o, yazi, izleme, tablo);
   const renk = seviyeRengi(c, o.oncelik);
   const rehber = rehberBul(k?.cwe ?? [], dil);
   const rol = store.state.rol;
@@ -96,6 +97,11 @@ export function Kayit({ o, store, onBack }: { o: Ozet; store: Store; onBack: () 
             {t.seviye[o.oncelik]}
           </T>
           <T>{t.seviyeAcik[o.oncelik]}</T>
+          {acik.acik ? (
+            <T size={15} w="bold" color={seviyeRengi(c, acik.seviye)} style={{ marginTop: 6 }}>
+              {acik.seviye !== o.oncelik ? t.openRaised(t.seviye[acik.seviye]) : t.openSame}
+            </T>
+          ) : null}
           {hukum ? (
             <>
               <HukumYazi h={hukum} />

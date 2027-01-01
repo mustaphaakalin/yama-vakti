@@ -27,9 +27,9 @@
 LinkedIn'den gelen öneriler (01.01.2027):
 
 - [x] Destek bitiş tarihi: uygulamada İzlediklerim'de vardı; API'nin sürüm sorgusuna (`support`) ve sitedeki deneme kutusuna da eklendi
-- [ ] Sürüm sorgusunda geçmiş ve iki tarama arasında karşılaştırma (kayıt yalnızca kullanıcının cihazında durmalı)
-- [ ] Yazılım kütüphaneleri (npm, PyPI vb.) için ayrı alan; şimdi "Yazılım" alanının içinde
-- [ ] İzlenen ürünü "internete açık" diye işaretleyip önceliğe katma
+- [x] Tarama geçmişi ve öncekiyle karşılaştırma: İzlediklerim > Tara ve karşılaştır; son 30 tarama, yalnızca cihazda
+- [x] Yazılım kütüphaneleri (npm, PyPI vb.) için ayrı alan; API'de `library`. Kayıtlar Yazılım'da da durur
+- [x] İzlenen ürünü "internete açık" diye işaretleme: bir basamak yükselir, üste çıkar, bildirimde öne geçer
 
 ## Bitti (31 Aralık 2026)
 
@@ -61,5 +61,5 @@ LinkedIn'den gelen öneriler (01.01.2027):
 - [x] Herkese açık API v1 (LinkedIn'den gelen öneri): özet, acil, bütün liste, tek CVE, "etkileniyor muyum" sorgusu; iki dilde anlatım; Wazuh betiği, Grafana ve Zabbix tarifleri (01.01.2027)
 - [ ] API: Wazuh tarifini gerçek bir Wazuh 4.x sunucusunda dene; Grafana ve Zabbix tarifleri de denenmedi
 - [x] Debian (DSA, DLA) ve Ubuntu (USN) yamaları: uygulama, CVE sayfaları ve API (`distribution_fixes`), koşullar (01.01.2027)
-- [ ] Dağıtım sürümüne göre sorgu: "Ubuntu 24.04, paketim şu sürüm, yamalı mı?" (Debian sürüm karşılaştırması gerekir)
+- [x] Dağıtım sürümüne göre sorgu: uygulamada İzlediklerim, API'de `distro`, sitede deneme kutusu (01.01.2027)
 - [ ] Reklam eklenirse: yeni sürüm, reklam ve veri güvenliği beyanı, gizlilik metni, izin ekranı, kaynakların ticari kullanım koşulları
