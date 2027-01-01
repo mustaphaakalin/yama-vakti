@@ -1,12 +1,14 @@
 """API anlatım sayfalarını iki dilde yazar: python3 kaynak/api_sayfasi.py → web/api.html, web/api-en.html"""
 import html, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/web/'
-CSS = 'body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:0 auto;padding:24px 18px 64px;line-height:1.6;color:#0F2A2E;background:#fff}h1{font-size:1.7rem;line-height:1.2;margin-bottom:4px}h2{font-size:1.25rem;margin-top:40px;color:#0B5C66}h3{font-size:1.02rem;margin:26px 0 4px}a{color:#0B5C66}.meta{color:#526A6E;font-size:.9rem}pre{background:#E8F1F2;border-radius:12px;padding:14px;overflow-x:auto;font-size:.84rem;line-height:1.5}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}pre code{font-size:1em;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid #D5E2E3}.kay{overflow-x:auto}.alan td:first-child code,.genis code{overflow-wrap:normal;white-space:nowrap}.adres td:first-child{width:46%}.genis table{min-width:640px}.genis td:last-child code{white-space:normal}.uyari{background:#FBEFE6;border-radius:12px;padding:12px 16px}'
+CSS = 'body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:0 auto;padding:24px 18px 64px;line-height:1.6;color:#0F2A2E;background:#fff}h1{font-size:1.7rem;line-height:1.2;margin-bottom:4px}h2{font-size:1.25rem;margin-top:40px;color:#0B5C66}h3{font-size:1.02rem;margin:26px 0 4px}a{color:#0B5C66}.meta{color:#526A6E;font-size:.9rem}pre{background:#E8F1F2;border-radius:12px;padding:14px;overflow-x:auto;font-size:.84rem;line-height:1.5}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}pre code{font-size:1em;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid #D5E2E3}.kay{overflow-x:auto}.alan td:first-child code,.genis code{overflow-wrap:normal;white-space:nowrap}.adres td:first-child{width:46%}.genis table{min-width:640px}.genis td:last-child code{white-space:normal}#dene{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}#dene[hidden]{display:none}#dene label{flex:1 1 150px;font-size:.9rem;color:#526A6E}#dene input{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:11px 12px;font:inherit;font-size:16px;color:#0F2A2E;background:#fff;border:1px solid #6E8A8E;border-radius:10px}#dene button{font:inherit;font-size:16px;font-weight:600;color:#fff;background:#0B5C66;border:0;border-radius:22px;padding:12px 26px;cursor:pointer}#dene :focus-visible{outline:3px solid #7FB9BF;outline-offset:2px}#sonuc:not(:empty){background:#E8F1F2;border-radius:12px;padding:2px 16px;margin:14px 0}#sonuc ul{padding-left:18px}#sonuc li{margin:10px 0;overflow-wrap:anywhere}.uyari{background:#FBEFE6;border-radius:12px;padding:12px 16px}'
 U = 'https://yamavakti.com/api/v1'
 c = lambda s: f'<code>{html.escape(s, quote=False)}</code>'
 cl = lambda *l: ', '.join(map(c, l))
 pre = lambda s: '<pre tabindex="0"><code>' + html.escape(s.strip('\n'), quote=False) + '</code></pre>'
 bag = lambda s: f'<a href="{s}">{c(s)}</a>'
+def dene(urun, surum, dugme):
+    return f'<form id="dene" hidden><label>{urun}<input name="product" required minlength="2" maxlength="120" value="OpenSSH" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>{surum}<input name="version" required maxlength="60" value="10.6" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button>{dugme}</button></form><div id="sonuc" role="status"></div>'
 def tab(bas, l):
     return f'<div class="kay {"genis" if len(bas) > 2 else "adres" if bas[0][:2] in ("Ad",) else "alan"}">' + '<table><tr>' + ''.join(f'<th>{b}</th>' for b in bas) + '</tr>' + ''.join('<tr>' + ''.join(f'<td>{x}</td>' for x in r) + '</tr>' for r in l) + '</table></div>'
 
@@ -69,7 +71,8 @@ TR = f'''<p>Yama Vakti’nin verisini kendi aracında kullanman için. Ücretsiz
  [c('/api/v1/cve/{id}'), 'Tek kaydın tamamı: etkilenen ve düzeltilen sürümler, çözüm, geçici önlem, duyurular.'],
  [c('/api/v1/check?product=…&version=…'), 'Bu sürüm etkileniyor mu?'],
  [bag('/api/v1/index.json'), 'Adresler ve kaynakların durumu.']])}
-<h2>Etkileniyor muyum?</h2>
+<h2 id="check">Etkileniyor muyum?</h2>
+{dene('Ürün', 'Sürüm', 'Dene')}
 {pre(f'curl "{U}/check?product=OpenSSH&version=10.6"')}
 <p>Ürün adı CVE kaydında geçtiği gibi yazılır; büyük-küçük harf fark etmez. Üç sonuç vardır: {c('affected')} (etkileniyor), {c('unknown')} (belirlenemedi) ve {c('not_affected')} (etkilenmiyor; yalnızca sayısı verilir). Etkilenen kayıttaki {c('first_unaffected_version')}, etkilenmeyen ilk sürümdür. En fazla 200 kayıt listelenir, sayılar tamdır; liste kesildiyse {c('truncated')} {c('true')} olur.</p>
 <div class="uyari"><strong>Boş sonuç “güvendesin” demek değildir.</strong> Yalnızca son 14 günün kayıtlarına ve son 45 günde saldırılarda kullanılanlara bakılır. Dağıtımların (Red Hat, Debian, Ubuntu) eski sürüme taşıdığı yamalar hesaba katılmaz. Bütün sistemini taramak için bir zafiyet tarayıcısı kullan.</div>
@@ -115,7 +118,8 @@ EN = f'''<p>Use the data of Patch Time (Yama Vakti in Turkish) in your own tools
  [c('/api/v1/cve/{id}'), 'One full record: affected and fixed versions, solution, workaround, advisories.'],
  [c('/api/v1/check?product=…&version=…'), 'Is this version affected?'],
  [bag('/api/v1/index.json'), 'The addresses and the state of the sources.']])}
-<h2>Am I affected?</h2>
+<h2 id="check">Am I affected?</h2>
+{dene('Product', 'Version', 'Try it')}
 {pre(f'curl "{U}/check?product=OpenSSH&version=10.6"')}
 <p>Write the product name as it appears in CVE records; upper and lower case do not matter. There are three results: {c('affected')}, {c('unknown')} and {c('not_affected')} (count only). On an affected record, {c('first_unaffected_version')} is the first version without the flaw. At most 200 records are listed while the counts are complete; {c('truncated')} is {c('true')} when the list is cut.</p>
 <div class="uyari"><strong>An empty result does not mean you are safe.</strong> Only records from the last 14 days, and flaws exploited in the last 45 days, are checked. Fixes that distributions (Red Hat, Debian, Ubuntu) backport to older versions are not taken into account. Use a vulnerability scanner to check your whole system.</div>
@@ -153,7 +157,7 @@ EN = f'''<p>Use the data of Patch Time (Yama Vakti in Turkish) in your own tools
 
 def yaz(dil, yol, baslik, acik, oyol, obur, govde):
     odil = 'en' if dil == 'tr' else 'tr'
-    open(R + yol + '.html', 'w', encoding='utf-8').write(f'<!DOCTYPE html><html lang="{dil}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{baslik}</title><meta name="description" content="{acik}"><link rel="canonical" href="https://yamavakti.com/{yol}"><link rel="alternate" hreflang="tr" href="https://yamavakti.com/api"><link rel="alternate" hreflang="en" href="https://yamavakti.com/api-en"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/simge.svg"><link rel="apple-touch-icon" href="/simge-180.png"><style>{CSS}</style></head><body><h1>{baslik}</h1><p class="meta"><a href="/{oyol}" lang="{odil}">{obur}</a> · <a href="/">yamavakti.com</a></p>\n{govde}\n</body></html>\n')
+    open(R + yol + '.html', 'w', encoding='utf-8').write(f'<!DOCTYPE html><html lang="{dil}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{baslik}</title><meta name="description" content="{acik}"><link rel="canonical" href="https://yamavakti.com/{yol}"><link rel="alternate" hreflang="tr" href="https://yamavakti.com/api"><link rel="alternate" hreflang="en" href="https://yamavakti.com/api-en"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/simge.svg"><link rel="apple-touch-icon" href="/simge-180.png"><style>{CSS}</style></head><body><h1>{baslik}</h1><p class="meta"><a href="/{oyol}" lang="{odil}">{obur}</a> · <a href="/">yamavakti.com</a></p>\n{govde}\n<script src="/ornek/dene.js" defer></script>\n</body></html>\n')
 
 yaz('tr', 'api', 'Yama Vakti API', 'Güvenlik açığı verisini kendi aracında kullan: ücretsiz JSON API, Wazuh, Grafana ve Zabbix örnekleri.', 'api-en', 'English', TR)
 yaz('en', 'api-en', 'Patch Time API', 'Use the vulnerability data in your own tools: a free JSON API with Wazuh, Grafana and Zabbix examples.', 'api', 'Türkçe', EN)
