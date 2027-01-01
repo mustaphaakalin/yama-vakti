@@ -146,7 +146,7 @@ const tr = {
   pkgNone: (a: string, g: string) => `${a}: ${g} için elimizde bu paketin duyurusu yok, yamalı olup olmadığı belirlenemez. Kaynak paket adını yazdığından emin ol.`,
   pkgOk: (a: string, g: string, s: string, no: string) => `${a}: ${g} için bildiğimiz en yeni güvenlik güncellemesi sende kurulu (${s}, ${no}).`,
   pkgOld: (a: string, g: string, s: string, no: string, pro: boolean) => `${a}: ${g} için güvenlik güncellemesi var. Şu sürüme güncelle: ${s} (${no}${pro ? ', Ubuntu Pro gerekir' : ''}).`,
-  pkgUnknown: (a: string, g: string, s: string) => `${a}: bu sürüm ${g} deposundan gelmiş gibi görünmüyor ya da eksik yazılmış. Karşılaştırılamadı; depodaki en yeni güncelleme ${s}.`,
+  pkgUnknown: (a: string, g: string, s: string) => `${a}: bu sürüm karşılaştırılamadı; başka bir depodan veya paketten geliyor ya da eksik yazılmış olabilir. ${g} için bildiğimiz en yeni güncelleme: ${s}.`,
   pkgNote: 'Duyurular Debian ve Ubuntu’dan gelir, yalnızca yakın tarihliler tutulur. Güncellemeden sonra servisi, çekirdekse makineyi yeniden başlat; yoksa eski sürüm çalışmayı sürdürür.',
   // İnternete açık ürün
   open: 'İnternete açık',
@@ -450,7 +450,7 @@ const en: Strings = {
   pkgNone: (a, g) => `${a}: we hold no notice for this package in ${g}, so we cannot tell whether it is patched. Make sure you wrote the source package name.`,
   pkgOk: (a, g, s, no) => `${a}: you have the newest security update we know of for ${g} (${s}, ${no}).`,
   pkgOld: (a, g, s, no, pro) => `${a}: there is a security update for ${g}. Update to ${s} (${no}${pro ? ', needs Ubuntu Pro' : ''}).`,
-  pkgUnknown: (a, g, s) => `${a}: this version does not look like a package from the ${g} archive, or it is incomplete. It could not be compared; the newest update in the archive is ${s}.`,
+  pkgUnknown: (a, g, s) => `${a}: this version could not be compared; it may come from another archive or package, or be incomplete. The newest update we know of for ${g} is ${s}.`,
   pkgNote: 'Notices come from Debian and Ubuntu, and only recent ones are kept. After updating, restart the service, or the machine for a kernel; otherwise the old version keeps running.',
   open: 'Internet-facing',
   openA11y: (a, on) => `${a} is internet-facing: ${on ? 'yes' : 'no'}. Change`,

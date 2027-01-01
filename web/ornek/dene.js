@@ -12,7 +12,7 @@
     des: function (a, g, b) { return b ? a + ': üretici desteği ' + (g ? g + ' tarihinde ' : '') + 'bitti. Yeni yamalar gelmeyebilir.' : a + ': üretici desteği ' + g + ' tarihinde bitiyor.'; },
     dsurum: 'Paketin tam sürümünü yaz, örneğin 1:9.6p1-3ubuntu13.5.', dyok: function (a, g) { return a + ': ' + g + ' için elimizde bu paketin duyurusu yok, yamalı olup olmadığı belirlenemez. Kaynak paket adını yazdığından emin ol.'; },
     gun: function (n) { return n + ' açık için güncelleme gerekiyor.'; }, yama: function (n) { return n + ' açık sende yamalı.'; }, dbe: function (n) { return n + ' kayıt için elimizde bu dağıtımın duyurusu yok; belirlenemedi.'; }, dbel: function (n) { return n + ' kayıt belirlenemedi.'; },
-    dtemiz: 'Bildiğimiz duyurulara göre bekleyen güncelleme yok. Bu, güvende olduğun anlamına gelmez.', dbil: 'Bu sürüm seçtiğin dağıtımın deposundan gelmiş gibi görünmüyor ya da eksik yazılmış; karşılaştırılamadı.',
+    dtemiz: 'Bildiğimiz duyurulara göre bekleyen güncelleme yok. Bu, güvende olduğun anlamına gelmez.', dbil: 'Bu sürüm karşılaştırılamadı: başka bir depodan veya paketten geliyor ya da eksik yazılmış olabilir.',
     enson: function (s, no) { return 'Bildiğimiz en yeni güvenlik güncellemesi: ' + s + ' (' + no + ')'; }, kur: 'Şu sürüme güncelle: ', pro: ', Ubuntu Pro gerekir',
     p: { now: 'Hemen', this_week: 'Bu hafta', plan: 'Planla', not_urgent: 'Acil değil' }
   } : {
@@ -23,7 +23,7 @@
     des: function (a, g, b) { return b ? a + ': vendor support ended' + (g ? ' on ' + g : '') + '. New patches may not come.' : a + ': vendor support ends on ' + g + '.'; },
     dsurum: 'Enter the full package version, for example 1:9.6p1-3ubuntu13.5.', dyok: function (a, g) { return a + ': we hold no notice for this package in ' + g + ', so we cannot tell whether it is patched. Make sure you wrote the source package name.'; },
     gun: function (n) { return (n === 1 ? '1 flaw needs' : n + ' flaws need') + ' an update.'; }, yama: function (n) { return (n === 1 ? '1 flaw is' : n + ' flaws are') + ' patched on yours.'; }, dbe: function (n) { return 'For ' + (n === 1 ? '1 record' : n + ' records') + ' we hold no notice from this distribution; could not tell.'; }, dbel: function (n) { return (n === 1 ? '1 record' : n + ' records') + ' could not be determined.'; },
-    dtemiz: 'No pending update according to the notices we know. This does not mean you are safe.', dbil: 'This version does not look like a package from the archive you chose, or it is incomplete; it could not be compared.',
+    dtemiz: 'No pending update according to the notices we know. This does not mean you are safe.', dbil: 'This version could not be compared: it may come from another archive or package, or be incomplete.',
     enson: function (s, no) { return 'Newest security update we know of: ' + s + ' (' + no + ')'; }, kur: 'Update to ', pro: ', needs Ubuntu Pro',
     p: { now: 'Now', this_week: 'This week', plan: 'Plan', not_urgent: 'Not urgent' }
   };
