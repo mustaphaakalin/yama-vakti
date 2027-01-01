@@ -95,7 +95,7 @@ export function sayfaHtml(s: Sayfa): string {
 <p lang="en">${html(s.baslik)}</p>
 <div class="kutu"><p class="puan ${sinif(s.cvss)}">${puan ?? 'CVSS yok'} <span>· ${sid}</span></p>
 <p><strong>${t.seviye[s.oncelik]}.</strong> ${t.seviyeAcik[s.oncelik]}</p><ul>${s.nedenler.map((n) => `<li>${html(t.neden[n])}</li>`).join('')}</ul>${s.son ? `<p>${html(t.due(kisaTarih(s.son, 'tr')))}. <span class="soluk">${html(t.dueNote)}</span></p>` : ''}</div>
-${s.listede ? `<p><a class="dugme" href="/#${s.id}">Yama Vakti’de aç</a></p>` : ''}
+${s.listede ? `<p><a class="dugme" href="/#${s.id}">Yama Vakti’nde aç</a></p>` : ''}
 <h2>${t.whatToDo}</h2>
 ${duz.length ? `<p>${t.fixed}:</p><ul>${duz.map((u) => `<li>${html(u.ad)}: <strong>${html(u.d.join(', '))}</strong></li>`).join('')}</ul>` : s.cozum ? '' : `<p>${t.noFix}</p>`}
 ${s.cozum ? `<p class="soluk">${t.vendorFix}</p>${en(s.cozum)}` : ''}${s.gecici ? `<p class="soluk">${t.workaround}</p>${en(s.gecici)}` : ''}${s.eylem ? `<p class="soluk">${t.requiredAction} (İngilizce)</p>${en(s.eylem)}` : ''}
@@ -112,11 +112,11 @@ export function listeHtml(l: Sayfa[]): string {
   const gun = new Map<string, Sayfa[]>();
   for (const s of son) gun.set(s.tarih, [...(gun.get(s.tarih) ?? []), s]);
   return sayfa('Güncel güvenlik açıkları (CVE) | Yama Vakti', 'Saldırılarda kullanılan, istismar ihtimali yüksek ve Siber Güvenlik Başkanlığı’nın bildirdiği güvenlik açıkları; puanları, etkilenen sürümleri ve ne yapılacağı.', '/cve/',
-    `<h1>Güncel güvenlik açıkları</h1><p>Saldırılarda kullanılanlar, istismar ihtimali yüksek olanlar ve Siber Güvenlik Başkanlığı’nın bildirdikleri. Bütün kayıtlar ve süzgeçler uygulamada.</p><p><a class="dugme" href="/">Yama Vakti’yi aç</a></p>
+    `<h1>Güncel güvenlik açıkları</h1><p>Saldırılarda kullanılanlar, istismar ihtimali yüksek olanlar ve Siber Güvenlik Başkanlığı’nın bildirdikleri. Bütün kayıtlar ve süzgeçler uygulamada.</p><p><a class="dugme" href="/">Yama Vakti’ni aç</a></p>
 ${[...gun].map(([g, k]) => `<h2>${kisaTarih(g, 'tr')}</h2><ul>${k.map((s) => `<li><a href="/cve/${s.id}">${html(s.urun)}: ${s.id}</a><br><span class="soluk">${s.cvss === undefined ? 'CVSS yok' : `CVSS ${onda(s.cvss, 'tr')}, ${t.siddet[siddetPuan(s.cvss)].toLocaleLowerCase('tr')}`}${istismar(s) ? ', saldırılarda kullanılıyor' : ''}</span></li>`).join('')}</ul>`).join('\n')}
 <p class="soluk">${t.disclaimer}</p>`);
 }
-export const bulunamadi = () => sayfa('Sayfa bulunamadı | Yama Vakti', 'Bu güvenlik açığının sayfası yok.', '/cve/', `<h1>Bu açığın sayfası yok</h1><p>Yalnızca öncelikli açıklara sayfa açıyoruz; eski sayfaların bir kısmı da zamanla kaldırılır. Aradığın kaydı numarasıyla ${a('https://www.cve.org', 'CVE.org')} üzerinde bulabilirsin.</p><p><a class="dugme" href="/">Yama Vakti’yi aç</a></p>`).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex">');
+export const bulunamadi = () => sayfa('Sayfa bulunamadı | Yama Vakti', 'Bu güvenlik açığının sayfası yok.', '/cve/', `<h1>Bu açığın sayfası yok</h1><p>Yalnızca öncelikli açıklara sayfa açıyoruz; eski sayfaların bir kısmı da zamanla kaldırılır. Aradığın kaydı numarasıyla ${a('https://www.cve.org', 'CVE.org')} üzerinde bulabilirsin.</p><p><a class="dugme" href="/">Yama Vakti’ni aç</a></p>`).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex">');
 export const haritaXml = (l: Sayfa[]) => {
   const son = l.reduce((x, s) => (s.degisti > x ? s.degisti : x), '');
   const u = (yol: string, g?: string) => `<url><loc>${SITE}${yol}</loc>${g ? `<lastmod>${g}</lastmod>` : ''}</url>`;

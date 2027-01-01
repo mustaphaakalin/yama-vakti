@@ -51,7 +51,7 @@ export function iletiler(akis: Akis, bildirimler: Bildirim[], gonderilen: Set<st
     const ilk = b.cve.find((id) => eldeki.has(id));
     return [
       `<b>SGB: ${html(b.baslik)}</b>`, `${bag(b.no, b.url)}, ${b.cve.length ? '' : `${t.cveCount(0)}, `}${kisaTarih(b.tarih, dil)}`,
-      ...l, ...(b.cozum ? ['', html(kes(b.cozum, 400))] : []), ...(ilk ? ['', bag('Yama Vakti’de aç', `${SITE}/#${ilk}`)] : []),
+      ...l, ...(b.cozum ? ['', html(kes(b.cozum, 400))] : []), ...(ilk ? ['', bag('Yama Vakti’nde aç', `${SITE}/#${ilk}`)] : []),
     ].join('\n');
   };
   const sgb = dil === 'tr' ? bildirimler.filter((b) => b.kaynak === 'sgb' && !gonderilen.has(b.no)).reverse().map((b): Ileti => ({ anahtarlar: [b.no], yazi: sgbYazi(b) })) : [];
