@@ -49,5 +49,7 @@
 
 - [x] Kapalı test onaylandı ve yayında; 20 testçiye davet gönderildi (31.12.2026)
 - [ ] Kapalı test: en az 12 kişi katılınca 14 gün sayılır; sonra üretim başvurusu
+- [x] Sürüm 1.0.0 (3) kapalı testte yayında (01.01.2027)
 - [ ] Android'de bildirim denemesi (testçilerden)
+- [ ] Herkese açık API (LinkedIn'den gelen öneri, 01.01.2027): adresleri sabitle (/api/v1), alanları anlatan sayfa (iki dilde), kullanım koşulları, kaynakların yeniden kullanım şartları, istek sınırı ve önbellek
 - [ ] Reklam eklenirse: yeni sürüm, reklam ve veri güvenliği beyanı, gizlilik metni, izin ekranı, kaynakların ticari kullanım koşulları
