@@ -99,7 +99,7 @@ test('Dağıtım listesi: imleçten sonrası okunur, eskisi kalır, hata imleci 
     await assert.rejects(dagitimGetir('debian', a.l, a.imlec));
   } finally { globalThis.fetch = asil; }
   assert.equal(istenen.length, 5);
-  assert.equal(enYeniler([...Array(400)].map((_, i) => `DSA-${i + 1}-1`), /^(DSA|DLA)-(\d+)-\d+$/).size, 150);
+  assert.equal(enYeniler([...Array(900)].map((_, i) => `DSA-${i + 1}-1`), /^(DSA|DLA)-(\d+)-\d+$/).size, 400);
 });
 test('Zararlı paket: sürümler tek satırda, bütün sürümler boş, geri çekilen silme işareti', () => {
   const a = (r: string[], x = {}) => ({ ghsa_id: 'GHSA-aaaa-bbbb-cccc', published_at: '2026-12-30T10:00:00Z', vulnerabilities: r.map((y) => ({ package: { ecosystem: 'npm', name: 'kotu' }, vulnerable_version_range: y })), ...x });

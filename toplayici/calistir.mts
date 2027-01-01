@@ -11,7 +11,7 @@ import { json, sirayla } from './ag';
 import * as B from './birlestir';
 import { dosyalar, kovalar } from '../sunucu/bicim';
 import { cveGetir, degisenler } from './kaynaklar/cve';
-import { dagitimGetir, type Dagitim, type Duyuru } from './kaynaklar/dagitim';
+import { dagitimGetir, SAKLAMA_BICIMI, type Dagitim, type Duyuru } from './kaynaklar/dagitim';
 import { destekGetir } from './kaynaklar/destek';
 import { epssGetir } from './kaynaklar/epss';
 import { euvdGetir, euvdHepsi, type Euvd } from './kaynaklar/euvd';
@@ -33,7 +33,7 @@ const simdi = new Date().toISOString();
 const once = (g: number) => new Date(Date.parse(simdi) - g * 864e5).toISOString();
 const ilkSinir = once(Number(arg('gun') ?? GUN));
 
-type Durum = { imlec: Partial<Record<KaynakId, string>>; son: Partial<Record<KaynakId, string>>; kayitlar: Kayit[]; bildirimler: Bildirim[]; /** Kayıt biçimi değişince artar; eldeki kayıtlar bir kez yeniden okunur. */ bicim?: number; zararli?: { l: Zararli; imlec: string }; destek?: { l: DestekUrun[]; son: string }; euvd?: { l: Euvd[]; son: string }; dagitim?: Partial<Record<Dagitim, Duyuru[]>> };
+type Durum = { imlec: Partial<Record<KaynakId, string>>; son: Partial<Record<KaynakId, string>>; kayitlar: Kayit[]; bildirimler: Bildirim[]; /** Kayıt biçimi değişince artar; eldeki kayıtlar bir kez yeniden okunur. */ bicim?: number; zararli?: { l: Zararli; imlec: string }; destek?: { l: DestekUrun[]; son: string }; euvd?: { l: Euvd[]; son: string }; dagitim?: Partial<Record<Dagitim, Duyuru[]>>; dagitimBicim?: Partial<Record<Dagitim, number>> };
 const BICIM = 2;
 let d: Durum = { imlec: {}, son: {}, kayitlar: [], bildirimler: [] };
 try {
@@ -109,7 +109,8 @@ await kaynak('rhsa', async (sonra) => {
   return { adet: n };
 });
 for (const ad of ['debian', 'ubuntu'] as const) await kaynak(ad, async () => {
-  const r = await dagitimGetir(ad, d.dagitim?.[ad] ?? [], d.dagitim?.[ad] ? (d.imlec[ad] ?? null) : null);
+  const r = await dagitimGetir(ad, d.dagitim?.[ad] ?? [], d.dagitimBicim?.[ad] === SAKLAMA_BICIMI ? (d.imlec[ad] ?? null) : null);
+  d.dagitimBicim = { ...d.dagitimBicim, [ad]: SAKLAMA_BICIMI };
   d.dagitim = { ...d.dagitim, [ad]: r.l };
   console.log(`${ad} ${r.yeni} duyuru okundu, ${r.l.length} saklanıyor`);
   return { adet: r.l.length, imlec: r.imlec };

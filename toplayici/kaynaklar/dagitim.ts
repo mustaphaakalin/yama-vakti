@@ -11,8 +11,9 @@ export type Dagitim = 'debian' | 'ubuntu';
 export type Duyuru = { no: string; t: string; c: string[]; f: [string, string, string, string[]?][] };
 const DEPO = 'https://storage.googleapis.com/osv-vulnerabilities';
 const ORTAM: Record<Dagitim, string> = { debian: 'Debian', ubuntu: 'Ubuntu' };
-/** Her türden en yeni kaç duyuru saklanır; yaklaşık son altı ay. */
-const SAKLA: Record<string, number> = { DSA: 150, DLA: 200, USN: 600 };
+/** Her türden en yeni kaç duyuru saklanır; yaklaşık son üç ay veya fazlası (Ubuntu ayda 600 kadar duyuru yayımlıyor). Artırılırsa SAKLAMA_BICIMI de artmalı ki eskiler bir kez okunsun. */
+const SAKLA: Record<string, number> = { DSA: 400, DLA: 400, USN: 2500 };
+export const SAKLAMA_BICIMI = 2;
 const TUR: Record<Dagitim, RegExp> = { debian: /^(DSA|DLA)-(\d+)-\d+$/, ubuntu: /^(USN)-(\d+)-\d+$/ };
 
 /** "Debian:12", "Ubuntu:24.04:LTS", "Ubuntu:Pro:18.04:LTS". FIPS ve gerçek zamanlı çekirdek gibi özel dallar atlanır. */
