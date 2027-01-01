@@ -127,6 +127,9 @@ test('Dağıtım paketi: duyuru varsa yamalı ya da şu sürüme güncelle, yoks
   assert.equal(b('CVE-2026-9', '1:9.6p1-3ubuntu13.7')!.durum, 'belirsiz');
   assert.equal(b('CVE-2026-8', '1:9.6p1-3ubuntu13.7')!.durum, 'etkilenmiyor');
   assert.equal(hukumBul('CVE-2026-1', 'OpenSSH', [ssh('1:9.6p1-3ubuntu13.5')], { surum, paket: null }), undefined);
+  const rh = (x: Izleme) => hukumBul('CVE-2026-7', 'Red Hat Enterprise Linux 10 | libqb', [x], { surum: {}, paket });
+  assert.equal(rh({ ad: 'linux', surum: '6.8.0-60.63', dagitim: 'ubuntu-24.04' }), undefined);
+  assert.equal(rh({ ad: 'linux', surum: '6.8' })!.sonuc.durum, 'belirsiz');
   // Adı geçmese de dağıtımın duyurusu kaydı yakalar. Tablo yoksa bildirim susmaz.
   const y = [o({ id: 'CVE-2026-1', urun: 'baska' })];
   assert.equal(haberAyir(y, [ssh('1:9.6p1-3ubuntu13.1')], { surum, paket }).haber.length, 1);

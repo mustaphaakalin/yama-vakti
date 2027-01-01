@@ -12,7 +12,9 @@ export const izlemeAdi = (x: Izleme) => [x.ad, x.surum].filter(Boolean).join(' '
 const paketSatiri = (x: Izleme, id: string, p: PaketTablo | null) => (x.dagitim ? paketSatirlari(p, x.ad, x.dagitim)?.find((s) => s[4].includes(id)) : undefined);
 /** Kayıt bu izlemeye giriyor mu: adı geçiyor ya da dağıtım bu paket için duyuru yayımlamış. */
 export function yakalar(x: Izleme, id: string, yazi: string, p: PaketTablo | null = null): boolean {
-  return (x.dagitim ? paketAdlari(x.ad) : [x.ad]).some((ad) => eslesir(ad, yazi)) || !!paketSatiri(x, id, p);
+  if (!x.dagitim) return eslesir(x.ad, yazi);
+  // "linux" izleyen Ubuntu kullanıcısına Red Hat Enterprise Linux'un kendi kaydı gelmesin; ortak açığın duyurusu varsa o zaten yakalar.
+  return !!paketSatiri(x, id, p) || (!/^red hat\b/i.test(yazi) && paketAdlari(x.ad).some((ad) => eslesir(ad, yazi)));
 }
 /** Dağıtımın duyurusu varsa o belirler. Yoksa üretici sürümü ancak "etkilenmiyor" diyebilir: etkilenen aralıktaki paketi dağıtım yamalamış olabilir. */
 function paketSonuc(x: Izleme, id: string, t: Tablolar): Sonuc {
