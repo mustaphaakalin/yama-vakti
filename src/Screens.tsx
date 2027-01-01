@@ -738,6 +738,8 @@ const KAYNAK_ADRES: Record<KaynakId, string> = {
   ghsa: 'https://github.com/advisories',
   ics: 'https://www.cisa.gov/news-events/cybersecurity-advisories',
   rhsa: 'https://access.redhat.com/security/security-updates/',
+  debian: 'https://www.debian.org/security/',
+  ubuntu: 'https://ubuntu.com/security/notices',
 };
 export function KaynakScreen({ akis, dil, onBack }: { akis: Akis | null; dil: Lang; onBack: () => void }) {
   const { c, t, d } = useTheme();

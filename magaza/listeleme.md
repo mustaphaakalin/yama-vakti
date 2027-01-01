@@ -7,12 +7,12 @@ Sınırlar: ad 30, alt başlık 30, kısa açıklama 80, anahtar kelimeler 100 k
 - **Mağaza adı:** Yama Vakti: Güvenlik Açıkları
 - **Telefondaki ad:** Yama Vakti
 - **Alt başlık (App Store):** CVE, CISA KEV ve SGB takibi
-- **Kısa açıklama (Google Play):** Hangi açık acil, seni etkiliyor mu, ne yapmalı? Dokuz kaynak, tek liste.
+- **Kısa açıklama (Google Play):** Hangi açık acil, seni etkiliyor mu, ne yapmalı? On bir kaynak, tek liste.
 - **Anahtar kelimeler (App Store):** siber güvenlik,zafiyet,cve,cvss,kev,yama,açık,nvd,epss,sgb,usom,soc,sızma,fidye,bilişim
 
 ### Uzun açıklama
 
-Yama Vakti, yeni çıkan güvenlik açıklarını dokuz açık kaynaktan toplar, aynı açığı tek kayıtta birleştirir ve hangisinin acil olduğunu gerekçesiyle gösterir.
+Yama Vakti, yeni çıkan güvenlik açıklarını on bir açık kaynaktan toplar, aynı açığı tek kayıtta birleştirir ve hangisinin acil olduğunu gerekçesiyle gösterir.
 
 ÖNCE NEYİ YAMALAMALI?
 • Saldırılarda kullanıldığı doğrulanan açıklar öne çıkar
@@ -24,6 +24,7 @@ BENİ ETKİLİYOR MU?
 • Ürününü ve sürümünü yaz; CVE kaydına göre etkilenip etkilenmediğini gör
 • Etkilenmeyen ilk sürümü öğren
 • Emin olunamayan durumda uygulama bunu açıkça söyler
+• Debian ve Ubuntu'da hangi paketin yamalı olduğunu gör
 • Sürümünün üretici desteği bittiyse haberin olur
 
 HERKES İÇİN
@@ -47,6 +48,8 @@ KAYNAKLAR
 • EUVD: https://euvd.enisa.europa.eu
 • GitHub Advisory: https://github.com/advisories
 • Red Hat: https://access.redhat.com/security
+• Debian: https://www.debian.org/security
+• Ubuntu: https://ubuntu.com/security/notices
 • Destek tarihleri: https://endoflife.date
 
 Yama Vakti bağımsız bir uygulamadır, bu kurumların resmî uygulaması değildir. Bilgiler otomatik derlenir; eksik, geç veya hatalı olabilir. Karar vermeden önce kaynağın aslını incele. Bu ürün NVD API'sini kullanır ancak NVD tarafından onaylanmamıştır.
@@ -56,12 +59,12 @@ Yama Vakti bağımsız bir uygulamadır, bu kurumların resmî uygulaması deği
 - **Store name:** Patch Time: CVE & KEV Alerts
 - **Name on the phone:** Patch Time
 - **Subtitle (App Store):** Know what to patch first
-- **Short description (Google Play):** Which flaw is urgent, does it affect you, what to do. Nine sources, one list.
+- **Short description (Google Play):** Which flaw is urgent, does it affect you, what to do. Eleven sources, one list.
 - **Keywords (App Store):** cybersecurity,vulnerability,cvss,cisa,nvd,epss,exploit,security,infosec,soc,sysadmin,zero day
 
 ### Full description
 
-Patch Time gathers new security vulnerabilities from nine open sources, merges duplicates into one record, and shows which ones are urgent and why.
+Patch Time gathers new security vulnerabilities from eleven open sources, merges duplicates into one record, and shows which ones are urgent and why.
 
 WHAT SHOULD YOU PATCH FIRST?
 • Flaws confirmed as used in attacks stand out
@@ -73,6 +76,7 @@ DOES IT AFFECT YOU?
 • Enter your product and version to check it against the CVE record
 • See the first unaffected version
 • When the data is not clear enough, the app says so
+• See which Debian and Ubuntu package has the patch
 • See when vendor support for your version ends
 
 FOR EVERY TEAM
@@ -96,6 +100,8 @@ SOURCES
 • EUVD: https://euvd.enisa.europa.eu
 • GitHub Advisory: https://github.com/advisories
 • Red Hat: https://access.redhat.com/security
+• Debian: https://www.debian.org/security
+• Ubuntu: https://ubuntu.com/security/notices
 • Support dates: https://endoflife.date
 
 Patch Time is independent and is not an official app of these organizations. Information is compiled automatically and may be incomplete, late or wrong. Check the original source before you decide. This product uses the NVD API but is not endorsed or certified by the NVD.

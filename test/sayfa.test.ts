@@ -33,3 +33,8 @@ test('Sayfada kaynak metni kod olarak çalışmaz', () => {
   assert.ok(x.includes('Acme Box') && x.includes('2.0') && x.includes('9,1') && x.includes('/cve/CVE-2026-10001"'));
   assert.ok(haritaXml([s]).includes('<loc>https://yamavakti.com/cve/CVE-2026-10001</loc><lastmod>2026-12-31</lastmod>'));
 });
+test('Sayfada dağıtım yaması ve duyuru bağlantısı; düzeltilmiş sürüm yok cümlesi çıkmaz', () => {
+  const y = sayfaHtml(sayfaGuncelle([], h(k({ urunler: [], dagitim: [{ d: 'Ubuntu 24.04 LTS', p: 'php8.3', s: '8.3.6-1', no: 'USN-9001-1' }] })), new Set(), G1)[0]);
+  assert.match(y, /Ubuntu 24\.04 LTS, php8\.3: <strong>8\.3\.6-1<\/strong> \(<a href="https:\/\/ubuntu\.com\/security\/notices\/USN-9001-1"/);
+  assert.doesNotMatch(y, /düzeltilmiş sürüm yazmıyor/);
+});

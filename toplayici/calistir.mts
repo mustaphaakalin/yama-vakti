@@ -11,6 +11,7 @@ import { json, sirayla } from './ag';
 import * as B from './birlestir';
 import { dosyalar, kovalar } from '../sunucu/bicim';
 import { cveGetir, degisenler } from './kaynaklar/cve';
+import { dagitimGetir, type Dagitim, type Duyuru } from './kaynaklar/dagitim';
 import { destekGetir } from './kaynaklar/destek';
 import { epssGetir } from './kaynaklar/epss';
 import { euvdGetir, euvdHepsi, type Euvd } from './kaynaklar/euvd';
@@ -32,7 +33,7 @@ const simdi = new Date().toISOString();
 const once = (g: number) => new Date(Date.parse(simdi) - g * 864e5).toISOString();
 const ilkSinir = once(Number(arg('gun') ?? GUN));
 
-type Durum = { imlec: Partial<Record<KaynakId, string>>; son: Partial<Record<KaynakId, string>>; kayitlar: Kayit[]; bildirimler: Bildirim[]; /** Kayıt biçimi değişince artar; eldeki kayıtlar bir kez yeniden okunur. */ bicim?: number; zararli?: { l: Zararli; imlec: string }; destek?: { l: DestekUrun[]; son: string }; euvd?: { l: Euvd[]; son: string } };
+type Durum = { imlec: Partial<Record<KaynakId, string>>; son: Partial<Record<KaynakId, string>>; kayitlar: Kayit[]; bildirimler: Bildirim[]; /** Kayıt biçimi değişince artar; eldeki kayıtlar bir kez yeniden okunur. */ bicim?: number; zararli?: { l: Zararli; imlec: string }; destek?: { l: DestekUrun[]; son: string }; euvd?: { l: Euvd[]; son: string }; dagitim?: Partial<Record<Dagitim, Duyuru[]>> };
 const BICIM = 2;
 let d: Durum = { imlec: {}, son: {}, kayitlar: [], bildirimler: [] };
 try {
@@ -107,6 +108,12 @@ await kaynak('rhsa', async (sonra) => {
   console.log(`rhsa  ${l.length} bildirim, ${n} eşleşme`);
   return { adet: n };
 });
+for (const ad of ['debian', 'ubuntu'] as const) await kaynak(ad, async () => {
+  const r = await dagitimGetir(ad, d.dagitim?.[ad] ?? [], d.dagitim?.[ad] ? (d.imlec[ad] ?? null) : null);
+  d.dagitim = { ...d.dagitim, [ad]: r.l };
+  console.log(`${ad} ${r.yeni} duyuru okundu, ${r.l.length} saklanıyor`);
+  return { adet: r.l.length, imlec: r.imlec };
+});
 await kaynak('euvd', async () => {
   const yeni = await euvdGetir();
   // Tam katalog altı saatte bir yenilenir; alınamazsa eldekiyle ve son kayıtlarla sürer.
@@ -168,9 +175,10 @@ if (!d.destek || Date.parse(simdi) - Date.parse(d.destek.son) > 23 * 36e5) await
 // Pencereden çıkanlar silinir.
 for (const k of h.values()) if (B.olayTarihi(k) < once(k.kev ? 60 : SAKLA).slice(0, 10)) h.delete(k.id);
 for (const b of bil.values()) if (b.tarih < once(60).slice(0, 10)) bil.delete(b.no);
+console.log(`dağıtım yaması olan ${B.dagitimUygula(h, Object.values(d.dagitim ?? {}).flat())} kayıt`);
 B.hesapla(h);
 
-const sira: KaynakId[] = ['kev', 'sgb', 'cve', 'nvd', 'epss', 'euvd', 'ghsa', 'rhsa', 'ics'];
+const sira: KaynakId[] = ['kev', 'sgb', 'cve', 'nvd', 'epss', 'euvd', 'ghsa', 'rhsa', 'debian', 'ubuntu', 'ics'];
 const { akis, dizin, secilen } = B.cikar(h, sira.map((s) => kd.get(s)!), simdi, GUN);
 if (!akis.kayitlar.length) throw new Error('Akış boş çıktı, yayımlanmıyor');
 const yaz = (ad: string, v: unknown) => writeFileSync(`${cikti}/${ad}`, JSON.stringify(v));

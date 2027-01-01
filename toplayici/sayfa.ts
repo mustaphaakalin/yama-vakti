@@ -2,9 +2,9 @@ import { kisaTarih, onda } from '../src/bicim';
 import { STRINGS } from '../src/i18n';
 import { rehberBul } from '../src/rehber';
 import { SITE, sayfaliMi, siddetPuan } from '../src/suz';
-import type { Kayit, Neden, Seviye } from '../src/tur';
+import type { DagitimYama, Kayit, Neden, Seviye } from '../src/tur';
 import { enYuksek } from '../src/oncelik';
-import { olayTarihi, urunAdi, type Havuz } from './birlestir';
+import { duyuruAdres, olayTarihi, urunAdi, type Havuz } from './birlestir';
 import { html } from './ileti';
 import { guvenliUrl, kes } from './metin';
 
@@ -21,6 +21,7 @@ export type Sayfa = {
   cvss?: number; cvssKaynak?: string; oncelik: Seviye; nedenler: Neden[]; cwe: string[];
   son?: string; eylem?: string; cozum?: string; gecici?: string; uretici?: string;
   urunler: { ad: string; e: string[]; d: string[] }[];
+  dagitim?: DagitimYama[];
   sgb: { no: string; baslik: string; url: string }[];
   kay: string[];
 };
@@ -44,6 +45,7 @@ const sayfaYap = (k: Kayit, listede: boolean): Omit<Sayfa, 'degisti'> => {
       ...k.urunler.filter((u) => u.etkilenen.length || u.duzeltilen.length).map((u) => ({ ad: ad(u), e: u.etkilenen.slice(0, 8), d: u.duzeltilen.slice(0, 6) })),
       ...k.paketler.map((p) => ({ ad: `${p.ad} (${p.eko})`, e: p.aralik ? [p.aralik] : [], d: p.duzeltilen ? [p.duzeltilen] : [] })),
     ].slice(0, 12),
+    ...(k.dagitim?.length ? { dagitim: k.dagitim } : {}),
     sgb: k.bildirimler.filter((b) => b.kaynak === 'sgb' && guvenliUrl(b.url)).map(({ no, baslik, url }) => ({ no, baslik, url })),
     kay: k.kaynaklar,
   };
@@ -97,7 +99,8 @@ export function sayfaHtml(s: Sayfa): string {
 <p><strong>${t.seviye[s.oncelik]}.</strong> ${t.seviyeAcik[s.oncelik]}</p><ul>${s.nedenler.map((n) => `<li>${html(t.neden[n])}</li>`).join('')}</ul>${s.son ? `<p>${html(t.due(kisaTarih(s.son, 'tr')))}. <span class="soluk">${html(t.dueNote)}</span></p>` : ''}</div>
 ${s.listede ? `<p><a class="dugme" href="/#${s.id}">Yama Vakti’nde aç</a></p>` : ''}
 <h2>${t.whatToDo}</h2>
-${duz.length ? `<p>${t.fixed}:</p><ul>${duz.map((u) => `<li>${html(u.ad)}: <strong>${html(u.d.join(', '))}</strong></li>`).join('')}</ul>` : s.cozum ? '' : `<p>${t.noFix}</p>`}
+${duz.length ? `<p>${t.fixed}:</p><ul>${duz.map((u) => `<li>${html(u.ad)}: <strong>${html(u.d.join(', '))}</strong></li>`).join('')}</ul>` : s.cozum || s.dagitim ? '' : `<p>${t.noFix}</p>`}
+${s.dagitim ? `<p>${t.distro}:</p><ul>${s.dagitim.map((x) => `<li>${html(`${x.d}, ${x.p}`)}: <strong>${html(x.s)}</strong> (${a(duyuruAdres(x.no), x.no)})</li>`).join('')}</ul><p class="soluk">${t.distroNote}</p>` : ''}
 ${s.cozum ? `<p class="soluk">${t.vendorFix}</p>${en(s.cozum)}` : ''}${s.gecici ? `<p class="soluk">${t.workaround}</p>${en(s.gecici)}` : ''}${s.eylem ? `<p class="soluk">${t.requiredAction} (İngilizce)</p>${en(s.eylem)}` : ''}
 ${r.ad ? `<p><strong>${html(r.ad)}:</strong> ${html(r.ne)}</p>` : ''}<ul><li><strong>Sistem ve ağ ekibi:</strong> ${html(r.isletme)}</li><li><strong>Yazılım ekibi:</strong> ${html(r.yazilim)}</li></ul><p class="soluk">${t.guideNote}</p>
 ${s.urunler.some((u) => u.e.length) ? `<h2>Etkilenen sürümler</h2><ul>${s.urunler.filter((u) => u.e.length).map((u) => `<li>${html(u.ad)}: ${html(u.e.join('; '))}</li>`).join('')}</ul>` : ''}

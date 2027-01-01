@@ -6,11 +6,12 @@ import type { Euvd } from './kaynaklar/euvd';
 import type { Epss } from './kaynaklar/epss';
 import type { Ghsa } from './kaynaklar/ghsa';
 import type { Kev } from './kaynaklar/kev';
+import { yamaTablosu, type Duyuru } from './kaynaklar/dagitim';
 import type { Rhsa } from './kaynaklar/rhsa';
 import { type Nvd, nvdUygula } from './kaynaklar/nvd';
 
 export type Havuz = Map<string, Kayit>;
-const SIRA: KaynakId[] = ['kev', 'sgb', 'euvd', 'ics', 'ghsa', 'cve', 'rhsa', 'nvd', 'epss'];
+const SIRA: KaynakId[] = ['kev', 'sgb', 'euvd', 'ics', 'ghsa', 'cve', 'rhsa', 'debian', 'ubuntu', 'nvd', 'epss'];
 const kaynakEkle = (k: Kayit, s: KaynakId) => {
   if (!k.kaynaklar.includes(s)) k.kaynaklar = SIRA.filter((x) => x === s || k.kaynaklar.includes(x));
 };
@@ -86,6 +87,23 @@ export const rhsaUygula = (h: Havuz, l: Rhsa[]) => {
     bagla(k, a.bag);
     const r = k.bildirimler.filter((b) => b.kaynak === 'rhsa').sort((x, y) => y.tarih.localeCompare(x.tarih)).slice(0, 6);
     k.bildirimler = [...k.bildirimler.filter((b) => b.kaynak !== 'rhsa'), ...r];
+    n++;
+  }
+  return n;
+};
+export const duyuruAdres = (no: string) => (no.startsWith('USN') ? `https://ubuntu.com/security/notices/${no}` : `https://security-tracker.debian.org/tracker/${no}`);
+/** Debian ve Ubuntu satırları her çalışmada saklanan duyurulardan baştan kurulur; duyurusu geri çekilenin satırı da gider. */
+export const dagitimUygula = (h: Havuz, l: Duyuru[]) => {
+  const m = yamaTablosu(l);
+  let n = 0;
+  for (const k of h.values()) {
+    delete k.dagitim;
+    k.bildirimler = k.bildirimler.filter((b) => b.kaynak !== 'debian' && b.kaynak !== 'ubuntu');
+    k.kaynaklar = k.kaynaklar.filter((s) => s !== 'debian' && s !== 'ubuntu');
+    const y = m.get(k.id);
+    if (!y?.length) continue;
+    k.dagitim = y.map((x) => x.y);
+    for (const { y: { d, p, no }, t } of y) if (!k.bildirimler.some((b) => b.no === no)) bagla(k, { kaynak: no.startsWith('USN') ? 'ubuntu' : 'debian', no, baslik: `${d.split(' ')[0]}: ${p}`, url: duyuruAdres(no), tarih: t });
     n++;
   }
   return n;

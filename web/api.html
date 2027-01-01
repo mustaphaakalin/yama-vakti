@@ -2,7 +2,7 @@
 <p>Yama Vakti’nin verisini kendi aracında kullanman için. Ücretsizdir; üyelik ve anahtar gerekmez. Cevaplar JSON’dur, veri 15 dakikada bir yenilenir.</p>
 <pre tabindex="0"><code>curl https://yamavakti.com/api/v1/summary.json</code></pre>
 <h2>Adresler</h2>
-<div class="kay adres"><table><tr><th>Adres</th><th>Ne verir</th></tr><tr><td><a href="/api/v1/summary.json"><code>/api/v1/summary.json</code></a></td><td>Sayılar: kaç acil açık var, yedi gün içinde son tarihi dolan kaç açık var. İzleme araçları için.</td></tr><tr><td><a href="/api/v1/urgent.json"><code>/api/v1/urgent.json</code></a></td><td>“Hemen” ve “Bu hafta” kayıtları. Çoğu iş için bu yeter.</td></tr><tr><td><a href="/api/v1/vulnerabilities.json"><code>/api/v1/vulnerabilities.json</code></a></td><td>Listedeki bütün kayıtlar (yaklaşık 2 MB).</td></tr><tr><td><code>/api/v1/cve/{id}</code></td><td>Tek kaydın tamamı: etkilenen ve düzeltilen sürümler, çözüm, geçici önlem, duyurular.</td></tr><tr><td><code>/api/v1/check?product=…&amp;version=…</code></td><td>Bu sürüm etkileniyor mu, üretici desteği ne zaman bitiyor?</td></tr><tr><td><a href="/api/v1/index.json"><code>/api/v1/index.json</code></a></td><td>Adresler ve kaynakların durumu.</td></tr></table></div>
+<div class="kay adres"><table><tr><th>Adres</th><th>Ne verir</th></tr><tr><td><a href="/api/v1/summary.json"><code>/api/v1/summary.json</code></a></td><td>Sayılar: kaç acil açık var, yedi gün içinde son tarihi dolan kaç açık var. İzleme araçları için.</td></tr><tr><td><a href="/api/v1/urgent.json"><code>/api/v1/urgent.json</code></a></td><td>“Hemen” ve “Bu hafta” kayıtları. Çoğu iş için bu yeter.</td></tr><tr><td><a href="/api/v1/vulnerabilities.json"><code>/api/v1/vulnerabilities.json</code></a></td><td>Listedeki bütün kayıtlar (yaklaşık 2 MB).</td></tr><tr><td><code>/api/v1/cve/{id}</code></td><td>Tek kaydın tamamı: etkilenen ve düzeltilen sürümler, çözüm, geçici önlem, Debian ve Ubuntu paketleri, duyurular.</td></tr><tr><td><code>/api/v1/check?product=…&amp;version=…</code></td><td>Bu sürüm etkileniyor mu, üretici desteği ne zaman bitiyor?</td></tr><tr><td><a href="/api/v1/index.json"><code>/api/v1/index.json</code></a></td><td>Adresler ve kaynakların durumu.</td></tr></table></div>
 <h2 id="check">Etkileniyor muyum?</h2>
 <form id="dene" hidden><label>Ürün<input name="product" required minlength="2" maxlength="120" value="OpenSSH" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Sürüm<input name="version" required maxlength="60" value="10.6" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button>Dene</button></form><div id="sonuc" role="status"></div>
 <pre tabindex="0"><code>curl "https://yamavakti.com/api/v1/check?product=OpenSSH&amp;version=10.6"</code></pre>
@@ -28,6 +28,19 @@
   "url": "https://yamavakti.com/#CVE-2026-149566"
 }</code></pre>
 <div class="kay alan"><table><tr><th>Alan</th><th>Anlamı</th></tr><tr><td><code>priority</code></td><td><code>now</code> hemen, <code>this_week</code> bu hafta, <code>plan</code> planla, <code>not_urgent</code> acil değil</td></tr><tr><td><code>reasons</code></td><td>Önceliğin gerekçeleri. Saldırılarda kullanılıyor: <code>cisa_kev</code>, <code>euvd_exploited</code>, <code>cisa_ssvc_active</code>. Fidye yazılımında kullanıldı: <code>ransomware</code>. Siber Güvenlik Başkanlığı bildirdi: <code>sgb_bulletin</code>. Eşikler: <code>epss_50</code>, <code>epss_10</code>, <code>critical_poc</code>, <code>poc_automatable</code>, <code>critical_automatable</code>, <code>cvss_7</code>. Öbürleri: <code>not_scored</code>, <code>below_thresholds</code>.</td></tr><tr><td><code>date</code></td><td>Açığın gündeme geldiği gün: yayımlanma veya CISA kataloğuna giriş</td></tr><tr><td><code>epss</code></td><td>30 günde istismar ihtimali, 0 ile 1 arası</td></tr><tr><td><code>cisa_due_date</code></td><td>CISA’nın yama son tarihi; ABD federal kurumlarını bağlar</td></tr><tr><td><code>fields</code></td><td><code>system</code>, <code>software</code>, <code>network</code>, <code>hardware</code></td></tr><tr><td><code>null</code></td><td>Bilinmiyor</td></tr></table></div>
+<p>Tek kayıtta (<code>/cve/{id}</code>) ayrıca <code>distribution_fixes</code> vardır: açığın hangi Debian ve Ubuntu sürümünde, hangi pakette kapandığı. <code>requires_ubuntu_pro</code> <code>true</code> ise yama Ubuntu Pro aboneliği ister. Yalnızca yakın tarihli duyurular ve başlıca paketler yazar; liste boşsa etkilenmediği anlamına gelmez.</p>
+<pre tabindex="0"><code>"distribution_fixes": [
+  {
+    "distribution": "Debian 12",
+    "package": "linux",
+    "fixed_version": "6.1.147-1",
+    "requires_ubuntu_pro": false,
+    "advisory": "DSA-5973-1",
+    "url": "https://security-tracker.debian.org/tracker/DSA-5973-1",
+    "source": "debian",
+    "license": "CC-BY-4.0"
+  }
+]</code></pre>
 <h2>Wazuh</h2>
 <p>Yeni bir acil açık çıkınca Wazuh’ta uyarı oluşur. Wazuh 4.x içindir; 5.x’in kural biçimi farklıdır.</p>
 <h3>1. Betiği yönetici sunucuya indir</h3>
@@ -71,7 +84,7 @@ chmod 750 /var/ossec/wodles/yamavakti-wazuh.py</code></pre>
 <h2>Zabbix</h2>
 <p>“HTTP agent” türünde bir öğe oluştur: URL <code>https://yamavakti.com/api/v1/summary.json</code>, aralık <code>15m</code>, tür “Text”. Her sayı için ona bağlı (dependent) bir öğe aç ve ön işlemeye JSONPath ekle: <code>$.now</code>, <code>$.new_now_24h</code> veya <code>$.cisa_due_7_days</code>. Örneğin <code>$.new_now_24h</code> 0’dan büyük olunca tetikleyici çalışsın.</p>
 <h2>Kurallar</h2>
-<ul><li><strong>Sıklık:</strong> 15 dakikada birden sık isteme, veri daha sık değişmez. <code>/cve/</code> ve <code>/check</code> bütün kullanıcılar için günde toplam 100.000 istekle sınırlıdır; dolunca hata döner. Çok sayıda ürün soracaksan <code>vulnerabilities.json</code> dosyasını indir.</li><li><strong>Değişmezlik:</strong> v1’e yeni alan eklenebilir; var olan alan silinmez ve anlamı değişmez.</li><li><strong>Kaynak göster:</strong> veriyi yayımlarsan yamavakti.com’a ve kaydın <code>sources</code> alanındaki kaynaklara bağlantı ver. Kaynakların kendi koşulları geçerlidir.</li><li><strong>Gizlilik:</strong> sorguladığın ürün ve sürümü kaydetmeyiz. <a href="/privacy">Gizlilik politikası</a></li><li><strong>Garanti yok:</strong> bilgi otomatik derlenir; karar vermeden kaynağın aslına bak. <a href="/terms">Kullanım koşulları</a></li></ul>
+<ul><li><strong>Sıklık:</strong> 15 dakikada birden sık isteme, veri daha sık değişmez. <code>/cve/</code> ve <code>/check</code> bütün kullanıcılar için günde toplam 100.000 istekle sınırlıdır; dolunca hata döner. Çok sayıda ürün soracaksan <code>vulnerabilities.json</code> dosyasını indir.</li><li><strong>Değişmezlik:</strong> v1’e yeni alan eklenebilir; var olan alan silinmez ve anlamı değişmez.</li><li><strong>Kaynak göster:</strong> veriyi yayımlarsan yamavakti.com’a ve kaydın <code>sources</code> alanındaki kaynaklara bağlantı ver. Kaynakların kendi koşulları geçerlidir. Ubuntu’dan gelen <code>distribution_fixes</code> satırları CC BY-SA 4.0 lisanslıdır: yeniden yayımlarsan aynı lisansı kullan.</li><li><strong>Gizlilik:</strong> sorguladığın ürün ve sürümü kaydetmeyiz. <a href="/privacy">Gizlilik politikası</a></li><li><strong>Garanti yok:</strong> bilgi otomatik derlenir; karar vermeden kaynağın aslına bak. <a href="/terms">Kullanım koşulları</a></li></ul>
 <p>Soru ve öneri için adresimiz <a href="/privacy">gizlilik politikasında</a>.</p>
 <script src="/ornek/dene.js" defer></script>
 </body></html>

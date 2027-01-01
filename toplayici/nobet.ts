@@ -7,7 +7,7 @@ import { writeFileSync } from 'node:fs';
 import type { Akis, Bildirim } from '../src/tur';
 
 const SAAT = 36e5;
-const AD: Record<string, string> = { kev: 'CISA KEV', sgb: 'SGB', cve: 'CVE.org', nvd: 'NVD', epss: 'EPSS', euvd: 'EUVD', ghsa: 'GitHub', ics: 'CISA ICS', rhsa: 'Red Hat' };
+const AD: Record<string, string> = { kev: 'CISA KEV', sgb: 'SGB', cve: 'CVE.org', nvd: 'NVD', epss: 'EPSS', euvd: 'EUVD', ghsa: 'GitHub', ics: 'CISA ICS', rhsa: 'Red Hat', debian: 'Debian', ubuntu: 'Ubuntu' };
 const saat = (ms: number) => `${Math.floor(ms / SAAT)} saattir`;
 
 export function sorunlar(akis: Akis | null, bildirimler: Bildirim[] | null, simdi: number): string[] {

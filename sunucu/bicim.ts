@@ -14,10 +14,11 @@ export const NEDEN: Record<Neden, string> = {
   kritikPoc: 'critical_poc', kritikOtomatik: 'critical_automatable', epss10: 'epss_10', cvss7: 'cvss_7', sgb: 'sgb_bulletin', puanYok: 'not_scored', dusuk: 'below_thresholds',
 };
 export const ALAN: Record<Rol, string> = { sistem: 'system', yazilim: 'software', ag: 'network', donanim: 'hardware' };
-export const KAYNAK: Record<KaynakId, string> = { cve: 'cve.org', kev: 'cisa_kev', sgb: 'sgb', nvd: 'nvd', epss: 'epss', euvd: 'euvd', ghsa: 'github', ics: 'cisa_ics', rhsa: 'redhat' };
+export const KAYNAK: Record<KaynakId, string> = { cve: 'cve.org', kev: 'cisa_kev', sgb: 'sgb', nvd: 'nvd', epss: 'epss', euvd: 'euvd', ghsa: 'github', ics: 'cisa_ics', rhsa: 'redhat', debian: 'debian', ubuntu: 'ubuntu' };
 const KAYNAK_ADRES: Record<KaynakId, string> = {
   cve: 'https://www.cve.org', kev: 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog', sgb: 'https://siberguvenlik.gov.tr', nvd: 'https://nvd.nist.gov', epss: 'https://www.first.org/epss',
   euvd: 'https://euvd.enisa.europa.eu', ghsa: 'https://github.com/advisories', ics: 'https://www.cisa.gov/news-events/ics-advisories', rhsa: 'https://access.redhat.com/security',
+  debian: 'https://www.debian.org/security/', ubuntu: 'https://ubuntu.com/security/notices',
 };
 const ISTISMAR: Neden[] = ['kev', 'euvd', 'ssvc'];
 const siddet = (p: number) => (p >= 9 ? 'critical' : p >= 7 ? 'high' : p >= 4 ? 'medium' : p > 0 ? 'low' : 'none');
@@ -44,6 +45,10 @@ export function ayrinti(k: Kayit, uretim: string) {
     cwe: k.cwe,
     affected: k.urunler.map((u) => ({ vendor: u.satici, product: u.urun, affected_versions: u.etkilenen, fixed_versions: u.duzeltilen })),
     packages: k.paketler.map((p) => ({ ecosystem: p.eko, name: p.ad, affected_range: p.aralik, fixed_version: p.duzeltilen })),
+    distribution_fixes: (k.dagitim ?? []).map((x) => {
+      const u = x.no.startsWith('USN');
+      return { distribution: x.d, package: x.p, fixed_version: x.s, requires_ubuntu_pro: x.d.endsWith('(Pro)'), advisory: x.no, url: k.bildirimler.find((b) => b.no === x.no)?.url ?? null, source: u ? 'ubuntu' : 'debian', license: u ? 'CC-BY-SA-4.0' : 'CC-BY-4.0' };
+    }),
     solution: k.cozum ?? null, workaround: k.gecici ?? null, required_action: k.kev?.eylem ?? null, vendor_advisory: k.uretici ?? null,
     advisories: k.bildirimler.map((b) => ({ source: KAYNAK[b.kaynak], id: b.no, title: b.baslik, date: b.tarih, url: b.url })),
     references: k.baglantilar,
@@ -104,7 +109,7 @@ export function dosyalar(akis: Akis) {
     'index.json': {
       name: 'Yama Vakti API', version: 1, updated: akis.uretim, documentation: { tr: `${SITE}/api`, en: `${SITE}/api-en` }, terms: `${SITE}/terms-en`,
       endpoints: { summary: `${SITE}/api/v1/summary.json`, urgent: `${SITE}/api/v1/urgent.json`, vulnerabilities: `${SITE}/api/v1/vulnerabilities.json`, cve: `${SITE}/api/v1/cve/{id}`, check: `${SITE}/api/v1/check?product={product}&version={version}` },
-      notice: 'Compiled automatically; may be incomplete, late or wrong. Check the original source before acting. This product uses the NVD API but is not endorsed or certified by the NVD.',
+      notice: 'Compiled automatically; may be incomplete, late or wrong. Check the original source before acting. This product uses the NVD API but is not endorsed or certified by the NVD. Ubuntu data: Canonical Ltd., CC BY-SA 4.0; Debian data: via OSV.dev, CC BY 4.0.',
       sources: akis.kaynaklar.map((k) => ({ id: KAYNAK[k.id], url: KAYNAK_ADRES[k.id], ok: k.durum === 'tamam', last_success: k.son })),
     },
     'summary.json': {

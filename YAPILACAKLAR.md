@@ -60,5 +60,6 @@ LinkedIn'den gelen öneriler (01.01.2027):
 - [ ] Android'de bildirim denemesi (testçilerden)
 - [x] Herkese açık API v1 (LinkedIn'den gelen öneri): özet, acil, bütün liste, tek CVE, "etkileniyor muyum" sorgusu; iki dilde anlatım; Wazuh betiği, Grafana ve Zabbix tarifleri (01.01.2027)
 - [ ] API: Wazuh tarifini gerçek bir Wazuh 4.x sunucusunda dene; Grafana ve Zabbix tarifleri de denenmedi
-- [ ] API: Debian ve Ubuntu dağıtım yamaları (Red Hat var), önce koşullarına bak
+- [x] Debian (DSA, DLA) ve Ubuntu (USN) yamaları: uygulama, CVE sayfaları ve API (`distribution_fixes`), koşullar (01.01.2027)
+- [ ] Dağıtım sürümüne göre sorgu: "Ubuntu 24.04, paketim şu sürüm, yamalı mı?" (Debian sürüm karşılaştırması gerekir)
 - [ ] Reklam eklenirse: yeni sürüm, reklam ve veri güvenliği beyanı, gizlilik metni, izin ekranı, kaynakların ticari kullanım koşulları

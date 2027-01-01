@@ -24,7 +24,7 @@ let h = readFileSync('dist/index.html', 'utf8')
     <meta property="og:url" content="https://yamavakti.com/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Yama Vakti: Güvenlik Açıkları">
-    <meta property="og:description" content="Hangi açık acil, seni etkiliyor mu, ne yapmalı? Dokuz kaynak, tek liste.">
+    <meta property="og:description" content="Hangi açık acil, seni etkiliyor mu, ne yapmalı? On bir kaynak, tek liste.">
     <meta property="og:image" content="https://yamavakti.com/paylasim.png">
     <meta name="twitter:card" content="summary_large_image">`);
 // Eski tarayıcılar .ico kullanır; yenileri sonra gelen vektör simgeyi seçer.

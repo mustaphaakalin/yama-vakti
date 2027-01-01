@@ -29,6 +29,18 @@ ORNEK = '''{
   "sources": ["cisa_kev", "euvd", "cve.org", "nvd", "epss"],
   "url": "https://yamavakti.com/#CVE-2026-149566"
 }'''
+DAGITIM = '''"distribution_fixes": [
+  {
+    "distribution": "Debian 12",
+    "package": "linux",
+    "fixed_version": "6.1.147-1",
+    "requires_ubuntu_pro": false,
+    "advisory": "DSA-5973-1",
+    "url": "https://security-tracker.debian.org/tracker/DSA-5973-1",
+    "source": "debian",
+    "license": "CC-BY-4.0"
+  }
+]'''
 WODLE = '''<wodle name="command">
   <disabled>no</disabled>
   <tag>yamavakti</tag>
@@ -68,7 +80,7 @@ TR = f'''<p>Yama Vakti’nin verisini kendi aracında kullanman için. Ücretsiz
  [bag('/api/v1/summary.json'), 'Sayılar: kaç acil açık var, yedi gün içinde son tarihi dolan kaç açık var. İzleme araçları için.'],
  [bag('/api/v1/urgent.json'), '“Hemen” ve “Bu hafta” kayıtları. Çoğu iş için bu yeter.'],
  [bag('/api/v1/vulnerabilities.json'), 'Listedeki bütün kayıtlar (yaklaşık 2 MB).'],
- [c('/api/v1/cve/{id}'), 'Tek kaydın tamamı: etkilenen ve düzeltilen sürümler, çözüm, geçici önlem, duyurular.'],
+ [c('/api/v1/cve/{id}'), 'Tek kaydın tamamı: etkilenen ve düzeltilen sürümler, çözüm, geçici önlem, Debian ve Ubuntu paketleri, duyurular.'],
  [c('/api/v1/check?product=…&version=…'), 'Bu sürüm etkileniyor mu, üretici desteği ne zaman bitiyor?'],
  [bag('/api/v1/index.json'), 'Adresler ve kaynakların durumu.']])}
 <h2 id="check">Etkileniyor muyum?</h2>
@@ -87,6 +99,8 @@ TR = f'''<p>Yama Vakti’nin verisini kendi aracında kullanman için. Ücretsiz
  [c('cisa_due_date'), 'CISA’nın yama son tarihi; ABD federal kurumlarını bağlar'],
  [c('fields'), cl('system', 'software', 'network', 'hardware')],
  [c('null'), 'Bilinmiyor']])}
+<p>Tek kayıtta ({c('/cve/{id}')}) ayrıca {c('distribution_fixes')} vardır: açığın hangi Debian ve Ubuntu sürümünde, hangi pakette kapandığı. {c('requires_ubuntu_pro')} {c('true')} ise yama Ubuntu Pro aboneliği ister. Yalnızca yakın tarihli duyurular ve başlıca paketler yazar; liste boşsa etkilenmediği anlamına gelmez.</p>
+{pre(DAGITIM)}
 <h2>Wazuh</h2>
 <p>Yeni bir acil açık çıkınca Wazuh’ta uyarı oluşur. Wazuh 4.x içindir; 5.x’in kural biçimi farklıdır.</p>
 <h3>1. Betiği yönetici sunucuya indir</h3>
@@ -106,7 +120,7 @@ TR = f'''<p>Yama Vakti’nin verisini kendi aracında kullanman için. Ücretsiz
 <h2>Zabbix</h2>
 <p>“HTTP agent” türünde bir öğe oluştur: URL {c(U + '/summary.json')}, aralık {c('15m')}, tür “Text”. Her sayı için ona bağlı (dependent) bir öğe aç ve ön işlemeye JSONPath ekle: {c('$.now')}, {c('$.new_now_24h')} veya {c('$.cisa_due_7_days')}. Örneğin {c('$.new_now_24h')} 0’dan büyük olunca tetikleyici çalışsın.</p>
 <h2>Kurallar</h2>
-<ul><li><strong>Sıklık:</strong> 15 dakikada birden sık isteme, veri daha sık değişmez. {c('/cve/')} ve {c('/check')} bütün kullanıcılar için günde toplam 100.000 istekle sınırlıdır; dolunca hata döner. Çok sayıda ürün soracaksan {c('vulnerabilities.json')} dosyasını indir.</li><li><strong>Değişmezlik:</strong> v1’e yeni alan eklenebilir; var olan alan silinmez ve anlamı değişmez.</li><li><strong>Kaynak göster:</strong> veriyi yayımlarsan yamavakti.com’a ve kaydın {c('sources')} alanındaki kaynaklara bağlantı ver. Kaynakların kendi koşulları geçerlidir.</li><li><strong>Gizlilik:</strong> sorguladığın ürün ve sürümü kaydetmeyiz. <a href="/privacy">Gizlilik politikası</a></li><li><strong>Garanti yok:</strong> bilgi otomatik derlenir; karar vermeden kaynağın aslına bak. <a href="/terms">Kullanım koşulları</a></li></ul>
+<ul><li><strong>Sıklık:</strong> 15 dakikada birden sık isteme, veri daha sık değişmez. {c('/cve/')} ve {c('/check')} bütün kullanıcılar için günde toplam 100.000 istekle sınırlıdır; dolunca hata döner. Çok sayıda ürün soracaksan {c('vulnerabilities.json')} dosyasını indir.</li><li><strong>Değişmezlik:</strong> v1’e yeni alan eklenebilir; var olan alan silinmez ve anlamı değişmez.</li><li><strong>Kaynak göster:</strong> veriyi yayımlarsan yamavakti.com’a ve kaydın {c('sources')} alanındaki kaynaklara bağlantı ver. Kaynakların kendi koşulları geçerlidir. Ubuntu’dan gelen {c('distribution_fixes')} satırları CC BY-SA 4.0 lisanslıdır: yeniden yayımlarsan aynı lisansı kullan.</li><li><strong>Gizlilik:</strong> sorguladığın ürün ve sürümü kaydetmeyiz. <a href="/privacy">Gizlilik politikası</a></li><li><strong>Garanti yok:</strong> bilgi otomatik derlenir; karar vermeden kaynağın aslına bak. <a href="/terms">Kullanım koşulları</a></li></ul>
 <p>Soru ve öneri için adresimiz <a href="/privacy">gizlilik politikasında</a>.</p>'''
 
 EN = f'''<p>Use the data of Patch Time (Yama Vakti in Turkish) in your own tools. Free, with no account or key. Responses are JSON and the data is refreshed every 15 minutes.</p>
@@ -116,7 +130,7 @@ EN = f'''<p>Use the data of Patch Time (Yama Vakti in Turkish) in your own tools
  [bag('/api/v1/summary.json'), 'Counts: how many flaws are urgent, how many deadlines fall within seven days. For monitoring tools.'],
  [bag('/api/v1/urgent.json'), 'The “Now” and “This week” records. Enough for most uses.'],
  [bag('/api/v1/vulnerabilities.json'), 'Every record on the list (about 2 MB).'],
- [c('/api/v1/cve/{id}'), 'One full record: affected and fixed versions, solution, workaround, advisories.'],
+ [c('/api/v1/cve/{id}'), 'One full record: affected and fixed versions, solution, workaround, Debian and Ubuntu packages, advisories.'],
  [c('/api/v1/check?product=…&version=…'), 'Is this version affected, and when does vendor support end?'],
  [bag('/api/v1/index.json'), 'The addresses and the state of the sources.']])}
 <h2 id="check">Am I affected?</h2>
@@ -135,6 +149,8 @@ EN = f'''<p>Use the data of Patch Time (Yama Vakti in Turkish) in your own tools
  [c('cisa_due_date'), 'CISA’s patch deadline; binding for US federal agencies'],
  [c('fields'), cl('system', 'software', 'network', 'hardware')],
  [c('null'), 'Not known']])}
+<p>A single record ({c('/cve/{id}')}) also has {c('distribution_fixes')}: the Debian and Ubuntu releases and packages in which the flaw is fixed. When {c('requires_ubuntu_pro')} is {c('true')}, the patch needs an Ubuntu Pro subscription. Only recent notices and the main packages are listed; an empty list does not mean unaffected.</p>
+{pre(DAGITIM)}
 <h2>Wazuh</h2>
 <p>Raises a Wazuh alert when a new urgent flaw appears. For Wazuh 4.x; version 5.x uses a different rule format.</p>
 <h3>1. Download the script to the manager</h3>
@@ -154,7 +170,7 @@ EN = f'''<p>Use the data of Patch Time (Yama Vakti in Turkish) in your own tools
 <h2>Zabbix</h2>
 <p>Create an item of type “HTTP agent”: URL {c(U + '/summary.json')}, interval {c('15m')}, type “Text”. For each number add a dependent item with a JSONPath preprocessing step: {c('$.now')}, {c('$.new_now_24h')} or {c('$.cisa_due_7_days')}. For example, trigger when {c('$.new_now_24h')} is above 0.</p>
 <h2>Rules</h2>
-<ul><li><strong>Frequency:</strong> do not ask more often than every 15 minutes; the data does not change faster. {c('/cve/')} and {c('/check')} share 100,000 requests a day across all users and return an error after that. To check many products, download {c('vulnerabilities.json')}.</li><li><strong>Stability:</strong> new fields may be added to v1; existing fields are not removed and keep their meaning.</li><li><strong>Attribution:</strong> if you publish the data, link to yamavakti.com and to the sources in the record’s {c('sources')} field. The sources’ own terms apply.</li><li><strong>Privacy:</strong> we do not record the product and version you ask about. <a href="/privacy-en">Privacy policy</a></li><li><strong>No warranty:</strong> information is compiled automatically; check the original source before you decide. <a href="/terms-en">Terms of use</a></li></ul>
+<ul><li><strong>Frequency:</strong> do not ask more often than every 15 minutes; the data does not change faster. {c('/cve/')} and {c('/check')} share 100,000 requests a day across all users and return an error after that. To check many products, download {c('vulnerabilities.json')}.</li><li><strong>Stability:</strong> new fields may be added to v1; existing fields are not removed and keep their meaning.</li><li><strong>Attribution:</strong> if you publish the data, link to yamavakti.com and to the sources in the record’s {c('sources')} field. The sources’ own terms apply. The {c('distribution_fixes')} rows from Ubuntu are licensed under CC BY-SA 4.0: use the same license if you republish them.</li><li><strong>Privacy:</strong> we do not record the product and version you ask about. <a href="/privacy-en">Privacy policy</a></li><li><strong>No warranty:</strong> information is compiled automatically; check the original source before you decide. <a href="/terms-en">Terms of use</a></li></ul>
 <p>Our address for questions and suggestions is in the <a href="/privacy-en">privacy policy</a>.</p>'''
 
 def yaz(dil, yol, baslik, acik, oyol, obur, govde):

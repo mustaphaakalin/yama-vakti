@@ -8,6 +8,7 @@ import * as B from '../toplayici/birlestir';
 import { cveOku, cveUrl, deltaOku } from '../toplayici/kaynaklar/cve';
 import { epssOku } from '../toplayici/kaynaklar/epss';
 import { euvdOku } from '../toplayici/kaynaklar/euvd';
+import { dagitimGetir, duyuruOku, enYeniler, surumAdi, yamaTablosu } from '../toplayici/kaynaklar/dagitim';
 import { destekOku } from '../toplayici/kaynaklar/destek';
 import { ghsaOku, zararliOku } from '../toplayici/kaynaklar/ghsa';
 import { icsOku } from '../toplayici/kaynaklar/ics';
@@ -48,6 +49,57 @@ test('RHSA yalnızca eldeki CVE’ye bağlanır, en yeni altısı kalır ve CVE 
   B.cveEkle(h, k({ kaynaklar: ['cve'] }));
   assert.deepEqual(h.get('CVE-2026-1000')!.kaynaklar, ['cve', 'rhsa']);
   assert.throws(() => rhsaOku({ message: 'x' }));
+});
+const osv = (id: string, af: [string, string, string, string[]?][], x = {}) => ({
+  id, published: '2026-12-20T10:00:00Z', upstream: id.startsWith('USN') ? ['UBUNTU-CVE-2026-1000', 'UBUNTU-CVE-2026-1001'] : ['CVE-2026-1000', 'DEBIAN-CVE-2026-1000'],
+  affected: af.map(([e, name, fixed, c]) => ({ package: { ecosystem: e, name }, ranges: [{ type: 'ECOSYSTEM', events: [{ introduced: '0' }, { fixed }] }], ...(c ? { database_specific: { cves_map: { cves: c.map((y) => ({ id: y })) } } } : {}) })), ...x,
+});
+test('Debian ve Ubuntu duyurusu: dağıtım adı, yalnızca ilgili CVE, geri çekilen', () => {
+  assert.deepEqual(['Debian:12', 'Ubuntu:24.04:LTS', 'Ubuntu:26.10', 'Ubuntu:Pro:18.04:LTS', 'Ubuntu:Pro:FIPS-updates:22.04:LTS', 'Alpine:v3'].map(surumAdi), ['Debian 12', 'Ubuntu 24.04 LTS', 'Ubuntu 26.10', 'Ubuntu 18.04 LTS (Pro)', null, null]);
+  assert.deepEqual(duyuruOku(osv('DSA-6001-1', [['Debian:12', 'linux', '6.1.147-1'], ['Debian:13', 'linux', '0']])), { no: 'DSA-6001-1', t: '2026-12-20', c: ['CVE-2026-1000'], f: [['Debian 12', 'linux', '6.1.147-1']] });
+  const u = duyuruOku(osv('USN-9001-1', [['Ubuntu:24.04:LTS', 'php8.3', '8.3.6-1', ['CVE-2026-1000', 'CVE-2026-1001']], ['Ubuntu:22.04:LTS', 'php8.1', '8.1.2-1', ['CVE-2026-1001']]]))!;
+  assert.deepEqual(u.f, [['Ubuntu 24.04 LTS', 'php8.3', '8.3.6-1'], ['Ubuntu 22.04 LTS', 'php8.1', '8.1.2-1', ['CVE-2026-1001']]]);
+  assert.deepEqual(yamaTablosu([u]).get('CVE-2026-1000')!.map((x) => x.y.d), ['Ubuntu 24.04 LTS']);
+  assert.equal(duyuruOku(osv('DSA-6001-1', [], { withdrawn: '2026-12-21' })), null);
+  assert.throws(() => duyuruOku({ message: 'x' }));
+});
+test('Dağıtım satırları: sıra, paket sınırı, yenileyen duyuru, CVE yenilenince ve duyuru gidince doğru kalır', () => {
+  const l = [
+    osv('USN-9001-1', [['Ubuntu:Pro:20.04:LTS', 'linux', '5.4-1'], ['Ubuntu:24.04:LTS', 'linux-aws', '6.8-2'], ['Ubuntu:24.04:LTS', 'linux-gcp', '6.8-3'], ['Ubuntu:24.04:LTS', 'linux', '6.8-1'], ['Ubuntu:26.04:LTS', 'linux', '7.0-1']]),
+    osv('USN-9001-2', [['Ubuntu:24.04:LTS', 'linux', '6.8-9']], { published: '2026-12-22T00:00:00Z' }), osv('DSA-6001-1', [['Debian:12', 'linux', '6.1-1'], ['Debian:13', 'linux', '6.12-1']]),
+  ].map((x) => duyuruOku(x)!);
+  const h: B.Havuz = new Map([['CVE-2026-1000', k({ kaynaklar: ['cve'] })], ['CVE-2026-5', k({ id: 'CVE-2026-5', kaynaklar: ['cve'] })]]);
+  assert.equal(B.dagitimUygula(h, l), 1);
+  const x = h.get('CVE-2026-1000')!;
+  assert.deepEqual(x.dagitim!.map((y) => `${y.d}|${y.p}|${y.s}`), ['Debian 13|linux|6.12-1', 'Debian 12|linux|6.1-1', 'Ubuntu 26.04 LTS|linux|7.0-1', 'Ubuntu 24.04 LTS|linux|6.8-9', 'Ubuntu 24.04 LTS|linux-aws|6.8-2', 'Ubuntu 20.04 LTS (Pro)|linux|5.4-1']);
+  assert.deepEqual(x.kaynaklar, ['cve', 'debian', 'ubuntu']);
+  assert.deepEqual(x.bildirimler.map((b) => b.url), ['https://security-tracker.debian.org/tracker/DSA-6001-1', 'https://ubuntu.com/security/notices/USN-9001-1', 'https://ubuntu.com/security/notices/USN-9001-2']);
+  B.cveEkle(h, k({ kaynaklar: ['cve'] })); B.dagitimUygula(h, l);
+  assert.equal(h.get('CVE-2026-1000')!.dagitim!.length, 6); assert.equal(h.get('CVE-2026-1000')!.bildirimler.length, 3);
+  B.dagitimUygula(h, []);
+  assert.deepEqual([h.get('CVE-2026-1000')!.dagitim, h.get('CVE-2026-1000')!.bildirimler, h.get('CVE-2026-1000')!.kaynaklar], [undefined, [], ['cve']]);
+});
+test('Dağıtım listesi: imleçten sonrası okunur, eskisi kalır, hata imleci ilerletmez', async () => {
+  const asil = globalThis.fetch;
+  const istenen: string[] = [];
+  let csv = '2026-12-21T00:00:00Z,DSA-6002-1\n2026-12-20T00:00:00Z,DEBIAN-CVE-2026-1\n2026-12-19T00:00:00Z,DSA-6001-1\n';
+  let bozuk = false;
+  globalThis.fetch = (async (u: any) => {
+    const ad = String(u).split('/').at(-1)!;
+    if (ad === 'modified_id.csv') return new Response(csv);
+    istenen.push(ad);
+    return bozuk ? new Response('', { status: 404 }) : Response.json(osv(ad.replace('.json', ''), [['Debian:12', 'linux', '1']]));
+  }) as typeof fetch;
+  try {
+    const a = await dagitimGetir('debian', [], null);
+    assert.deepEqual([a.l.map((x) => x.no), a.imlec, a.yeni], [['DSA-6002-1', 'DSA-6001-1'], '2026-12-21T00:00:00Z', 2]);
+    const b = await dagitimGetir('debian', a.l, a.imlec);
+    assert.deepEqual([b.l.length, b.imlec, b.yeni], [2, a.imlec, 0]);
+    csv = [6003, 6004, 6005].map((n) => `2026-12-25T00:00:00Z,DSA-${n}-1\n`).join('') + csv; bozuk = true;
+    await assert.rejects(dagitimGetir('debian', a.l, a.imlec));
+  } finally { globalThis.fetch = asil; }
+  assert.equal(istenen.length, 5);
+  assert.equal(enYeniler([...Array(400)].map((_, i) => `DSA-${i + 1}-1`), /^(DSA|DLA)-(\d+)-\d+$/).size, 150);
 });
 test('Zararlı paket: sürümler tek satırda, bütün sürümler boş, geri çekilen silme işareti', () => {
   const a = (r: string[], x = {}) => ({ ghsa_id: 'GHSA-aaaa-bbbb-cccc', published_at: '2026-12-30T10:00:00Z', vulnerabilities: r.map((y) => ({ package: { ecosystem: 'npm', name: 'kotu' }, vulnerable_version_range: y })), ...x });

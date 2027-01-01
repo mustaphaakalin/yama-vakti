@@ -145,9 +145,16 @@ export function Kayit({ o, store, onBack }: { o: Ozet; store: Store; onBack: () 
                     {soft(t.fixed)}
                     {duzeltilen.map(([a, v], i) => cift(a, v, undefined, `${i}`))}
                   </View>
-                ) : k.cozum ? null : (
+                ) : k.cozum || k.dagitim?.length ? null : (
                   <T style={{ marginBottom: 14 }}>{t.noFix}</T>
                 )}
+                {k.dagitim?.length ? (
+                  <View style={{ marginBottom: 14 }}>
+                    {soft(t.distro)}
+                    {k.dagitim.map((x, i) => cift(`${x.d}, ${x.p}`, x.s, x.no, `d${i}`))}
+                    <View style={{ marginTop: 8 }}>{soft(t.distroNote)}</View>
+                  </View>
+                ) : null}
                 {k.cozum ? <Parca baslik={t.vendorFix} yazi={k.cozum} /> : null}
                 {k.gecici ? <Parca baslik={t.workaround} yazi={k.gecici} /> : null}
                 {k.uretici ? <Btn label={t.vendorPage} bg={c.field} onPress={() => ac(k.uretici!)} style={{ alignSelf: 'flex-start', marginBottom: 14 }} /> : null}

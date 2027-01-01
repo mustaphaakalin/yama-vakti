@@ -71,4 +71,9 @@ test('api: check adresi ve hatalı istekler', async () => {
   assert.equal((await al('/api/v1/check', { method: 'POST' })).r.status, 405);
   assert.equal((await al('/api/v1/check', { method: 'OPTIONS' })).r.status, 204);
 });
+test('api: dağıtım yamaları ve lisansı', () => {
+  const a = ayrinti({ ...kayit, dagitim: [{ d: 'Debian 12', p: 'linux', s: '6.1-1', no: 'DSA-1-1' }, { d: 'Ubuntu 20.04 LTS (Pro)', p: 'linux', s: '5.4', no: 'USN-1-1' }], bildirimler: [{ kaynak: 'debian', no: 'DSA-1-1', baslik: '', url: 'https://x', tarih: '' }] }, akis.uretim).distribution_fixes;
+  assert.deepEqual(a.map((x) => [x.license, x.requires_ubuntu_pro, x.url]), [['CC-BY-4.0', false, 'https://x'], ['CC-BY-SA-4.0', true, null]]);
+  assert.deepEqual(ayrinti(kayit, akis.uretim).distribution_fixes, []);
+});
 test('api: ayrıntı alanları', () => assert.equal(ayrinti(kayit, akis.uretim).updated, akis.uretim));

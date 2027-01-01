@@ -1,6 +1,6 @@
 # Yama Vakti
 
-Güncel güvenlik açıklarını dokuz açık kaynaktan toplayıp CVE başına tek kayıtta gösterir: kime, ne kadar acil, neden ve hangi kaynağa göre.
+Güncel güvenlik açıklarını on bir açık kaynaktan toplayıp CVE başına tek kayıtta gösterir: kime, ne kadar acil, neden ve hangi kaynağa göre.
 iPhone, Android ve web için tek kod (Expo SDK 58, React Native, TypeScript). Türkçe ve İngilizce. Düzeni Namaz Vakti ile aynıdır.
 Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme cihazda yapılır.
 
@@ -31,6 +31,8 @@ Hesap yoktur. İzleme listesi ve ayarlar yalnızca cihazda durur; eşleştirme c
 | EUVD | AB'nin istismar kayıtları | JSON; kataloğun tamamı altı saatte bir |
 | GitHub Advisory | paket, düzeltilen sürüm, zararlı paketler | REST API |
 | Red Hat | CVE'yi kapatan RHSA güncellemesi | Security Data API (CC BY 4.0) |
+| Debian | açığı kapatan paket (DSA, DLA) | OSV.dev deposu (CC BY 4.0) |
+| Ubuntu | açığı kapatan paket (USN) | OSV.dev deposu (CC BY-SA 4.0; bu alanlar bizde de aynı lisansla) |
 | endoflife.date | sürümlerin destek bitiş tarihi | API v1 (MIT), günde bir |
 | CISA ICS | endüstriyel ve tıbbi cihazlar | CSAF, CISA'nın GitHub deposu |
 
