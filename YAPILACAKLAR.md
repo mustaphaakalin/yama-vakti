@@ -24,6 +24,13 @@
 - [ ] Veri imzasını uygulamanın kendisinin denetlemesi (yerel şifreleme paketi gerekir; sıradaki mağaza paketinde)
 - [ ] Türkçe özet: makine çevirisi etiketiyle
 
+LinkedIn'den gelen öneriler (01.01.2027):
+
+- [ ] Destek bitiş tarihi: uygulamada İzlediklerim'de var; API'nin sürüm sorgusuna ve sitedeki deneme kutusuna da ekle
+- [ ] Sürüm sorgusunda geçmiş ve iki tarama arasında karşılaştırma (kayıt yalnızca kullanıcının cihazında durmalı)
+- [ ] Yazılım kütüphaneleri (npm, PyPI vb.) için ayrı alan; şimdi "Yazılım" alanının içinde
+- [ ] İzlenen ürünü "internete açık" diye işaretleyip önceliğe katma
+
 ## Bitti (31 Aralık 2026)
 
 - [x] EUVD istismar kataloğunun tamamı; veri dosyalarında GitHub imzası; iki dilde 212 adımlık ekran denetimi
