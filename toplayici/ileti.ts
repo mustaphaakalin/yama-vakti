@@ -25,22 +25,39 @@ export function ozetIleti(akis: Akis, son: string, dil: Lang): Ileti {
     ].join('\n'),
   };
 }
-/** Akşam özeti. Kritikler ürün başına bir satırdır; bağlantılar sitedeki kaydı açar. */
+/** Telegram sınırı etiketler çıkarıldıktan sonra 4096 karakter ve ileti başına 100 bağlantıdır. */
+const gorunen = (s: string) => s.replace(/<[^>]+>/g, '').length;
+/**
+ * Akşam özeti. Hiçbir ürün gizli kalmaz: ilk 10 ürün satır satır, kalanlar "Diğerleri"nde adıyla yazılır; aynı ürünün açıkları sayıyla
+ * tek satırda toplanır. Yalnızca Telegram sınırına dayanan gün kalan ürün sayısı yazılır. Bağlantılar sitedeki kaydı açar.
+ */
 export function gunIleti(o: GunOzeti, gun: string, dil: Lang): Ileti {
   const t = STRINGS[dil];
-  const satir = (k: Ozet) => `• ${html(kes(k.urun, 70))}: ${bag(k.id, `${SITE}/#${k.id}`)}${k.cvss === undefined ? '' : `, CVSS ${onda(k.cvss, dil)}`}`;
-  const urunler = new Set<string>();
-  const ilk = o.kritikler.filter((k) => !urunler.has(k.urun) && urunler.add(k.urun)).slice(0, 5);
-  const blok = (baslik: string, l: Ozet[], kalan: number) => (l.length ? ['', `<b>${baslik}</b>`, ...l.map(satir), ...(kalan ? [t.weekMore(kalan)] : [])] : []);
-  return {
-    anahtarlar: [`gun-${gun}`],
-    yazi: [
-      `<b>${t.day}: ${kisaTarih(gun, dil)}</b>`, t.weekSum(o.toplam, o.kritik, o.yuksek),
-      ...(o.istismar.length ? blok(`${t.weekExploited} (${o.istismar.length})`, o.istismar.slice(0, 7), Math.max(0, o.istismar.length - 7)) : ['', t.dayNoExploited]),
-      ...blok(t.dayCritical, ilk, o.kritikler.length - ilk.length),
-      '', bag(t.app, SITE),
-    ].join('\n'),
+  const site = (ad: string, id: string) => bag(ad, `${SITE}/#${id}`);
+  const grupla = (l: Ozet[]) => { const m = new Map<string, Ozet[]>(); for (const k of l) m.set(k.urun, [...(m.get(k.urun) ?? []), k]); return [...m]; };
+  const satir = ([ad, l]: [string, Ozet[]]) => `• ${html(kes(ad, 70))}${l.length > 1 ? ` (${t.dayFlaws(l.length)})` : ''}: ${site(l[0].id, l[0].id)}${l[0].cvss === undefined ? '' : `, CVSS ${onda(l[0].cvss, dil)}`}`;
+  const son = ['', bag(t.app, SITE)];
+  const yazi = [`<b>${t.day}: ${kisaTarih(gun, dil)}</b>`, t.weekSum(o.toplam, o.kritik, o.yuksek)];
+  let baglanti = 1;
+  const blok = (baslik: string, l: Ozet[]) => {
+    const g = grupla(l);
+    if (!g.length) return;
+    yazi.push('', `<b>${baslik}</b>`, ...g.slice(0, 10).map(satir));
+    baglanti += Math.min(g.length, 10);
+    const diger: string[] = [];
+    for (const [ad, x] of g.slice(10)) {
+      const y = `${site(kes(ad, 50), x[0].id)}${x.length > 1 ? ` (${x.length})` : ''}`;
+      if (baglanti >= 95 || gorunen([...yazi, ...diger, y].join(', ')) > 3700) break;
+      diger.push(y);
+      baglanti++;
+    }
+    const kalan = g.length - 10 - diger.length;
+    if (diger.length || kalan > 0) yazi.push('', `<b>${t.dayOthers}:</b> ${diger.join(', ')}${kalan > 0 ? ` ${t.dayMoreProducts(kalan)}` : ''}`);
   };
+  if (o.istismar.length) blok(`${t.weekExploited} (${o.istismar.length})`, o.istismar);
+  else yazi.push('', t.dayNoExploited);
+  blok(t.dayCritical, o.kritikler);
+  return { anahtarlar: [`gun-${gun}`], yazi: [...yazi, ...son].join('\n') };
 }
 /** Aynı ürünün aynı anda çıkan açıkları tek iletide toplanır; kanal art arda mesajla dolmaz. */
 export function iletiler(akis: Akis, bildirimler: Bildirim[], gonderilen: Set<string>, dil: Lang): Ileti[] {

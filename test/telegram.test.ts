@@ -42,12 +42,17 @@ test('Günlük özet: 20:00 sınırı, gece gelen kayıt ertesi akşama sayılı
   const son = gunOzeti([k('B', '2027-01-02'), k('GECE', '2027-01-02'), k('C', '2027-01-03', { cvss: 5 })], '2027-01-03', ilk.gorulen);
   assert.deepEqual([son.toplam, son.kritik, son.kritikler.map((x) => x.id)], [2, 1, ['GECE']]);
 });
-test('Günlük özet iletisi: ürün başına bir satır, kalan doğru, sınır içinde', () => {
-  const l = [...Array(12)].map((_, i) => o({ id: `CVE-2027-${1000 + i}`, urun: i < 3 ? 'Aynı<b>' : `Ürün ${i} ${'x'.repeat(200)}`, oncelik: 'planla', tarih: '2027-01-02' }));
-  const x = gunIleti(gunOzeti(l, '2027-01-02'), '2027-01-02', 'tr');
+test('Günlük özet iletisi: bütün ürünler yazılır, aynı ürün sayıyla tek satırda, çok yoğun gün sınır içinde', () => {
+  const kur = (n: number, ad: (i: number) => string) => [...Array(n)].map((_, i) => o({ id: `CVE-2027-${1000 + i}`, urun: ad(i), oncelik: 'planla', tarih: '2027-01-02' }));
+  const ilet = (l: Ozet[], dil: 'tr' | 'en' = 'tr') => gunIleti(gunOzeti(l, '2027-01-02'), '2027-01-02', dil);
+  const l = kur(16, (i) => (i < 3 ? 'Aynı<b>' : `Ürün${i}`));
+  const x = ilet(l);
   assert.deepEqual(x.anahtarlar, ['gun-2027-01-02']);
-  assert.equal(x.yazi.split('Aynı&lt;b&gt;').length - 1, 1);
-  assert.ok(x.yazi.length < 4096 && x.yazi.includes('ve 7 kayıt daha') && x.yazi.includes('yeni doğrulanan açık yok') && x.yazi.includes('https://yamavakti.com/#CVE-2027-1000"'));
-  const y = gunIleti(gunOzeti([...l, o({ id: 'CVE-2027-9', tarih: '2027-01-02' })], '2027-01-02'), '2027-01-02', 'en').yazi;
+  assert.ok(x.yazi.includes('Aynı&lt;b&gt; (3 açık)') && x.yazi.includes('yeni doğrulanan açık yok') && x.yazi.includes('https://yamavakti.com/#CVE-2027-1000"'));
+  for (let i = 3; i < 16; i++) assert.ok(x.yazi.includes(`Ürün${i}`), `Ürün${i} gizli kaldı`);
+  assert.ok(x.yazi.includes('<b>Diğerleri:</b>') && !x.yazi.includes('ürün daha'));
+  const z = ilet(kur(300, (i) => `Ürün ${i} ${'x'.repeat(200)}`)).yazi;
+  assert.ok(z.replace(/<[^>]+>/g, '').length < 4096 && z.split('<a ').length - 1 <= 100 && /ve \d+ ürün daha/.test(z));
+  const y = ilet([...l, o({ id: 'CVE-2027-9', tarih: '2027-01-02' })], 'en').yazi;
   assert.ok(y.includes('Used in attacks (1)') && !y.includes('No new flaw'));
 });
