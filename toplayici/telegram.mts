@@ -7,8 +7,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Akis, Bildirim } from '../src/tur';
 import { bekle } from './ag';
-import { bitenHafta } from '../src/ozet';
-import { iletiler, ozetIleti } from './ileti';
+import { bitenGun, bitenHafta, gunOzeti } from '../src/ozet';
+import { gunIleti, iletiler, ozetIleti } from './ileti';
 
 const dene = process.argv.includes('--dene');
 const ornek = process.argv.includes('--ornek');
@@ -53,9 +53,14 @@ for (const dil of ['tr', 'en'] as const) {
     continue;
   }
   const l = iletiler(akis, bildirimler, new Set(durum[dil] ?? []), dil);
-  if (dene) { [ozetIleti(akis, akis.uretim.slice(0, 10), dil), ...l.slice(0, 3), ...l.slice(-1)].forEach((x) => console.log(`${x.yazi}\n-----`)); console.log(`${l.length} ileti`); continue; }
+  const trBugun = new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10);
+  const gorulen = `gun-${dil}`;
+  if (dene) { [gunIleti(gunOzeti(akis.kayitlar, trBugun, durum[gorulen]), trBugun, dil), ozetIleti(akis, akis.uretim.slice(0, 10), dil), ...l.slice(0, 3), ...l.slice(-1)].forEach((x) => console.log(`${x.yazi}\n-----`)); console.log(`${l.length} ileti`); continue; }
   const hafta = bitenHafta(new Date());
   if (hafta && durum[dil] && !durum[dil].includes(`hafta-${hafta}`)) l.unshift(ozetIleti(akis, hafta, dil));
+  const gun = bitenGun(new Date());
+  const o = gun && durum[dil] && !durum[dil].includes(`gun-${gun}`) ? gunOzeti(akis.kayitlar, gun, durum[gorulen]) : null;
+  if (o) l.unshift(gunIleti(o, gun!, dil));
   if (!durum[dil]) {
     // İlk çalışma: eldekiler gönderilmiş sayılır, kanal yüzlerce eski kayıtla açılmaz.
     durum[dil] = l.flatMap((x) => x.anahtarlar);
@@ -67,6 +72,7 @@ for (const dil of ['tr', 'en'] as const) {
   for (const x of l.slice(0, 15)) {
     if (!(await gonder(kanal, x.yazi))) break;
     durum[dil].push(...x.anahtarlar);
+    if (o && x.anahtarlar[0] === `gun-${gun}`) durum[gorulen] = o.gorulen;
     n++;
     await bekle(3500);
   }

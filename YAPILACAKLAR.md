@@ -13,7 +13,8 @@
 
 - [ ] Google Search Console (kuruldu, 31.12.2026): dizine giren sayfa sayısına Ocak sonunda bak. Cloudflare'deki `google-site-verification` TXT kaydı silinmemeli
 - [ ] Kasım 2027: CVE sayfaları sınıra yaklaşır; ziyaret varsa 5 $'lık plan, yoksa eskiler kendiliğinden silinir
-- [ ] İlk gerçek Telegram iletisinin görünümü
+- [x] İlk gerçek Telegram iletisinin görünümü
+- [ ] Telegram günlük özeti (her akşam 20:00 sonrası, 02.01.2027'de eklendi): ilk birkaç akşam kontrol et
 - [ ] `npm audit`: kalan uyarılar Expo ve SVG paketlerinin içinden geliyor, onların güncellemesini bekliyor
 - [ ] cron-job.org'daki GitHub anahtarı (`yama-vakti-cron`) 31 Aralık 2027'de biter; önce yenile
 - [ ] yamavakti.com süresi: 2028 sonu (Cloudflare Registrar, 2 yıllık)

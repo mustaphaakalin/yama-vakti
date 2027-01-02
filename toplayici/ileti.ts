@@ -1,6 +1,6 @@
 import { kisaTarih, onda, yuzde } from '../src/bicim';
 import { STRINGS, type Lang } from '../src/i18n';
-import { haftaOzeti } from '../src/ozet';
+import { haftaOzeti, type GunOzeti } from '../src/ozet';
 import { siddet, SITE } from '../src/suz';
 import type { Akis, Bildirim, Ozet } from '../src/tur';
 import { guvenliUrl, kes } from './metin';
@@ -21,6 +21,23 @@ export function ozetIleti(akis: Akis, son: string, dil: Lang): Ileti {
       `<b>${t.week}: ${t.weekRange(kisaTarih(o.bas, dil), kisaTarih(o.son, dil))}</b>`, t.weekSum(o.toplam, o.kritik, o.yuksek), '',
       ...(o.istismar.length ? [`<b>${t.weekExploited} (${o.istismar.length})</b>`, ...liste(o.istismar, (k) => (k.cvss === undefined ? '' : `, CVSS ${onda(k.cvss, dil)}`))] : [t.weekNoExploited]),
       ...(o.tarihler.length ? ['', `<b>${t.weekDue}</b>`, ...liste(o.tarihler, (k) => `, ${kisaTarih(k.son!, dil)}`)] : []),
+      '', bag(t.app, SITE),
+    ].join('\n'),
+  };
+}
+/** Akşam özeti. Kritikler ürün başına bir satırdır; bağlantılar sitedeki kaydı açar. */
+export function gunIleti(o: GunOzeti, gun: string, dil: Lang): Ileti {
+  const t = STRINGS[dil];
+  const satir = (k: Ozet) => `• ${html(kes(k.urun, 70))}: ${bag(k.id, `${SITE}/#${k.id}`)}${k.cvss === undefined ? '' : `, CVSS ${onda(k.cvss, dil)}`}`;
+  const urunler = new Set<string>();
+  const ilk = o.kritikler.filter((k) => !urunler.has(k.urun) && urunler.add(k.urun)).slice(0, 5);
+  const blok = (baslik: string, l: Ozet[], kalan: number) => (l.length ? ['', `<b>${baslik}</b>`, ...l.map(satir), ...(kalan ? [t.weekMore(kalan)] : [])] : []);
+  return {
+    anahtarlar: [`gun-${gun}`],
+    yazi: [
+      `<b>${t.day}: ${kisaTarih(gun, dil)}</b>`, t.weekSum(o.toplam, o.kritik, o.yuksek),
+      ...(o.istismar.length ? blok(`${t.weekExploited} (${o.istismar.length})`, o.istismar.slice(0, 7), Math.max(0, o.istismar.length - 7)) : ['', t.dayNoExploited]),
+      ...blok(t.dayCritical, ilk, o.kritikler.length - ilk.length),
       '', bag(t.app, SITE),
     ].join('\n'),
   };

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Akis, Bildirim, Ozet } from '../src/tur';
-import { iletiler, ozetIleti } from '../toplayici/ileti';
+import { bitenGun, gunOzeti } from '../src/ozet';
+import { gunIleti, iletiler, ozetIleti } from '../toplayici/ileti';
 
 const o = (x: Partial<Ozet>): Ozet => ({ id: 'CVE-2026-1', baslik: 'A <script> & b', urun: 'PaperCut', tarih: '2026-12-30', oncelik: 'hemen', nedenler: ['kev'], roller: [], kaynaklar: ['kev'], cvss: 9.8, son: '2027-01-02', ...x });
 const akis = (kayitlar: Ozet[]): Akis => ({ surum: 1, uretim: '', kaynaklar: [], kayitlar });
@@ -30,4 +31,23 @@ test('SGB iletisi CVE, puan ve site bağlantısı taşır; listede olmayan kayda
   const y = iletiler(akis([o({ oncelik: 'planla', cvss: 7.5 })]), [b], new Set(), 'tr')[0].yazi;
   assert.ok(y.includes('CVSS 7,5 (yüksek)') && y.includes('https://yamavakti.com/#CVE-2026-1"') && y.includes('CVE-2026-9'));
   assert.ok(!iletiler(akis([]), [b], new Set(), 'tr')[0].yazi.includes('yamavakti.com'));
+});
+test('Günlük özet: 20:00 sınırı, gece gelen kayıt ertesi akşama sayılır, ikinci kez sayılmaz', () => {
+  assert.equal(bitenGun(new Date('2027-01-02T16:59:00Z')), null);
+  assert.equal(bitenGun(new Date('2027-01-02T17:00:00Z')), '2027-01-02');
+  assert.equal(bitenGun(new Date('2027-01-02T21:01:00Z')), null);
+  const k = (id: string, tarih: string, x: Partial<Ozet> = {}) => o({ id, tarih, oncelik: 'planla', urun: id, ...x });
+  const ilk = gunOzeti([k('A', '2027-01-01'), k('B', '2027-01-02')], '2027-01-02');
+  assert.deepEqual([ilk.toplam, ilk.gorulen], [1, ['A', 'B']]);
+  const son = gunOzeti([k('B', '2027-01-02'), k('GECE', '2027-01-02'), k('C', '2027-01-03', { cvss: 5 })], '2027-01-03', ilk.gorulen);
+  assert.deepEqual([son.toplam, son.kritik, son.kritikler.map((x) => x.id)], [2, 1, ['GECE']]);
+});
+test('Günlük özet iletisi: ürün başına bir satır, kalan doğru, sınır içinde', () => {
+  const l = [...Array(12)].map((_, i) => o({ id: `CVE-2027-${1000 + i}`, urun: i < 3 ? 'Aynı<b>' : `Ürün ${i} ${'x'.repeat(200)}`, oncelik: 'planla', tarih: '2027-01-02' }));
+  const x = gunIleti(gunOzeti(l, '2027-01-02'), '2027-01-02', 'tr');
+  assert.deepEqual(x.anahtarlar, ['gun-2027-01-02']);
+  assert.equal(x.yazi.split('Aynı&lt;b&gt;').length - 1, 1);
+  assert.ok(x.yazi.length < 4096 && x.yazi.includes('ve 7 kayıt daha') && x.yazi.includes('yeni doğrulanan açık yok') && x.yazi.includes('https://yamavakti.com/#CVE-2027-1000"'));
+  const y = gunIleti(gunOzeti([...l, o({ id: 'CVE-2027-9', tarih: '2027-01-02' })], '2027-01-02'), '2027-01-02', 'en').yazi;
+  assert.ok(y.includes('Used in attacks (1)') && !y.includes('No new flaw'));
 });
