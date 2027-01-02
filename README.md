@@ -100,6 +100,7 @@ Anahtarı kendi bilgisayarında bir kez üret, yedeğini güvenli yerde sakla, s
 
 Komut `C:\Users\<kullanıcı>\YamaVakti-imza\yukleme.p12` dosyasını üretir ve metnini panoya kopyalar. Metin `YUKLEME_ANAHTARI`, parola `YUKLEME_SIFRESI` gizli bilgisidir.
 `yayin.yml` elle başlatılır; `deneme` seçeneği geçici anahtarla yalnızca derlemeyi dener.
+Kural: Android paketi derlenince veya OTA yayınlanınca, aynı koddan Expo Go önizlemesi de yayınlanır (`ota.yml`, `kip=expo-go`).
 
 ## Testler
 
