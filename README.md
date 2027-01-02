@@ -18,6 +18,7 @@ Hesap yoktur. İzleme listesi, tarama geçmişi ve ayarlar yalnızca cihazda dur
 - `src/destek.ts`: izlenen sürümün üretici desteği bitti mi. Ürün adı ve sürüm dalı kesin tutmuyorsa sessiz kalır.
 - `src/hukum.ts`: bildirimde susturma. Yalnızca sürümü kesin "etkilenmiyor" çıkan kayıt haber verilmez. İnternete açık işaretli ürünün önceliğini de bir basamak yükseltir ("Hemen"e yükseltmez; yalnızca yerel açıkta ve etkilenmeyen üründe yükseltmez).
 - `src/gecmis.ts`, `src/Tarama.tsx`: İzlediklerim'in taranması, son 30 sonuç ve öncekiyle fark. Yalnızca cihazda durur.
+- `src/paketler.ts`: mesleğe göre hazır izleme listeleri; adlar CVE kayıtlarındaki yazılışa göre seçilir.
 - `src/ozet.ts`: haftalık özet; uygulamada son 7 gün, Telegram'da pazartesi 09:00'dan sonra biten hafta. Günlük özet her akşam 20:00'den sonraki ilk çalışmada, önceki özetten bu yana girenlerle gider.
 - `src/rehber.ts`: açık türüne göre genel öneriler (iki dilde). Kaynaklardan alınmaz.
 - `src/i18n.ts`: bütün metinler. Yeni metin iki dilde birlikte yazılmalı; eksik olursa derleme durur.

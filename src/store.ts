@@ -2,21 +2,24 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Izleme } from './hukum';
 import type { Lang } from './i18n';
+import type { Esik } from './suz';
 import type { Rol } from './tur';
 
 export type Settings = {
   /** Arka planda denetlenip haber verilecekler. */
   uyari: 'kapali' | 'izlenen' | 'hemen';
+  /** İzlenen ürünlerde hangi puandan sonra haber verileceği. */
+  esik: Esik;
   theme: 'auto' | 'light' | 'dark';
   /** auto: telefonun dili (Türkçe değilse İngilizce). */
   lang: 'auto' | Lang;
 };
 export type Is = 'yapildi' | 'etkilemez';
 export type Isler = Record<string, { is: Is; tarih: string }>;
-export type State = { rol: Rol | 'hepsi' | null; izlenen: string[]; /** İzlenen ada göre kullanılan sürüm; anahtar küçük harflidir. */ surumler: Record<string, string>; /** Sürümü dağıtım paketinin sürümü olan izlemeler: ad → "ubuntu-24.04". */ dagitimlar: Record<string, string>; /** İnternete açık diye işaretlenenler. */ acik: Record<string, 1>; /** Kullanıcının "yamaladım" veya "bizi etkilemiyor" dediği kayıtlar. */ isler: Isler; settings: Settings };
+export type State = { rol: Rol | 'hepsi' | null; izlenen: string[]; /** İzlenen ada göre kullanılan sürüm; anahtar küçük harflidir. */ surumler: Record<string, string>; /** Sürümü dağıtım paketinin sürümü olan izlemeler: ad → "ubuntu-24.04". */ dagitimlar: Record<string, string>; /** İnternete açık diye işaretlenenler. */ acik: Record<string, 1>; /** Kullanıcının "yamaladım" veya "bizi etkilemiyor" dediği kayıtlar. */ isler: Isler; /** Ana sayfadaki "ürünlerini ekle" kartı kapatıldı. */ kartKapali?: 1; settings: Settings };
 
 export const KEY = 'yamavakti.v1';
-export const initial: State = { rol: null, izlenen: [], surumler: {}, dagitimlar: {}, acik: {}, isler: {}, settings: { uyari: 'kapali', theme: 'auto', lang: 'auto' } };
+export const initial: State = { rol: null, izlenen: [], surumler: {}, dagitimlar: {}, acik: {}, isler: {}, settings: { uyari: 'kapali', esik: 'hepsi', theme: 'auto', lang: 'auto' } };
 export const anahtar = (ad: string) => ad.trim().toLocaleLowerCase('en');
 export const izlemeler = (s: Pick<State, 'izlenen' | 'surumler' | 'dagitimlar' | 'acik'>): Izleme[] => s.izlenen.map((ad) => {
   const k = anahtar(ad);
@@ -65,6 +68,15 @@ export function useStore(deviceLang: Lang) {
       return { ...s, surumler, dagitimlar, acik, izlenen: on ? (s.izlenen.some((x) => anahtar(x) === k) ? s.izlenen : [...s.izlenen, a]) : s.izlenen.filter((x) => anahtar(x) !== k) };
     });
   }, []);
+  /** Hazır paket: eksikleri ekler. Hepsi varsa geri alır; sürümü yazılmış veya internete açık işaretlenmiş ürüne dokunmaz. */
+  const paketYap = useCallback((adlar: string[]) => setState((s) => {
+    const k = new Set(s.izlenen.map(anahtar));
+    const eksik = adlar.filter((x) => !k.has(anahtar(x)));
+    if (eksik.length) return { ...s, izlenen: [...s.izlenen, ...eksik] };
+    const sil = new Set(adlar.map(anahtar).filter((x) => !s.surumler[x] && !s.acik[x]));
+    return { ...s, izlenen: s.izlenen.filter((x) => !sil.has(anahtar(x))) };
+  }), []);
+  const kartKapat = useCallback(() => setState((s) => ({ ...s, kartKapali: 1 as const })), []);
   const acikYap = useCallback((ad: string, on: boolean) => setState((s) => {
     const acik = { ...s.acik };
     if (on) acik[anahtar(ad)] = 1;
@@ -82,6 +94,6 @@ export function useStore(deviceLang: Lang) {
     setState((s) => ({ ...s, settings: { ...s.settings, [key]: value } }));
   }, []);
   const lang: Lang = state.settings.lang === 'auto' ? deviceLang : state.settings.lang;
-  return { state, ready, lang, setRol, izle, acikYap, isaretle, setSetting };
+  return { state, ready, lang, setRol, izle, paketYap, kartKapat, acikYap, isaretle, setSetting };
 }
 export type Store = ReturnType<typeof useStore>;

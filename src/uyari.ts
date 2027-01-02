@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 import { haberAyir } from './hukum';
 import { STRINGS } from './i18n';
 import { durumOku, izlemeler } from './store';
-import { roleUyar } from './suz';
+import { esikte, roleUyar } from './suz';
 import type { Akis } from './tur';
 import { akisGetir, paketGetir, surumGetir } from './veri';
 
@@ -44,8 +44,9 @@ export async function denetle(dilTelefon: 'tr' | 'en' = 'en') {
     const surum = yeni.length && iz.some((x) => x.surum) ? await surumGetir().catch(() => null) : null;
     const paket = yeni.length && iz.some((x) => x.dagitim) ? await paketGetir().catch(() => null) : null;
     const x = haberAyir(yeni, iz, { surum, paket });
-    l = x.haber;
-    susan = x.susan.map((k) => k.id);
+    l = x.haber.filter((k) => esikte(k, s.settings.esik));
+    // Eşiğin altında kalan da görülmüş sayılmaz: puanı sonradan yükselirse haber verilir.
+    susan = [...x.susan, ...x.haber.filter((k) => !esikte(k, s.settings.esik))].map((k) => k.id);
   }
   // Susturulan kayıt görülmüş sayılmaz: sürüm aralığı sonradan genişlerse haber verilir.
   await gorulduYaz(a, new Set(susan));

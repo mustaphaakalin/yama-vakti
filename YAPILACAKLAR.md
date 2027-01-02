@@ -61,6 +61,10 @@ LinkedIn'den gelen öneriler (01.01.2027):
 - [x] Sürüm 1.0.0 (4) kapalı testte yayında, 32 mağaza görseli yenilendi; testçilere haber verildi (01.01.2027)
 - [ ] Android'de bildirim denemesi (testçilerden)
 - [ ] Google Play'de herkese açılınca LinkedIn'i güncelle: gönderideki "yayınlama sürecinde" cümlesi, projedeki "in closed testing" ifadesi
+- [x] Testçi geri bildirimi (Tuğrul Bey, 02.01.2027): mesleğe göre hazır paketler, bildirim eşiği, "java" yazınca JavaScript gelmemesi, ana sayfada "ürünlerini ekle" kartı
+- [ ] Sonraki mağaza gönderiminde açıklamaya hazır paketleri ekle
+- [ ] Kurulu program listesini (winget, brew, dpkg) yapıştırınca sürümleri kontrol eden kutu; bilgisayar taramasının ara çözümü
+- [ ] Bilgisayarı tarayıp eski sürümleri söyleyen masaüstü programı (Tuğrul Bey'in önerisi; büyük iş, üretim yayınından sonra)
 - [ ] Bildirim denemesi geçince mağaza açıklamasına satır ekle ("BENİ ETKİLİYOR MU?" / "DOES IT AFFECT YOU?"), üretim başvurusundan önce:
   - TR: "Bildirimleri aç, izlediğin ürünlerde yeni bir açık çıkınca telefonuna haber gelsin"
   - EN: "Turn on notifications to hear about new flaws in the products you watch"

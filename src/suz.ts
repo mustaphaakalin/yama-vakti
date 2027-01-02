@@ -1,12 +1,16 @@
 import { SIDDETLER, type Dizin, type KaynakId, type Ozet, type Rol, type Seviye, type Siddet } from './tur';
 
 const kucuk = (s: string) => s.toLocaleLowerCase('en').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
-/** İzlenen ad, kelime başında aranır: "forti" FortiGate'i bulur, "nas" nasa'yı bulur ama "dynasty"yi bulmaz. */
+/** Başka adların başında çok geçen kısa adlar: bunlar tam kelime aranır ki "java" JavaScript'i, "git" Gitea'yı getirmesin. */
+const TAM = new Set(['java', 'node', 'git', 'go', 'php', 'react', 'docker', 'ruby', 'rust', 'perl']);
+const sade = (x: string) => kucuk(x).replace(/\.js(?![\p{L}\d])/gu, 'js');
+/** İzlenen ad, kelime başında aranır: "forti" FortiGate'i bulur, "nas" nasa'yı bulur ama "dynasty"yi bulmaz. "Node.js" ile "nodejs" aynıdır. */
 export function eslesir(ad: string, yazi: string): boolean {
-  const y = kucuk(yazi);
-  const a = kucuk(ad.trim());
+  const y = sade(yazi);
+  const a = sade(ad.trim());
   if (a.length < 2) return false;
-  for (let i = y.indexOf(a); i >= 0; i = y.indexOf(a, i + 1)) if (i === 0 || !/[\p{L}\d]/u.test(y[i - 1])) return true;
+  const bitti = (i: number) => !TAM.has(a) || !/^\p{L}/u.test(y.slice(i).replace(/^js(?!\p{L})/u, ''));
+  for (let i = y.indexOf(a); i >= 0; i = y.indexOf(a, i + 1)) if ((i === 0 || !/[\p{L}\d]/u.test(y[i - 1])) && bitti(i + a.length)) return true;
   return false;
 }
 /** Alanı belirlenemeyen kayıt yalnız "Tümü"nde durur; saldırılarda kullanılıyorsa her alanda görünür ki gözden kaçmasın. */
@@ -41,6 +45,13 @@ export const siddetPuan = (p: number): Exclude<Siddet, 'puansiz'> => (p >= 9 ? '
 /** Puanı henüz yokken saldırılarda kullanılan kayıt en alta düşmesin diye kritiklerle birlikte durur. */
 export const siddet = (k: Ozet): Siddet =>
   k.cvss === undefined ? (k.oncelik === 'hemen' ? 'kritik' : 'puansiz') : siddetPuan(k.cvss);
+
+/** Bildirim eşiği. Saldırılarda kullanılan açık eşikten bağımsız haber verilir. */
+export type Esik = 'hepsi' | 'yuksek' | 'kritik';
+export const esikte = (k: Ozet, e: Esik) => {
+  const x = siddet(k);
+  return e === 'hepsi' || k.oncelik === 'hemen' || x === 'kritik' || (e === 'yuksek' && x === 'yuksek');
+};
 
 export const SITE = 'https://yamavakti.com';
 /** Kaydın sitede kendi sayfası var mı (toplayici/sayfa.ts); paylaşırken de o adres verilir. */

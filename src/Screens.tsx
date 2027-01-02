@@ -9,6 +9,7 @@ import { dagitimAdi, dagitimlar, debMi, paketBak, paketSatirlari, type PaketTabl
 import { destekBak, type DestekUrun } from './destek';
 import { acikSeviye, hukumBul, izlemeAdi, yakalar, type Hukum } from './hukum';
 import { haftaOzeti } from './ozet';
+import { paketSirala } from './paketler';
 import { parcala, type Sonuc } from './surum';
 import { Btn, F, Head, icerik, Ok, Secenek, seviyeRengi, siddetRengi, SureCizgisi, T, useTheme } from './ui';
 import { bildirimGetir, destekGetir, dizinGetir, paketGetir, useDosya, useTablolar, zararliGetir } from './veri';
@@ -245,6 +246,16 @@ export function Home({ store, akis, durum, yenile, w, sec, setSec, git, onAc }: 
         </Pressable>
       </View>
       <View style={[orta, { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 6 }]}>
+        {store.state.izlenen.length || store.state.kartKapali || arar ? null : (
+          <View testID="izleKarti" style={{ borderRadius: 18, backgroundColor: c.field, padding: 16, marginBottom: 14 }}>
+            <T size={18} w="medium" accessibilityRole="header">{t.cardTitle}</T>
+            <T size={15} color={c.soft} style={{ marginTop: 4 }}>{t.cardBody}</T>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+              <Btn label={t.cardAdd} bg={c.accent} color={c.ground} onPress={() => git('izle')} />
+              <Btn label={t.cardLater} onPress={store.kartKapat} />
+            </View>
+          </View>
+        )}
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Btn label={t.bulletins} bg={c.field} onPress={() => git('bildirim')} style={{ flex: 1, paddingHorizontal: 8 }} />
           <Btn label={t.watching} bg={c.field} onPress={() => git('izle')} style={{ flex: 1, paddingHorizontal: 8 }} />
@@ -623,7 +634,7 @@ export function Parca({ baslik, yazi }: { baslik: string; yazi: string }) {
 type Bakis = { h?: Hukum; a: Acik; sira: number };
 const SEVIYE_SIRA: Record<Seviye, number> = { hemen: 0, hafta: 1, planla: 2, izle: 3 };
 const KOMUT = "dpkg-query -W -f='${source:Package} ${source:Version}\\n' openssh-server";
-export function IzleScreen({ store, akis, onBack, onAc, onTara }: { store: Store; akis: Akis | null; onBack: () => void; onAc: Ac; onTara: () => void }) {
+export function IzleScreen({ store, akis, uyariRed, onBack, onAc, onTara }: { store: Store; akis: Akis | null; uyariRed: boolean; onBack: () => void; onAc: Ac; onTara: () => void }) {
   const { c, t, d } = useTheme();
   const [ad, setAd] = useState('');
   const [surum, setSurum] = useState('');
@@ -631,6 +642,9 @@ export function IzleScreen({ store, akis, onBack, onAc, onTara }: { store: Store
   const [dagitim, setDagitim] = useState('');
   const [bozuk, setBozuk] = useState('');
   const [bitenler, setBitenler] = useState(false);
+  // Boş listeyle açıldıysa paketler ekrandan çıkana dek üstte kalır; birini seçince yeri değişmez, ikincisi de seçilebilir.
+  const [hepsiAcik, setHepsiAcik] = useState(false);
+  const [paketUstte] = useState(!store.state.izlenen.length);
   const kaydir = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const { izlenen, surumler, isler } = store.state;
   const izleme = useMemo(() => izlemeler(store.state), [izlenen, surumler, store.state.dagitimlar, store.state.acik]);
@@ -698,6 +712,18 @@ export function IzleScreen({ store, akis, onBack, onAc, onTara }: { store: Store
     kaydir.current?.scrollTo({ y: 0 });
   };
   const izlenir = (x: string) => izlenen.some((y) => y.toLowerCase() === x.toLowerCase());
+  const paketSec = (
+    <View testID="paketler" style={{ marginTop: 22 }}>
+      <T size={17} w="medium" accessibilityRole="header">{t.packs}</T>
+      <T size={14} color={c.soft}>{t.packsHelp}</T>
+      <View style={s.sarma}>
+        {paketSirala(store.state.rol ?? 'hepsi').map((p) => {
+          const on = p.urunler.every(izlenir);
+          return <Btn key={p.id} label={`${on ? '✓' : '+'} ${t.pack[p.id]}`} a11y={t.packA11y(t.pack[p.id], p.urunler.join(', '), on)} selected={on} bg={on ? c.accent : c.field} color={on ? c.ground : c.ink} onPress={() => store.paketYap(p.urunler)} style={s.cip} />;
+        })}
+      </View>
+    </View>
+  );
   return (
     <ScrollView ref={kaydir} keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: c.ground }} contentContainerStyle={icerik(d)}>
       <Head title={t.watchTitle} onBack={onBack} />
@@ -730,9 +756,11 @@ export function IzleScreen({ store, akis, onBack, onAc, onTara }: { store: Store
             {KOMUT}
           </T>
         ) : null}
+        {paketUstte ? paketSec : null}
         {izleme.length ? (
           <View style={{ marginTop: 14 }}>
-            {izleme.map((x) => (
+            {/* Uzun listede asıl sonuçlar aşağıda kaybolmasın; son eklenenler görünür kalır. */}
+            {(hepsiAcik || izleme.length <= 7 ? izleme : izleme.slice(-5)).map((x) => (
               <View key={x.ad} style={{ paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.line, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Pressable accessibilityRole="button" accessibilityLabel={t.editVersion(x.ad)} onPress={() => duzenle(x)} style={({ pressed }) => ({ flex: 1, minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
                   <T size={17} w="medium">{x.ad}</T>
@@ -742,10 +770,17 @@ export function IzleScreen({ store, akis, onBack, onAc, onTara }: { store: Store
                 <Btn label="×" a11y={t.remove(x.ad)} bg={c.field} color={c.ink} onPress={() => store.izle(x.ad, false)} style={s.cip} />
               </View>
             ))}
+            {izleme.length > 7 ? <Btn label={hepsiAcik ? t.watchLess : t.watchMore(izleme.length - 5)} bg={c.field} onPress={() => setHepsiAcik(!hepsiAcik)} style={{ marginVertical: 8 }} /> : null}
             <T size={14} color={c.soft} style={{ marginTop: 6 }}>
               {t.openHelp}
             </T>
             <Btn label={t.scan} bg={c.accent} color={c.ground} onPress={onTara} style={{ marginTop: 14 }} />
+            {/* Bildirimi telefon üretir; tarayıcıda karşılığı yoktur. */}
+            {Platform.OS === 'web' ? null : store.state.settings.uyari === 'izlenen' ? (
+              <T size={14} color={uyariRed ? c.hemen : c.soft} style={{ marginTop: 10 }}>{uyariRed ? t.notifyDenied : t.alertIsOn}</T>
+            ) : (
+              <Btn label={t.alertOn} bg={c.field} onPress={() => store.setSetting('uyari', 'izlenen')} style={{ marginTop: 10 }} />
+            )}
           </View>
         ) : null}
         {paketler.length ? (
@@ -777,6 +812,7 @@ export function IzleScreen({ store, akis, onBack, onAc, onTara }: { store: Store
             </T>
           </View>
         ) : null}
+        {paketUstte ? null : paketSec}
         {onerilen.some((x) => !izlenir(x)) ? (
           <>
             <T size={14} color={c.soft} style={{ marginTop: 18 }}>
@@ -911,6 +947,7 @@ export function SettingsScreen({ store, akis, uyariRed, onBack, onRol, onKaynak,
       </View>
       {/* Bildirimi telefon üretir; tarayıcıda karşılığı yoktur. */}
       {Platform.OS === 'web' ? null : secim('uyari', t.notify, [['kapali', t.notifyOff], ['izlenen', t.notifyWatch], ['hemen', t.notifyNow]], t.notifyHelp)}
+      {Platform.OS !== 'web' && st.uyari === 'izlenen' ? secim('esik', t.level, [['hepsi', t.levels.hepsi], ['yuksek', t.levels.yuksek], ['kritik', t.levels.kritik]], t.levelHelp) : null}
       {uyariRed ? (
         <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
           <T size={14} w="medium" color={c.hemen}>

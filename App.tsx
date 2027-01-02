@@ -111,7 +111,7 @@ function Main() {
         ) : r === 'bildirim' ? (
           <BildirimScreen akis={akis} dil={store.lang} onBack={geri} onAc={onAc} />
         ) : r === 'izle' ? (
-          <IzleScreen store={store} akis={akis} onBack={geri} onAc={onAc} onTara={() => git('tarama')} />
+          <IzleScreen store={store} akis={akis} uyariRed={uyariRed} onBack={geri} onAc={onAc} onTara={() => git('tarama')} />
         ) : r === 'tarama' ? (
           <TaramaScreen store={store} akis={akis} onBack={geri} onAc={onAc} />
         ) : r === 'rol' ? (

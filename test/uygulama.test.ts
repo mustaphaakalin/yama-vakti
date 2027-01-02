@@ -10,7 +10,8 @@ import { taramaEkle, taramaYap } from '../src/gecmis';
 import { bitenHafta, haftaOzeti } from '../src/ozet';
 import { STRINGS } from '../src/i18n';
 import { rehberBul } from '../src/rehber';
-import { ara, dizinAra, eslesir, gunFarki, gunlere, izlenenler, roleUyar, sonTarihler } from '../src/suz';
+import { PAKETLER, paketSirala } from '../src/paketler';
+import { ara, dizinAra, esikte, eslesir, gunFarki, gunlere, izlenenler, roleUyar, sonTarihler } from '../src/suz';
 import type { Ozet } from '../src/tur';
 
 const o = (x: Partial<Ozet>): Ozet => ({ id: 'CVE-1', baslik: '', urun: '', tarih: '2026-12-30', oncelik: 'hemen', nedenler: ['kev'], roller: [], kaynaklar: ['cve'], ...x });
@@ -28,6 +29,27 @@ test('İzleme eşleşmesi kelime başından yapılır', () => {
   assert.ok(!eslesir('nas', 'dynasty server'));
   assert.ok(!eslesir('a', 'apache'));
   assert.equal(izlenenler([o({ urun: 'OpenSSH' }), o({ urun: 'Cisco IOS' })], ['cisco']).length, 1);
+});
+test('Kısa genel adlar tam kelime aranır, Node.js ile nodejs aynıdır', () => {
+  for (const x of ['Async JavaScript', 'yahoo serialize-javascript']) assert.ok(!eslesir('java', x), x);
+  for (const x of ['Oracle Java SE', 'Eclipse Java', 'java-jwt', 'Java 21']) assert.ok(eslesir('Java', x), x);
+  assert.ok(!eslesir('git', 'go-gitea Gitea') && eslesir('git', 'git git') && !eslesir('docker', 'mailcow-dockerized') && eslesir('docker', 'Docker Desktop'));
+  for (const y of ['Node.js', 'nodejs', 'node']) for (const x of ['nodejs node', 'Node.js']) assert.ok(eslesir(y, x), `${y} ${x}`);
+  assert.ok(!eslesir('node', 'nodemailer') && eslesir('Next.js', 'vercel next.js') && !eslesir('react', 'reactnative-run') && eslesir('react', 'react-server-dom-webpack'));
+});
+test('Hazır paketler: adlar tekil, iki dilde adı var, seçilen alan başta, gerçek kayıt adlarını bulur', () => {
+  for (const p of PAKETLER) { assert.equal(new Set(p.urunler.map((x) => x.toLowerCase())).size, p.urunler.length); assert.ok(STRINGS.tr.pack[p.id] && STRINGS.en.pack[p.id]); }
+  assert.equal(paketSirala('ag')[0].id, 'ag');
+  assert.equal(paketSirala('sistem')[0].id, 'windows');
+  assert.equal(paketSirala('hepsi').length, PAKETLER.length);
+  const bul = (id: string, yazi: string) => PAKETLER.find((p) => p.id === id)!.urunler.some((x) => eslesir(x, yazi));
+  for (const [id, y] of [['java', 'Oracle Corporation Java SE'], ['java', 'JetBrains IntelliJ IDEA'], ['java', 'Apache Tomcat'], ['web', 'nodejs node'], ['web', 'vercel next.js'], ['windows', 'Microsoft Windows 10 Version 1809'], ['linux', 'OpenBSD OpenSSH'], ['ag', 'Fortinet FortiWeb'], ['ag', 'F5 BIG-IP'], ['masaustu', 'Apple macOS'], ['python', 'Python CPython'], ['dotnet', 'Microsoft .NET Framework 3.5']]) assert.ok(bul(id, y), `${id}: ${y}`);
+  assert.ok(!bul('windows', 'Dell iDRAC Service Module for Windows') && !bul('linux', 'Red Hat Enterprise Linux 10') && !bul('java', 'Async JavaScript'));
+});
+test('Bildirim eşiği: saldırıda kullanılan her zaman geçer, puansız yalnızca "hepsi"nde', () => {
+  const p = (cvss?: number, oncelik: Ozet['oncelik'] = 'planla') => o({ cvss, oncelik });
+  assert.deepEqual([9.8, 7.5, 5, undefined].map((x) => (['hepsi', 'yuksek', 'kritik'] as const).filter((e) => esikte(p(x), e)).length), [3, 2, 1, 1]);
+  assert.ok(esikte(p(4, 'hemen'), 'kritik'));
 });
 test('Sınıflanamayan kayıt hiçbir alanda gizlenmez', () => {
   assert.ok(!roleUyar(o({ roller: [], oncelik: 'izle' }), 'ag'));
