@@ -28,7 +28,7 @@ font = f"@font-face{{font-family:R;font-weight:600;src:url(data:font/ttf;base64,
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
     def ac(dil, izle=False, tema='light'):
-        s = {'rol': 'hepsi', 'izlenen': ['OpenSSH', 'FortiOS', 'PostgreSQL'] if izle else [], 'surumler': IZLE if izle else {}, 'settings': {'uyari': 'kapali', 'theme': tema, 'lang': dil}}
+        s = {'rol': 'hepsi', 'izlenen': ['OpenSSH', 'FortiOS', 'PostgreSQL'] if izle else [], 'surumler': IZLE if izle else {}, 'kartKapali': 1, 'settings': {'uyari': 'kapali', 'theme': tema, 'lang': dil}}
         c = b.new_context(viewport={'width': 820, 'height': 1440} if TABLET else {'width': 390, 'height': 790}, device_scale_factor=2 if TABLET else 3, color_scheme='light', timezone_id='Europe/Istanbul')
         c.add_init_script(f"localStorage.setItem('yamavakti.v1',{json.dumps(json.dumps(s))})")
         c.clock.set_fixed_time(AN)
